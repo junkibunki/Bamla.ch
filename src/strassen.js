@@ -738,10 +738,8 @@ export const STREET_OVERRIDES = [
   { c: [-37, 12.1], wall: 0xebdfc8, roof: 0x8a4430, look: 'shutter', shutters: 0x5a6a4a },                             // großes Altbauhaus beige (nur aus Distanz)
   { c: [-83.7, 66.7], wall: 0xeae9e4, roof: 0x6a4a3a, look: 'roller',                                                  // weiß, oberstes Geschoss dunkelgrau verkleidet
     front: [{ t: 'panel', x: 0, w: 14, y0: 5.4, y1: 'eave', color: 0x4a4a4c }] },
-  { c: [-40.4, 89.3], wall: 0xf0eee8, roof: 0x8a4430, look: 'plain',                                                   // Scheune: Westseite braune Bretter mit Holztoren, Nordgiebel weiß
-    front: [{ t: 'panel', face: 'W', x: 0, w: 14, y0: 0, y1: 'eave', color: 0x6e4a32, boards: true, ground: true },
-            { t: 'door', face: 'W', x: -2, w: 3.2, h: 3.2, color: 0x7a5236, boards: true }] },
-  { c: [-32.7, 106.9], wall: 0xf5f3ec, roof: 0x9a4a30, look: 'shutter', shutters: 0x5e3a26 },                           // Kirchstraße 7, Männlins Straußi: weiß, braune Läden; Erdgeschoss und Hof in braeuche/straussi.js
+  { c: [-40.4, 89.3], skip: 9.5 },   // Scheune mit Schopf von Kirchstraße 7: eigenes Modell in maennlin.js
+  { c: [-32.7, 106.9], skip: 10 },   // Kirchstraße 7, Männlins Straußi: eigenes Modell in maennlin.js, Hof in braeuche/straussi.js
   { c: [-35.3, 148.2], wall: 0xf4f4f0, roof: 0x5e4a40, look: 'plain' },                                                // Trafoturm weiß, Walmdach
   { c: [-51, 127.2], wall: 0xe4e2dc, roof: 0x4e4a48, look: 'plain' },                                                  // Garage/Carport, Flachdach
   { c: [-63.4, 123.9], wall: 0xf0e6cc, roof: 0x7a3b2a, look: 'roller',                                                 // cremegelb, Holzbalkon am Ostgiebel

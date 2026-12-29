@@ -25,7 +25,7 @@ OUTFIT_FROM.winzerschuerze = { quest: 'straussi' };
 
 const def = {
   id: 'straussi', nr: 55, jahreszeit: 'herbst', verein: 'winzer', title: 'Straußi',
-  board: { id: 'straussi', name: 'Zettel an Männlins Straußi', x: -55.0, z: 93.3, heading: 0, style: 'zettel' },
+  board: { id: 'straussi', name: 'Zettel an Männlins Straußi', x: -56.6, z: 93.3, heading: 0, style: 'zettel' },
   text: 'D Strüßi isch offe! Zum Neuen Süßen und zur Zwiebelwaie kommen mehr Leute, als wir bedienen können. Wer hilft eine Schicht lang aus? Ab 16 Uhr am Rundbogentor den Besen raushängen, am Schanktisch einschenken, die Waie aus dem Ofen holen und flott an die Tische bringen – Lohn und Trinkgeld gehören dir.',
   goal: 'Eine Schicht in Männlins Straußi bedienen (16 bis 23 Uhr)',
   steps: ['Zwischen 16 und 23 Uhr am Rundbogentor den Besen raushängen (E)', 'Gäste bedienen: einschenken und Waie holen (E), am Tisch servieren (E)'],
