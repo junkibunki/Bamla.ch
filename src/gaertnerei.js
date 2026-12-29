@@ -6,6 +6,8 @@
 // Block mit drei Satteldach-Schiffen (Anzucht), im Norden ein Kopfstreifen mit geschlossenem Dach über dem Arbeitsraum;
 // Westteil mit Pultdach 1,8 m tiefer auf Hofniveau; Verkaufshaus im Süden mit offener Schiebetür, davor rötliches Pflaster.
 // Begehbar: Böden als Decks, Glaswände und Tische als Hindernisse.
+// Die Töpfe im Verkaufshaus und die Ampeln hängen in eigenen Gruppen (gaertnerei-tische, gaertnerei-ampeln): Außerhalb
+// des Sommers legt braeuche/gaertner.js dort die Ware der Jahreszeit aus. Unter Glas bleibt das Laub das ganze Jahr grün.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { O, A, P, MAIN, WEST, SOUTH, BEDS, GAERTNEREI_OVERRIDES } from './gaertnerei-site.js';
@@ -18,7 +20,7 @@ const C = {
 };
 const matCache = new Map();
 const mat = (c) => {
-  if (!matCache.has(c)) matCache.set(c, new THREE.MeshLambertMaterial({ color: c }));
+  if (!matCache.has(c)) { matCache.set(c, new THREE.MeshLambertMaterial({ color: c })); matCache.get(c).userData.noSeason = c === C.trolley; } // grüner Lack ist kein Laub
   return matCache.get(c);
 };
 const pane = (color, opacity, shininess, emissive = 0) => new THREE.MeshPhongMaterial({
@@ -80,11 +82,12 @@ class Build {
 
 // Viele gleiche Kleinteile (Töpfe, Pflanzen, Blüten) als InstancedMesh mit Farbe je Exemplar
 class Crowd {
-  constructor(geo) { this.geo = geo; this.list = []; }
+  constructor(geo, glas = true) { this.geo = geo; this.glas = glas; this.list = []; }
   add(u, v, y, sx, sy, sz, color, ry = 0) { this.list.push([u, v, y, sx, sy, sz, color, ry]); }
   addTo(root) {
     if (!this.list.length) return;
     const im = new THREE.InstancedMesh(this.geo, new THREE.MeshLambertMaterial({ color: 0xffffff }), this.list.length);
+    im.material.userData.noSeason = this.glas; // unter Glas keine Herbstfarben
     this.list.forEach(([u, v, y, sx, sy, sz, color, ry], i) => {
       _m.compose(_p.set(v, y, -u), _q.setFromEuler(_e.set(0, ry, 0)), _s.set(sx, sy, sz));
       im.setMatrixAt(i, _m);
@@ -100,7 +103,9 @@ const PLANT_GEO = new THREE.IcosahedronGeometry(0.5, 0);
 const BLOOM_GEO = new THREE.OctahedronGeometry(0.5, 0);
 
 export function buildGaertnerei(scene, world, rand) {
-  const B = new Build(), pots = new Crowd(POT_GEO), plants = new Crowd(PLANT_GEO), blooms = new Crowd(BLOOM_GEO);
+  const B = new Build(), satz = () => [new Crowd(POT_GEO), new Crowd(PLANT_GEO), new Crowd(BLOOM_GEO)];
+  const haus = satz(), tische = satz(), ampeln = satz(), beete = new Crowd(PLANT_GEO, false);
+  let [pots, plants, blooms] = haus;
   const gy = (u, v) => world.heightAt(...P(u, v));
   const pick = (a) => a[Math.floor(rand() * a.length)];
   const F = 0.06; // Sprossenquerschnitt
@@ -363,10 +368,13 @@ export function buildGaertnerei(scene, world, rand) {
   B.poly(GLASS, [[10.9, SF + 0.08, S.u0 - 0.16], [13.1, SF + 0.08, S.u0 - 0.16], [13.1, SF + 2.14, S.u0 - 0.16], [10.9, SF + 2.14, S.u0 - 0.16]]);
   B.box(C.alu, S.u0 - 0.16, 13.2, SF + 2.24, 0.1, 5, 0.08);
   thin([S.u0 - 0.16, 10.8], [S.u0 - 0.16, 13.2]);
+  [pots, plants, blooms] = tische;
   table(-20.0, -1.0, S.v0 + 0.42, S.v0 + 2.2, SF, 'flower');
   table(-20.0, -1.0, S.v1 - 2.2, S.v1 - 0.42, SF, 'flower');
   table(-17.5, -3.0, svm - 1.1, svm + 1.1, SF, 'flower');
+  [pots, plants, blooms] = haus;
   trolley(-0.6, 12.4, SF, 0);
+  [pots, plants, blooms] = ampeln;
   // Blumenampeln an den Bindern über den Tischen (Petunien wie auf dem Foto)
   const AMPEL = [0x3a1a8a, 0x6a2fb0, 0xf4f4f8, 0xd8202a, 0xe85a9a, 0xb03070];
   for (let u = -3; u > S.u0 + 1; u -= 3) for (const v of [S.v0 + 1.3, svm, S.v1 - 1.3]) {
@@ -390,7 +398,7 @@ export function buildGaertnerei(scene, world, rand) {
     for (let u = u0 + 0.35; u < u1 - 0.2; u += 0.38) for (let v = v0 + 0.32; v < v1 - 0.2; v += 0.36) {
       if (rand() < 0.15) continue;
       const r = 0.12 + rand() * 0.1;
-      plants.add(u, v, top - 0.1 + r * 0.25, r, r * 0.7, r, green, u);
+      beete.add(u, v, top - 0.1 + r * 0.25, r, r * 0.7, r, green, u);
     }
     if (bed.lid) { // aufgelegte Glasfenster, zur Rückseite (v1) höher
       const n = Math.max(1, Math.round((u1 - u0) / 1.2)), d = (u1 - u0) / n;
@@ -414,9 +422,13 @@ export function buildGaertnerei(scene, world, rand) {
   root.position.set(O[0], 0, O[1]);
   root.rotation.y = A;
   B.addTo(root);
-  pots.addTo(root);
-  plants.addTo(root);
-  blooms.addTo(root);
+  for (const c of [...haus, beete]) c.addTo(root);
+  for (const [name, crowds] of [['gaertnerei-tische', tische], ['gaertnerei-ampeln', ampeln]]) {
+    const g = new THREE.Group();
+    g.name = name;
+    for (const c of crowds) c.addTo(g);
+    root.add(g);
+  }
   scene.add(root);
   return root;
 }
