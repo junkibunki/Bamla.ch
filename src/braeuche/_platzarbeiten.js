@@ -658,7 +658,7 @@ export function platzarbeiten(job) {
         y = P.waterY - 1.5 - (f.ok ? 0 : 0.2 + Math.sin(t * 3) * 0.16);
         p.armL.rotation.x = -2.8 + Math.sin(t * 9) * 0.4; p.armR.rotation.x = -2.8 - Math.sin(t * 9) * 0.4;
         if (f.ok) p.armL.rotation.x = p.armR.rotation.x = -1.4;
-      } else { p.armR.rotation.x = -2.9; p.armR.rotation.z = Math.sin(t * 7) * 0.5; h = Math.PI; }
+      } else { p.armL.rotation.x = -2.9 + Math.sin(t * 7) * 0.3; p.armR.rotation.x = -2.9 - Math.sin(t * 7) * 0.3; h = Math.PI; }
       const [x, z] = B(f.lx, f.lz);
       m.position.set(x, y, z); m.rotation.y = P.h + h;
       Object.assign(spot, { x, z });

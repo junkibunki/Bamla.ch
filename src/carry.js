@@ -304,8 +304,8 @@ export class Carry {
     if (this.eating > 0) { // zum Mund führen
       this.eating -= dt;
       const t = 1 - Math.max(0, this.eating) / EAT, lift = Math.min(1, t / 0.2, (1 - t) / 0.2), e = lift * lift * (3 - 2 * lift);
-      m.armL.rotation.x = -0.3 - 1.85 * e;
-      m.armL.rotation.z = 0.4 * e;
+      m.armL.rotation.x = -0.3 - 1.1 * e;
+      m.armL.rotation.z = 0.55 * e;
       if (this.eating <= 0) {
         const id = this.eatItem.id;
         this.eatItem = null;

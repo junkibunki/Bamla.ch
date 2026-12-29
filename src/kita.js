@@ -143,7 +143,7 @@ export function kitaPeople({ A, P, toUV, dirUV }) {
         k.rest();
         k.u = this.u - 1.9; k.abs = null; k.y = 0;
         k.look(this.u, this.v, dt);
-        if (Math.sin(this.ride.t * 2) > 0.7) k.b.armR.rotation.x = -2.6; // winkt: „Jetzt bin ich wieder dran!“
+        if (Math.sin(this.ride.t * 2) > 0.7) k.b.armL.rotation.x = k.b.armR.rotation.x = -2.8; // winkt mit beiden Armen: „Jetzt bin ich wieder dran!“
         return;
       }
       this.t += dt;
@@ -209,7 +209,7 @@ export function kitaPeople({ A, P, toUV, dirUV }) {
         case 'run': animateWalk(bd, k.phase * 1.4, 0.95); bd.rotation.x = 0.15; break;
         case 'climb': bd.armL.rotation.x = -2.6 + 0.4 * s; bd.armR.rotation.x = -2.6 - 0.4 * s; bd.legL.rotation.x = -0.6 + 0.4 * s; bd.legR.rotation.x = -0.6 - 0.4 * s; break;
         case 'slide': bd.legL.rotation.x = bd.legR.rotation.x = -1.45; bd.armL.rotation.x = bd.armR.rotation.x = -2.6; bd.rotation.x = -0.35; k.abs = this.base + y - HIP + 0.1; break;
-        case 'wave': bd.armR.rotation.x = -2.8; bd.armR.rotation.z = 0.3 * s; break;
+        case 'wave': bd.armL.rotation.x = -2.8 + 0.3 * s; bd.armR.rotation.x = -2.8 - 0.3 * s; bd.armR.rotation.z = 0; break;
         default: break;
       }
     }

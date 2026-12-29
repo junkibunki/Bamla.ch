@@ -299,12 +299,12 @@ class Ausrufer {
       this.drehen(Math.atan2(dx, dz), dt);
       animateWalk(m, 0, 0);
     } else this.gehen(dt, dist > 200);
-    // Schelle schwingen: Arm hoch, Handgelenk wackelt; beim Rufen Zettel in der Linken
+    // Schelle schwingen: Arm vor der Brust (nie gestreckt nach oben), Handgelenk wackelt; beim Rufen Zettel in der Linken
     const hoch = steht && this.schellt && this.t < SCHELLEN;
     this.arm = (this.arm ?? 0) + ((hoch ? 1 : 0) - (this.arm ?? 0)) * Math.min(1, dt * 9);
-    if (this.arm > 0.02) m.armR.rotation.x = -2.0 * this.arm;
+    if (this.arm > 0.02) m.armR.rotation.x = -1.3 * this.arm;
     m.armR.rotation.z = this.arm * 0.25;
-    m.schelle.rotation.x = this.arm * (1.9 + Math.sin(this.t * Math.PI / 0.22) * 0.75);
+    m.schelle.rotation.x = this.arm * (1.2 + Math.sin(this.t * Math.PI / 0.22) * 0.75);
     m.zettel.visible = steht && !hoch;
     if (m.zettel.visible) m.armL.rotation.x = -1.25;
     m.position.set(this.x, this.ctx.world.groundAt(this.x, this.z, m.position.y), this.z);

@@ -350,7 +350,7 @@ export default function (ctx) {
     p.phase += dt * (tempo > 0.15 ? (2 + tempo * 3) / Math.sqrt(p.k) : 0);
     animateWalk(m, p.phase, tempo > 0.15 ? Math.min(0.6, 0.25 + tempo * 0.15) : 0);
     if (p.an) m.armR.rotation.x = -1.25;
-    else if (wurf < 2) m.armR.rotation.x = -2.2;
+    else if (wurf < 2) m.armR.rotation.x = -3.0 + Math.min(1, wurf / 0.45) * 2.3;
     else if (blick === FEUER) m.armL.rotation.x = m.armR.rotation.x = -0.5 + Math.sin(T * 0.7 + p.i) * 0.12;
   }
 

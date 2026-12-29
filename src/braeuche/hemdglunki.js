@@ -653,10 +653,10 @@ export default function (ctx) {
       m.armR.rotation.x = -0.95 + (1 - h) * -0.45 * (still ? 0 : 1); m.armL.rotation.x = -0.95 - (1 - h2) * 0.45 * (still ? 0 : 1);
       m.armR.rotation.z = -0.3; m.armL.rotation.z = 0.3;
     } else if (l === meister) {
-      if (schluessel.parent === m.armR) { m.armR.rotation.x = 0; m.armR.rotation.z = 2.75 + Math.sin(t * 5) * 0.12; } else if (stand === 'marsch') { m.armR.rotation.x = -2.2 + hieb * 0.5; }
+      if (schluessel.parent === m.armR) { m.armR.rotation.x = 0; m.armR.rotation.z = 2.75 + Math.sin(t * 5) * 0.12; } else if (stand === 'marsch') { m.armR.rotation.x = -1.35 + hieb * 0.5; }
       else if (stand === 'uebergabe' && satz >= 0 && SZENE[Math.min(satz, 6)][0] === 'z') m.armR.rotation.x = -1.3 + Math.sin(t * 7) * 0.25;
     } else if (jubel && !l.laterne) { m.armL.rotation.x = -2.7 + Math.sin(t * 9 + i) * 0.3; m.armR.rotation.x = -2.7 - Math.sin(t * 9 + i) * 0.3; } else if (!still || jubel) {
-      if (l.rolle === 'topfdeckel') { m.armL.rotation.x = m.armR.rotation.x = -1.45; const a = 0.5 - 0.62 * (1 - hieb); m.armL.rotation.z = a; m.armR.rotation.z = -a; } else if (l.rolle === 'raetsche') { m.armR.rotation.x = -2.5; m.armR.rotation.z = Math.sin(t * 16 + i) * 0.3; } else { m.armR.rotation.x = -1.5 - hieb * 0.7; }
+      if (l.rolle === 'topfdeckel') { m.armL.rotation.x = m.armR.rotation.x = -1.45; const a = 0.5 - 0.62 * (1 - hieb); m.armL.rotation.z = a; m.armR.rotation.z = -a; } else if (l.rolle === 'raetsche') { m.armR.rotation.x = -1.25; m.armR.rotation.z = Math.sin(t * 16 + i) * 0.3; } else { m.armR.rotation.x = -1.0 - hieb * 0.45; }
     }
     if (l.laterne) m.armL.rotation.x = -1.15 + Math.sin(l.phase) * 0.06;
     // im Takt wippen, wenn der Zug steht
@@ -871,7 +871,7 @@ export default function (ctx) {
         } else if (armT > 0) {
           armT -= dt;
           const k = Math.sin(Math.min(1, 1 - armT / 0.36) * Math.PI);
-          if (geraet === 'topfdeckel') { p.armR.rotation.x = p.armL.rotation.x = -1.45; p.armR.rotation.z = -0.5 * k + 0.12; p.armL.rotation.z = 0.5 * k - 0.12; } else if (geraet === 'raetsche') { p.armR.rotation.x = -2.5; p.armR.rotation.z = Math.sin(armT * 50) * 0.4; } else p.armR.rotation.x = -1.4 - Math.sin(armT * 36) * 0.5;
+          if (geraet === 'topfdeckel') { p.armR.rotation.x = p.armL.rotation.x = -1.45; p.armR.rotation.z = -0.5 * k + 0.12; p.armL.rotation.z = 0.5 * k - 0.12; } else if (geraet === 'raetsche') { p.armR.rotation.x = -1.25; p.armR.rotation.z = Math.sin(armT * 50) * 0.4; } else p.armR.rotation.x = -1.05 - Math.sin(armT * 36) * 0.4;
         } else if (geraet !== 'topfdeckel') p.armR.rotation.x = Math.min(p.armR.rotation.x, 0) - 0.75;
         else if (frei) p.armL.rotation.x -= 0.5, p.armR.rotation.x -= 0.5;
       }

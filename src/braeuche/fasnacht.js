@@ -389,7 +389,7 @@ export default function (ctx) {
       p.x = x; p.z = zz; p.y = H(x, zz); p.ry = ri;
       menge.ruhe(p);
       if (geht) menge.lauf(p, takt * 6.2 + z.ph, 0.5);
-      if (z.rolle === 'major') { p.armR = [-1.9 + Math.sin(schlag) * 0.5, 0]; p.armL = geht ? p.armL : [0, 0]; }
+      if (z.rolle === 'major') { p.armR = [-1.15 + Math.sin(schlag) * 0.35, 0]; p.armL = geht ? p.armL : [0, 0]; }
       else if (z.rolle === 'trompete' || z.rolle === 'posaune') { p.armL = [-1.5, 0.35]; p.armR = [-1.5, -0.35]; if (spielt) { p.head = [-0.12 + Math.sin(schlag) * 0.08, 0]; p.lean = Math.sin(schlag / 2) * 0.05; } }
       else if (z.rolle === 'sousaphon') { p.armL = [-0.9, 0.2]; p.armR = [-0.9, -0.2]; if (spielt) p.lean = Math.sin(schlag / 2) * 0.07; }
       else if (z.rolle === 'trommel') { p.armL = [-0.75 + (spielt ? Math.max(0, Math.sin(schlag * 2)) * 0.5 : 0), 0.15]; p.armR = [-0.75 + (spielt ? Math.max(0, -Math.sin(schlag * 2)) * 0.5 : 0), -0.15]; }
@@ -425,9 +425,9 @@ export default function (ctx) {
       if (l.t > 0) {
         l.t -= dt;
         if (l.art === 'lach') { p.hop = Math.abs(Math.sin(l.ph * 9)) * (l.kind ? 0.22 : 0.12); p.armL = [0, -2.6 + Math.sin(l.ph * 12) * 0.2]; p.armR = [0, 2.6 - Math.sin(l.ph * 12) * 0.2]; }
-        else { p.armR = [-2.2 + Math.sin(l.ph * 14) * 0.35, 0]; p.head = [0, Math.sin(l.ph * 10) * 0.25]; }
+        else { p.armR = [0, 2.5 + Math.sin(l.ph * 14) * 0.3]; p.head = [0, Math.sin(l.ph * 10) * 0.25]; }
       } else if (nahZug) {
-        if (l.kind) { p.hop = Math.abs(Math.sin(l.ph * 5)) * 0.14; p.armR = [-2.4, 0.2]; if (!l.orange) p.armL = [-1.3, 0]; }
+        if (l.kind) { p.hop = Math.abs(Math.sin(l.ph * 5)) * 0.14; p.armR = l.orange ? [0, 2.5] : [-2.6, 0.25]; if (!l.orange) p.armL = [-2.6, -0.25]; }
         else if (Math.sin(l.ph * 0.9) > 0) { const k = Math.sin(l.ph * 11) * 0.22; p.armL = [-1.25, 0.5 - k]; p.armR = [-1.25, -0.5 + k]; } // klatschen
         else p.armR = [0, 2.5 + Math.sin(l.ph * 7) * 0.3];                                                                                 // winken
       } else p.lean = Math.sin(l.ph * 0.8) * 0.03;

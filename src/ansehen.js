@@ -170,7 +170,7 @@ export class Ansehen {
       if (r.left <= 0) { arm.rotation.z = 0; if (r.hop) p.mesh.position.y = r.y; this.react.delete(p); continue; }
       if (r.hop) p.mesh.position.y = r.y + Math.abs(Math.sin(now * 8)) * 0.2; // Freudenhüpfer
       if (r.kind === 'wave') { arm.rotation.x = 0; arm.rotation.z = 2.7 + Math.sin(now * 13) * 0.35; }
-      else { arm.rotation.z = 0.2; arm.rotation.x = -2.6 + Math.sin(now * 16) * 0.35; }
+      else { arm.rotation.z = 0.2; arm.rotation.x = -1.2 + Math.sin(now * 16) * 0.3; }
     }
 
     this.updateBuergermeister(dt);
@@ -294,7 +294,7 @@ export class Ansehen {
         m.armL.rotation.z = -2.7 + w; m.armR.rotation.z = 2.7 - w;
       } else if (g.sip > 0) {
         g.sip -= dt;
-        m.armR.rotation.x = -2.1; m.armR.rotation.z = -0.4;
+        m.armR.rotation.x = -1.35; m.armR.rotation.z = -0.5;
       } else m.armR.rotation.x = -0.5;
     }
   }

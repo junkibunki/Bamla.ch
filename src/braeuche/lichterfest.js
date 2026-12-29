@@ -573,7 +573,7 @@ export default function (ctx) {
     const SORTEN = 10, m = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (let k = 0; k < SORTEN; k++) {
       const p = buildPerson(r0), geos = [], kind = k % 5 === 4;
-      if (k % 3 === 1) p.armR.rotation.x = -2.2; else if (k % 3 === 2) { p.armL.rotation.x = p.armR.rotation.x = -0.9; p.armL.rotation.z = 0.35; p.armR.rotation.z = -0.35; }
+      if (k % 3 === 1) p.armL.rotation.x = p.armR.rotation.x = 0.3; else if (k % 3 === 2) { p.armL.rotation.x = p.armR.rotation.x = -0.9; p.armL.rotation.z = 0.35; p.armR.rotation.z = -0.35; }
       if (kind) p.scale.setScalar(0.66);
       p.updateMatrixWorld(true);
       p.traverse((o) => {

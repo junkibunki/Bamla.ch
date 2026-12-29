@@ -554,7 +554,7 @@ export default function (ctx) {
     setz(ans, 34.75, -12.02, B.h, ZUM_SAAL - 0.25);
     buehne.ruhe(ans);
     const redet = zeile?.wer === 'ansage';
-    ans.armR = redet ? [-1.9 + Math.sin(takt * 6) * 0.08, -0.3] : [0, 0];
+    ans.armR = redet ? [-1.4 + Math.sin(takt * 6) * 0.08, -0.5] : [0, 0];
     ans.armL = redet && zeile.laut ? [0, -2.6] : [0, 0];
     ans.zeig.mikro = true;
     buehne.set(ans);
@@ -577,7 +577,7 @@ export default function (ctx) {
       if (!pos) { p.aus = true; buehne.set(p); continue; }
       setz(p, pos[0], pos[1], pos[2], pos[5] ? ZUM_SAAL : blick(pos[3], pos[4]));
       const schlag = ((tl - (pk.m0 ?? 0)) / (TAKT / 4)) * Math.PI;
-      if (m.art === 'major') p.armR = [-1.9 + (spieltJetzt ? Math.sin(schlag) * 0.5 : 0), 0];
+      if (m.art === 'major') p.armR = [-1.15 + (spieltJetzt ? Math.sin(schlag) * 0.35 : 0), 0];
       else if (m.art === 'trompete' || m.art === 'posaune') { p.armL = [-1.5, 0.35]; p.armR = [-1.5, -0.35]; if (spieltJetzt) { p.head = [-0.12 + Math.sin(schlag) * 0.08, 0]; if (pos[5]) p.lean = Math.sin(schlag / 2) * 0.06; } }
       else if (m.art === 'sousaphon') { p.armL = [-0.9, 0.2]; p.armR = [-0.9, -0.2]; if (spieltJetzt && pos[5]) p.lean = Math.sin(schlag / 2) * 0.08; }
       else if (m.art === 'trommel') { p.armL = [-0.75 + (spieltJetzt ? Math.max(0, Math.sin(schlag * 2)) * 0.5 : 0), 0.15]; p.armR = [-0.75 + (spieltJetzt ? Math.max(0, -Math.sin(schlag * 2)) * 0.5 : 0), -0.15]; }
@@ -638,7 +638,7 @@ export default function (ctx) {
       if (naT >= 0.7 && naT < 2.2) { p.armL = [0, -2.7]; p.armR = [0, 2.7]; p.hop = Math.abs(Math.sin(q.ph * 9)) * 0.05; }
       else if (schunkel) { p.lean = Math.sin(((tl - pk.m0) / TAKT) * Math.PI) * 0.2; const k = Math.sin(((tl - pk.m0) / (TAKT / 4)) * Math.PI) * 0.2; p.armL = [-1.25, 0.5 - k]; p.armR = [-1.25, -0.5 + k]; }
       else if (klIdx >= 0) { const k = (mitklatsch ? Math.sin(((tl - pk.m0) / (TAKT / 4)) * Math.PI) : Math.sin(q.ph * 15)) * 0.22; p.armL = [-1.25, 0.5 - k]; p.armR = [-1.25, -0.5 + k]; if (!mitklatsch && pk.zeilen.length && id !== 'gugge') p.head = [-0.15 + Math.sin(q.ph * 8) * 0.1, 0]; }
-      else { p.lean = Math.sin(q.ph * 0.6) * 0.025; p.head = [0, Math.sin(q.ph * 0.23) * (phase === 'einlass' || id === 'pause' ? 0.7 : 0.12)]; if (phase === 'einlass' || id === 'pause') p.armR = Math.sin(q.ph * 0.31) > 0.8 ? [-1.9, -0.3] : [-0.3, 0]; }
+      else { p.lean = Math.sin(q.ph * 0.6) * 0.025; p.head = [0, Math.sin(q.ph * 0.23) * (phase === 'einlass' || id === 'pause' ? 0.7 : 0.12)]; if (phase === 'einlass' || id === 'pause') p.armR = Math.sin(q.ph * 0.31) > 0.8 ? [-1.4, -0.5] : [-0.3, 0]; }
       saal.set(p);
     }
     // Wirt:in

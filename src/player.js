@@ -115,8 +115,8 @@ export class Player {
       this.sip -= dt;
       const t = 1 - Math.max(0, this.sip) / SIP, lift = Math.min(1, t / 0.2, (1 - t) / 0.2);
       const e = lift * lift * (3 - 2 * lift);
-      this.mesh.armR.rotation.x = -0.3 - 1.85 * e;
-      this.mesh.armR.rotation.z = -0.4 * e;
+      this.mesh.armR.rotation.x = -0.3 - 1.1 * e;
+      this.mesh.armR.rotation.z = -0.55 * e;
       if (this.sip <= 0) { this.bottle.visible = this.glass.visible = false; this.onDrink?.(); }
     }
     let ground = world.groundAt(this.pos.x, this.pos.z, feet); // auf der Brücke das Deck, darunter die Straße

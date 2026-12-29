@@ -315,7 +315,7 @@ export function buildSchlittenhang(scene, world, rand, { carry, quests, vehicles
           else if (weg > 150) wiederDa(k, false);
           else {
             k.p.rotation.y = Math.atan2(player.pos.x - kx, player.pos.z - kz); // schaut dem Dieb hinterher
-            k.p.armR.rotation.x = -2.6 + Math.sin(k.ph += dt * 9) * 0.3;     // droht mit der Faust
+            k.p.armR.rotation.x = -1.2 + Math.sin(k.ph += dt * 9) * 0.3;     // droht mit der Faust
             if (k.say <= 0 && rand() < dt * 0.15) schimpf(k);
             continue;
           }

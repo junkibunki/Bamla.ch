@@ -51,8 +51,8 @@ function seniors(ctx) {
       const waving = d < 30 && !player.car;
       const turn = Math.atan2(dx, dz) - p.root.rotation.y;
       if (waving) p.root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 3);
-      p.g.armR.rotation.x = waving ? -2.7 : 0;
-      p.g.armR.rotation.z = waving ? 0.35 * Math.sin(t * 7 + p.x) : 0;
+      p.g.armR.rotation.x = 0; // winkt seitlich über dem Kopf
+      p.g.armR.rotation.z = waving ? 2.7 + 0.35 * Math.sin(t * 7 + p.x) : 0;
       if (d < 5 && !player.car) {
         if ((p.talk -= dt) <= 0) { p.bubble.say(SAYINGS[p.line++ % SAYINGS.length]); p.talk = 6; }
       } else if (p.talk > 0) { p.talk = 0; p.bubble.sprite.visible = false; }

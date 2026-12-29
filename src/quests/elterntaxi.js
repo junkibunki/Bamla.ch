@@ -83,7 +83,7 @@ export default {
         if (phase === 'back' ? walkTo(...WAIT, dt) : true) {
           phase = 'wait';
           stand(player.pos.x, player.pos.z);
-          if (Math.hypot(player.pos.x - x, player.pos.z - z) < 30) kid.armR.rotation.x = -2.6 + Math.sin(t * 8) * 0.4; // winkt
+          if (Math.hypot(player.pos.x - x, player.pos.z - z) < 30) { kid.armL.rotation.x = -2.8 + Math.sin(t * 8) * 0.3; kid.armR.rotation.x = -2.8 - Math.sin(t * 8) * 0.3; } // winkt mit beiden Armen
         }
         if (v && dv < 14 && !CARS.includes(v.kind)) say('auto', 'Mit dem derf i nit mitfahre – nur im Auto mit Kindersitz!');
         else if (!v && Math.hypot(player.pos.x - x, player.pos.z - z) < 4) say('fuss', 'Wo isch denn di Auto? Z Fueß isch\'s z wit!');
@@ -123,7 +123,7 @@ export default {
         }
       } else if (phase === 'bye') {
         stand(player.pos.x, player.pos.z);
-        kid.armR.rotation.x = -2.6 + Math.sin(t * 8) * 0.4;
+        kid.armL.rotation.x = -2.8 + Math.sin(t * 8) * 0.3; kid.armR.rotation.x = -2.8 - Math.sin(t * 8) * 0.3;
         if (t > 2) { phase = 'gone'; kid.visible = false; q.complete(); }
       }
       if (phase !== 'riding' && kid.parent === scene) kid.position.set(x, world.heightAt(x, z), z);

@@ -607,8 +607,8 @@ class Drinker {
       const p = 1 - this.sip / 1.8;
       lift = smooth(Math.min(1, p / 0.25, (1 - p) / 0.25));
     }
-    g.armR.rotation.x = -0.35 - 1.8 * lift;
-    g.armR.rotation.z = -0.35 * lift;
+    g.armR.rotation.x = -0.35 - 1.05 * lift;
+    g.armR.rotation.z = -0.5 * lift;
     g.armL.rotation.z = 0;
     if (this.kind === 'warm') g.armL.rotation.x = -1.15 + Math.sin(t * 1.3) * 0.08;      // Hand ans Feuer
     else if (this.kind === 'talk') {                                                     // erzählt
