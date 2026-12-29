@@ -1,9 +1,10 @@
 // Feuerwerk: Raketen steigen auf und zerplatzen in bunte Funken (Dorfziel im Multiplayer, Dorffest).
+// Wer mehr will (Lichterfest), leitet ab: burst(q, camera) überschreiben, Funken mit eigenem drag und fall (Luftwiderstand,
+// Schwere) spawnen und im Konstruktor mehr Funken erlauben.
 // Alle Funken in einem Points-Objekt; Farbe mit Alpha je Funke (verblassen), damit sie auch am hellen Tag bunt bleiben.
 import * as THREE from 'three';
 import { boom } from './hupe.js';
 
-const MAX = 6000;
 const COLORS = [0xff4040, 0xffd040, 0x40ff70, 0x50a0ff, 0xff60e0, 0xffffff, 0xff9a30];
 
 function dotTexture() {
@@ -18,7 +19,7 @@ function dotTexture() {
 }
 
 export class Feuerwerk {
-  constructor(scene) {
+  constructor(scene, MAX = 6000) {
     this.pos = new Float32Array(MAX * 3);
     this.col = new Float32Array(MAX * 4);
     this.p = []; // { i, x, y, z, vx, vy, vz, life, max, r, g, b, rocket }
@@ -85,8 +86,8 @@ export class Feuerwerk {
     let cx = 0, cy = 0, cz = 0;
     for (const q of this.p) {
       q.life -= dt;
-      const drag = q.rocket ? 1 : Math.exp(-dt * 1.6);
-      q.vx *= drag; q.vy = q.vy * drag - 9.81 * dt * (q.rocket ? 1 : 0.35); q.vz *= drag;
+      const drag = q.rocket ? 1 : Math.exp(-dt * (q.drag ?? 1.6));
+      q.vx *= drag; q.vy = q.vy * drag - 9.81 * dt * (q.rocket ? 1 : q.fall ?? 0.35); q.vz *= drag;
       q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       if (q.life <= 0) {
         if (q.rocket) this.burst(q, camera);

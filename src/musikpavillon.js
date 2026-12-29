@@ -687,6 +687,7 @@ export function buildMusikpavillon(scene, world) {
   let ph = null;
   return {
     center: STAGE_C,
+    fest: false,                     // Lichterfest (braeuche/lichterfest.js): dasselbe Programm, im ganzen Kurpark zu hören
     get T() { return T; },
     get phase() { return ph; },      // { from, to, piece } beim Spielen, { …, clap: true, piece } beim Applaus danach
     get running() { return running; },
@@ -711,14 +712,14 @@ export function buildMusikpavillon(scene, world) {
         loading = true;
         import('./kurkonzert-noten.js').then((m) => { P = kapelle.prog = program(m); }).catch(() => { loading = false; });
       }
-      if (P && !running && d < START_DIST && !player.car) { running = true; T = 0; }
+      if (P && !running && d < (this.fest ? STOP_DIST - 20 : START_DIST) && !player.car) { running = true; T = 0; }
       if (running && d > STOP_DIST) { running = false; ph = null; kapelle.stop(); }
       if (!running) { if (!posed) { posed = true; this.pose(0, null); } return; }
       posed = false;
       T = (T + Math.min(dt, 0.1)) % P.length;
       ph = P.phases.find((p) => T >= p.from && T < p.to) || null;
       this.pose(T, ph);
-      kapelle.update(T, d < 12 ? 1 : Math.max(0, 1 - (d - 12) / 75) ** 2);
+      kapelle.update(T, d < 12 ? 1 : Math.max(0, 1 - (d - 12) / (this.fest ? 185 : 75)) ** 2);
     },
     // Figuren: wippen im Takt, Dirigent schlägt, Publikum klatscht beim Applaus
     pose(T, ph) {
