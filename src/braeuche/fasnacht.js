@@ -263,7 +263,7 @@ export default function (ctx) {
     stand.sack = SACK; stand.orangen = ORANGEN;
     quests.toast(phase === 'aufstellung' ? `🎭 Jetzt bist du ein Waggis! Abmarsch ist um ${ziffern(ZEIT.abmarsch)} Uhr – dann R: Räppli werfen, E: Kindern eine Orange schenken`
       : '🎭 Jetzt bist du ein Waggis! R: Räppli auf die Zuschauer:innen werfen, E: Kindern eine Orange schenken', 7);
-    sag('meister', 'So gfallsch mer! Narri!');
+    sag('meister', 'So gfallsch mer! Gääch berguff!');
     quests.emit('waggis', { an: true });
   }
   function ablegen(sagen) {

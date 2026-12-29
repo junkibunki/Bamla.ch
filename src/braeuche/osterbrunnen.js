@@ -186,7 +186,7 @@ const eiTex = (art) => canvasTex(64, 64, (g) => { // hell, die Grundfarbe kommt 
 const SPRUECHE = [
   'Lueg emol, dr Brunne! So schön isch er no nie gsi.', 'Wie viel Eier sin des ächt? Ich ha bi hundert ufghört zelle.',
   'Des hän d Chinder vom Kindergarte gmolt. S blaue isch vo minere Enkelin!', 'Dr Strohhas luegt mich a. Ich glaub, er will e Riebli.',
-  'Z Bamla chönne mir ebbe nit numme Wii, mir chönne au Brunne.', 'E Foto! Des schick i mim Vetter uf Schliege, der wird neidisch.',
+  'Z Bamlach chönne mir ebbe nit numme Wii, mir chönne au Brunne.', 'E Foto! Des schick i mim Vetter uf Schliege, der wird neidisch.',
 ];
 const SPRUECHE_JAHR = {
   sommer: ['Die Geranie am Brunne! Do wird’s eim ganz warm ums Herz.', 'Schön, dass öbber dr Brunne au im Summer pflegt.'],

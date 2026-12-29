@@ -24,7 +24,7 @@ export default {
     });
     return () => {
       if (sf.flying) return q.advance(4);
-      if (!sf.brennt) { q.advance(0); q.target(...FEUER, 'Schibefüür-Platz'); }
+      if (!sf.brennt) { q.advance(0); q.target(...FEUER, 'Bolzplatz'); }
       else if (!sf.holding) { q.advance(1); q.target(...STAPEL, 'Scheibenstapel'); }
       else if (sf.glow < 0.35 || sf.mode === 'heat') { q.advance(2); q.target(...FEUER, 'Fasnachtsfeuer'); }
       else { q.advance(3); q.target(...BOCK, 'Scheibenbock'); }

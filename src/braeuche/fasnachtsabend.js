@@ -5,11 +5,11 @@
 //   2. „Die zwei Bohnesäck“: Bohni und Säckli hüpfen im Sack auf die Bühne, drei Zwiegespräche mit Pointe
 //   3. „BNN – Bamlacher Neuschti Noochrichte“: Nachrichtenpult, Meldungen aus dem Dorf – mindestens eine über das, was
 //      diese:r Spieler:in wirklich getan hat (Spielstand: Blitzer, betrunken gefahren, Schlitten, erledigte Aufgaben …)
-//   4. Finale: dreifaches „Narri – Narro“, Tusch, Räppliregen, alle schunkeln
+//   4. Finale: dreifaches „Gääch – berguff“, Tusch, Räppliregen, alle schunkeln
 // Sprüche und Meldungen werden je Runde neu gemischt (_fasnacht-texte.js). Tagsüber ist der Saal offen und bestuhlt,
 // aber leer; am Eingang hängt das Plakat mit den Zeiten.
 // Mitmachen (Aufgabe quests/fasnachtsabend.js): an einem freien Platz hinsetzen (E), dann E: klatschen (nach den
-// Pointen, zum Applaus, zum Mitklatschen) und R: „Narro!“ rufen, wenn von der Bühne „Narri!“ kommt. Ein Programmpunkt
+// Pointen, zum Applaus, zum Mitklatschen) und R: „Berguff!“ rufen, wenn von der Bühne „Gääch!“ kommt. Ein Programmpunkt
 // zählt, wenn man von Anfang an dabei war und mindestens zweimal richtig mitgemacht hat. Bei der Gugge darf man
 // auf die Bühne (Treppe vorne links) und an der Gast-Pauke mitspielen: E Pauke, R Becken im Takt – die Punkte gehen
 // an die Bestenliste „gugge“. An der Theke gibt es Bier (E) und Fasnachtsküchle (R).
@@ -26,10 +26,10 @@ import { zeit, spieltag } from '../zeit.js';
 import { ziffern } from '../uhrzeit.js';
 import { P, A, FH, PORCH } from '../kindergarten-site.js';
 import { HALLE_INNEN, SAAL, BUEHNE, THEKE, lit } from '../halle-innen.js';
-import { Menge, Raeppli, Blasen, rng, zuschauer, guggemusiker, ansager, narrenkappe } from './_fasnacht-figuren.js';
+import { Menge, Raeppli, Blasen, rng, zuschauer, guggemusiker, ansager, RAEPPLI } from './_fasnacht-figuren.js';
 import { Gugge, stueck, tusch, TAKT, knoten } from './_gugge-musik.js';
 import { sekundenSeit } from './fasnacht.js';
-import { ZEIT, AUSRUF, SAECK, SACK_NAMEN, SACK_START, SACK_ENDE, BNN, BNN_START, BNN_WETTER, BNN_EIGEN, ANSAGE, PUBLIKUM, WIRT } from './_fasnacht-texte.js';
+import { ZEIT, AUSRUF, SAECK, BELLGER, BELLGER_RUF, SACK_NAMEN, SACK_START, SACK_ENDE, BNN, BNN_START, BNN_WETTER, BNN_EIGEN, ANSAGE, PUBLIKUM, WIRT } from './_fasnacht-texte.js';
 
 const STORE = 'bamla.fasnacht';
 const GNADE = 12;                 // Sekunden, die man zu Beginn eines Programmpunkts noch zum Hinsetzen hat
@@ -38,16 +38,20 @@ const TITEL = { gugge: 'Die Gugge', saeck: 'Die zwei Bohnesäck', bnn: 'BNN – 
 const mod24 = (h) => ((h % 24) + 24) % 24;
 
 // ---------- Belohnungen und Theke ----------
-OUTFITS.narrenkappe = { name: 'Narrenkappe', noHair: true, build(g) {
-  // rot-gelbe Kappe mit Zipfel nach vorn und drei Schellen
-  for (const [, w, h, d, x, y, z, c] of narrenkappe()) {
+OUTFITS.raeppli = { name: 'Räppli im Haar', build(g) {
+  // bunte Papierschnipsel im Haar und auf den Schultern, eine Luftschlange um den Hals (keine Kappe: die gehört zum Karneval)
+  const teil = (w, h, d, x, y, z, c, rz = 0) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c }));
-    m.position.set(x, y + 1.85, z);
-    m.castShadow = true;
+    m.position.set(x, y, z); m.rotation.z = rz;
     g.add(m);
-  }
+  };
+  const HAAR = [[-0.12, -0.1], [0.1, -0.13], [0.02, 0.02], [-0.06, 0.12], [0.13, 0.08], [-0.14, 0.03], [0.06, -0.03]];
+  HAAR.forEach(([x, z], i) => teil(0.07, 0.03, 0.07, x, 2.125, z, RAEPPLI[i % RAEPPLI.length]));
+  const SCHULTER = [[-0.24, 0.06], [-0.18, -0.1], [0.2, 0.1], [0.26, -0.04], [0.14, -0.12]];
+  SCHULTER.forEach(([x, z], i) => teil(0.07, 0.03, 0.07, x, 1.645, z, RAEPPLI[(i + 3) % RAEPPLI.length]));
+  teil(0.5, 0.04, 0.42, 0, 1.64, 0, 0xff70b0); teil(0.05, 0.34, 0.03, 0.14, 1.46, 0.19, 0xff70b0, 0.25); teil(0.05, 0.22, 0.03, -0.1, 1.52, 0.19, 0x2f8fe8, -0.3);
 } };
-OUTFIT_FROM.narrenkappe = { quest: 'fasnachtsabend' };
+OUTFIT_FROM.raeppli = { quest: 'fasnachtsabend' };
 HORNS.tusch = { name: 'Gugge-Tusch', play(t, v) { // Tä-tä-tääää: drei Bläserakkorde, der letzte lang
   const ac = audio(), out = ac.createGain();
   out.gain.value = 0.4 * v;
@@ -165,7 +169,7 @@ export default function (ctx) {
     c.fillStyle = '#1d1d1d'; for (const x of [-42, 42]) { c.beginPath(); c.arc(w / 2 + x, h * 0.46, 13, 0, Math.PI * 2); c.fill(); }
     c.fillStyle = '#e2705a'; c.beginPath(); c.ellipse(w / 2, h * 0.53, 20, 34, 0, 0, Math.PI * 2); c.fill();       // Nase
     for (const [x, y, ro] of [[150, 330, 0.5], [860, 300, -0.6], [240, 150, -0.3], [790, 160, 0.4]]) { c.save(); c.translate(x, y); c.rotate(ro); c.fillStyle = '#7a4a22'; c.beginPath(); c.ellipse(0, 0, 44, 66, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#2a2f7a'; c.lineWidth = 7; c.beginPath(); c.arc(-30, -6, 26, -0.6, 0.9); c.stroke(); c.restore(); }
-    c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = 'bold 84px Georgia, serif'; c.fillText('NARRI – NARRO', w / 2, 96);
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = 'bold 76px Georgia, serif'; c.fillText('GÄÄCH – BERGUFF', w / 2, 96);
     c.font = 'bold 38px Georgia, serif'; c.fillText('Bunter Fasnachtsabend · Kolpingsfamilie Bamlach', w / 2, h - 34);
   });
   add(new THREE.PlaneGeometry(7.6, 3.6), lit(0xffffff, 'buehne', { map: prospekt }), (B.u0 + B.u1) / 2, B.h + 1.95, S.v0 + 0.12);
@@ -178,7 +182,7 @@ export default function (ctx) {
     c.font = '20px sans-serif'; ['Gugge', 'Die zwei Bohnesäck', 'BNN – Bamlacher', 'Neuschti Noochrichte'].forEach((t, i) => c.fillText(t, w / 2, 146 + i * 27));
     c.font = 'bold 26px sans-serif'; c.fillText(`Hüt z Obe ${ziffern(ZEIT.beginn).replace(':', '.')} Uhr`, w / 2, 268);
     c.font = '19px sans-serif'; c.fillText(`Einlass ${ziffern(ZEIT.einlass).replace(':', '.')} Uhr · in de Halle`, w / 2, 298);
-    c.fillStyle = '#fff'; c.font = 'bold 18px sans-serif'; c.fillText('Narri, narro!', w / 2, h - 11);
+    c.fillStyle = '#fff'; c.font = 'bold 18px sans-serif'; c.fillText('Gääch berguff!', w / 2, h - 11);
   }) }), 32.55, 1.45, PORCH.vDoor + 0.09);
   plakat.material.userData.noSeason = true;
 
@@ -231,20 +235,20 @@ export default function (ctx) {
   const saal = new Menge(scene, 900, 0.5), buehne = new Menge(scene, 700, 0.6);
   const blasen = new Blasen(scene, 5, 3.9), raeppli = new Raeppli(scene, 900);
   const pr = rng(811);
-  const publikum = sitze.filter((s) => !s.frei).map((s) => { const p = saal.add(zuschauer(pr, pr() < 0.12), s.x, FH, s.z, ZUR_BUEHNE + (pr() - 0.5) * 0.3); p.sit = true; if (p.s < 0.9) p.y = FH + 0.2; saal.set(p); return { p, s, ph: pr() * 6, t: 0 }; });
-  const wirt = saal.add({ s: 1, teile: zuschauer(pr).teile.filter((t) => !t[9]).concat([['body', 0.5, 0.7, 0.02, 0, 1.05, 0.18, 0xf4f4f0]]) }, ...(([x, z]) => [x, FH, z])(P(36.22, -8.4)), blick(-1, 0));
+  const publikum = sitze.filter((s) => !s.frei).map((s) => { const p = saal.add(zuschauer(pr, pr() < 0.12, true), s.x, FH, s.z, ZUR_BUEHNE + (pr() - 0.5) * 0.3); p.sit = true; if (p.s < 0.9) p.y = FH + 0.2; saal.set(p); return { p, s, ph: pr() * 6, t: 0 }; });
+  const wirt = saal.add({ s: 1, teile: zuschauer(pr, false, true).teile.filter((t) => !t[9]).concat([['body', 0.5, 0.7, 0.02, 0, 1.05, 0.18, 0xf4f4f0]]) }, ...(([x, z]) => [x, FH, z])(P(36.22, -8.4)), blick(-1, 0));
   const ans = buehne.add(ansager(pr), 0, 0, 0, ZUM_SAAL);
   const ARTEN = ['trompete', 'trompete', 'posaune', 'trommel', 'trommel', 'pauke', 'sousaphon', 'becken'];
   const PLATZ = [[29.3, -13.1], [30.6, -13.1], [32.7, -13.1], [34.0, -13.1], [29.6, -14.05], [31.0, -14.05], [32.4, -14.05], [33.8, -14.05]];
   const band = [{ p: buehne.add(guggemusiker(pr, 'major', 0), 0, 0, 0, ZUM_SAAL), art: 'major', platz: [31.65, -12.75] },
     ...ARTEN.map((art, i) => ({ p: buehne.add(guggemusiker(pr, art, i + 1), 0, 0, 0, ZUM_SAAL), art, platz: PLATZ[i] }))];
-  const sack = (hemd, kappe) => ({ s: 1, teile: [
+  const sack = (hemd, haar) => ({ s: 1, teile: [
     ['body', 0.6, 0.75, 0.35, 0, 1.25, 0, hemd], ['head', 0.36, 0.36, 0.36, 0, 0, 0, 0xe0b48c], ['armL', 0.18, 0.7, 0.18, 0, -0.35, 0, hemd], ['armR', 0.18, 0.7, 0.18, 0, -0.35, 0, hemd],
     ['body', 0.66, 1.3, 0.48, 0, 0.66, 0, 0xb48a56], ['body', 0.7, 0.1, 0.52, 0, 1.33, 0, 0x9c7646], ['body', 0.68, 0.03, 0.5, 0, 1.24, 0, 0xe8d8b0],   // Jutesack mit Kordel
     ['body', 0.3, 0.4, 0.012, 0, 0.72, 0.245, 0x9a2a22], ['body', 0.12, 0.16, 0.014, -0.05, 0.78, 0.25, 0xb48a56], ['body', 0.42, 0.05, 0.012, 0, 1.06, 0.245, 0x9a2a22], // Bohnen-Stempel
-    ['head', 0.4, 0.14, 0.4, 0, 0.23, 0, kappe], ['head', 0.2, 0.2, 0.2, 0, 0.38, -0.04, kappe], ['head', 0.1, 0.1, 0.1, 0.12, 0.5, -0.1, 0xf4f4f0],          // Zipfelmütze
+    ['head', 0.38, 0.1, 0.38, 0, 0.21, 0, haar],                                                                                                             // Haare, keine Mütze
   ] });
-  const saecke = [buehne.add(sack(0x3a7a4a, 0xc81e1e)), buehne.add(sack(0xb04a2a, 0x2f6fc0))];
+  const saecke = [buehne.add(sack(0x3a7a4a, 0x5a3a1e)), buehne.add(sack(0xb04a2a, 0x2a2a2e))];
   const SACK_ORT = [[30.55, -13.0], [32.75, -13.0]];
   const sprecher = buehne.add({ s: 1, teile: [
     ['body', 0.6, 0.75, 0.35, 0, 1.25, 0, 0x2b2f3a], ['head', 0.36, 0.36, 0.36, 0, 0, 0, 0xd9a882], ['head', 0.38, 0.12, 0.38, 0, 0.22, 0, 0x6b3a1a],
@@ -297,7 +301,7 @@ export default function (ctx) {
     const teile = [];
     teile.push(punkt('gugge', (p) => {
       p.sag('ansage', ANSAGE.gugge);
-      p.sag('ansage', 'Narri –', { laut: true }); p.narri();
+      p.sag('ansage', 'Gääch –', { laut: true }); p.narri();
       const m0 = p.t;
       p.fenster(m0 + B_TEIL[0], m0 + B_TEIL[1]); // Mitklatschen im zweiten Teil
       p.t = m0 + KONZERT.length;
@@ -312,7 +316,13 @@ export default function (ctx) {
       const auf = p.t - 1.6, rein = p.t;
       p.warte(3.9);
       for (const [w, t] of SACK_START) p.sag('sack' + w, t);
-      for (const d of misch(SAECK).slice(0, 3)) { d.forEach(([w, t], i) => p.sag('sack' + w, t, { pointe: i === d.length - 1 })); p.klatsch(3.4); p.warte(0.5); }
+      // zwei Witze aus dem Dorf, dazwischen einer über die Bellger mit dem Spottruf „Bellgernarre – tschudriuu!“
+      const witze = misch(SAECK).slice(0, 2), bellger = misch(BELLGER)[0];
+      for (const d of [witze[0], bellger, witze[1]]) {
+        d.forEach(([w, t], i) => p.sag('sack' + w, t, { pointe: i === d.length - 1 }));
+        if (d === bellger) { const w = d[d.length - 1][0]; p.warte(0.6); p.sag('sack' + w, BELLGER_RUF[0]); p.sag('sack' + (1 - w), BELLGER_RUF[1]); }
+        p.klatsch(3.4); p.warte(0.5);
+      }
       for (const [w, t] of SACK_ENDE) p.sag('sack' + w, t);
       const raus = p.t;
       p.klatsch(4.6);
@@ -330,7 +340,7 @@ export default function (ctx) {
       const allg = misch(BNN).slice(0, ueber[1] ? 2 : 3), folge = [allg[0], ueber[0], allg[1], ...(ueber[1] ? [ueber[1]] : [allg[2]])];
       for (const m of folge) { p.sag('bnn', m[2], { bild: m, pointe: true }); p.klatsch(3.1); p.warte(0.4); }
       p.sag('bnn', BNN_WETTER[Math.floor(r() * BNN_WETTER.length)], { bild: ['🌨️', 'Das Wetter'] });
-      p.sag('bnn', 'Des sin si gsi, d BNN. Bliibe Si suuber – un: Narri –', { laut: true });
+      p.sag('bnn', 'Des sin si gsi, d BNN. Bliibe Si suuber – un: Gääch –', { laut: true });
       p.narri();
       const zu = p.t;
       p.klatsch(4.2);
@@ -339,6 +349,7 @@ export default function (ctx) {
     }));
     teile.push(punkt('finale', (p) => {
       p.sag('ansage', ANSAGE.finale);
+      p.sag('ansage', ANSAGE.vers, { laut: true });
       for (const t of ANSAGE.narri) { p.sag('ansage', t, { laut: true }); p.narri(2.7); }
       const tu = p.t;
       p.warte(TUSCH.length + 0.2);
@@ -430,7 +441,7 @@ export default function (ctx) {
   function rufen() {
     if (rufT > 0) return;
     rufT = 1.3;
-    blasen.say(player, player.pos.x, player.mesh.position.y + 2.3, player.pos.z, '', 'NARRO!', 1.6, true);
+    blasen.say(player, player.pos.x, player.mesh.position.y + 2.3, player.pos.z, '', 'BERGUFF!', 1.6, true);
     if (narriAn && dabei) dabei.mit.add(narriAn);
   }
 
@@ -443,7 +454,7 @@ export default function (ctx) {
     hint(pl) {
       if (!on || pl.car) return '';
       if (spielt) return 'E: Pauke · R: Becken · S: Aufhören';
-      if (sitz) return 'E: Klatschen · R: „Narro!“ rufen · S: Aufstehen';
+      if (sitz) return 'E: Klatschen · R: „Berguff!“ rufen · S: Aufstehen';
       if (!H.inside(pl.pos.x, pl.pos.z)) return '';
       if (anDerPauke()) return paukeFrei() ? 'E: Bei der Gugge mitspielen (Pauke und Becken)' : phase === 'programm' ? 'Die Gast-Pauke: mitspielen kannst du, wenn die Gugge dran ist' : '';
       if (!freierSitz()) return '';
@@ -462,7 +473,7 @@ export default function (ctx) {
   const [tx, tz] = P(THEKE.u0 - 0.55, -8.4);
   const kauf = (id, preis, satz) => { if (carry.buy(id, preis, 'Wirt:in')) { sagAuf(wirt, wirt, 'Wirt:in', satz, 3.5); wirtT = 10; } };
   carry.spot({ x: tx, z: tz, r: 1.7, when: () => phase !== 'aus' && !player.car && !sitz && !spielt, hint: () => 'E: Flasche Bier (2,50 €) · R: Fasnachtsküchle (1,50 €)',
-    act: () => kauf('bier', 2.5, 'Proscht, narri!'), alt: () => kauf('kuechle', 1.5, 'Frisch us em Fett – loss der s schmecke!') });
+    act: () => kauf('bier', 2.5, 'Proscht – gääch berguff!'), alt: () => kauf('kuechle', 1.5, 'Frisch us em Fett – loss der s schmecke!') });
 
   // ---------- Ablauf ----------
   function zeigAlle(an) { saal.visible = buehne.visible = an; }
@@ -626,11 +637,11 @@ export default function (ctx) {
       raeppli.wurf(x, FH + 5.2, z, 0, -0.4, 0, 2.4, FH, 46, 9);
     }
 
-    // Publikum: klatschen, „Narro!“, schunkeln, lachen
+    // Publikum: klatschen, „Berguff!“, schunkeln, lachen
     const naIdx = pk ? fensterAn(pk.narri, tl) : -1, naT = naIdx >= 0 ? tl - pk.narri[naIdx][0] : -1;
     const klIdx = pk ? fensterAn(pk.klatsch, tl) : -1, schunkel = id === 'finale' && tl > pk.m0 && tl < pk.k0;
     const mitklatsch = klIdx >= 0 && pk.klatsch[klIdx][1] - pk.klatsch[klIdx][0] >= 8;
-    if (naT >= 0.7 && pk.narroLief !== naIdx) { pk.narroLief = naIdx; for (const q of [...publikum].sort(() => Math.random() - 0.5).slice(0, 3)) sagAuf(q, q.p, '', 'NARRO!', 1.5, true); }
+    if (naT >= 0.7 && pk.narroLief !== naIdx) { pk.narroLief = naIdx; for (const q of [...publikum].sort(() => Math.random() - 0.5).slice(0, 3)) sagAuf(q, q.p, '', 'BERGUFF!', 1.5, true); }
     for (const q of publikum) {
       const p = q.p;
       q.ph += dt;
@@ -689,7 +700,7 @@ export default function (ctx) {
     } else if (sitz) {
       if (phase === 'einlass') html = `<b>Bunter Fasnachtsabend</b> · Beginn um ${ziffern(ZEIT.beginn)} Uhr, jetzt ist es ${zeit.text()}`;
       else {
-        const n = dabei ? dabei.mit.size : 0, hin = narriAn ? '🗣 R: „Narro!“' : klatschAn ? '👏 E: klatschen!' : '';
+        const n = dabei ? dabei.mit.size : 0, hin = narriAn ? '🗣 R: „Berguff!“' : klatschAn ? '👏 E: klatschen!' : '';
         const lage = !dabei ? '' : dabei.spaet ? 'zu spät gekommen – zählt beim nächsten Mal' : !dabei.ok ? 'zwischendurch weg – zählt beim nächsten Mal' : `mitgemacht: ${n}${n < 2 ? ' (ab 2 zählt es)' : ' ✔'}`;
         html = `<b>${TITEL[pk.id]}</b>${lage ? ` · ${lage}` : ''}${gesehen.size ? ` · heute gesehen ${gesehen.size} / 4` : ''} <b style="color:#ffd84a">${hin}</b>`
           + (zeile ? `<div style="margin-top:4px;font-size:14px;opacity:.95"><b>${esc(figur(zeile.wer)[1])}:</b> ${esc(zeile.text)}</div>` : '');
@@ -707,7 +718,7 @@ export default function (ctx) {
     const d = dabei;
     dabei = null;
     if (!d || d.spaet || !d.ok) return;
-    if (d.mit.size < 2) { quests.toast(`🎭 ${TITEL[d.id]}: dabei gewesen, aber kaum mitgemacht – klatschen (E) und „Narro!“ rufen (R)`, 6); return; }
+    if (d.mit.size < 2) { quests.toast(`🎭 ${TITEL[d.id]}: dabei gewesen, aber kaum mitgemacht – klatschen (E) und „Berguff!“ rufen (R)`, 6); return; }
     const neu = !gesehen.has(d.id);
     gesehen.add(d.id);
     quests.emit('fasnachtsabend-punkt', { id: d.id, neu });

@@ -61,9 +61,9 @@ Umgesetzt in `src/quests.js`: Aufgaben hängen an Aushängen in der Welt (gelbes
 | 45 | Blitzlicht | Am neuen Blitzer auf der Kreisstraße vor Rewe und Rossmann vorbeirauschen (Titel Fotomodell). | mit mindestens 100 km/h geblitzt | erledigt |
 | 46 | Am Stationenweg Schlittenfahren | Im Winter einen Schlitten im Fuhrpark kaufen (oder einem Kind klauen), am Abzweig des Stationenwegs aufsitzen und den verschneiten Feldweg hinunter bis zur Straße rodeln (Titel Schlittenflitzer:in). | oben aufgesessen und unten an der Straße angekommen | erledigt |
 | 47 | Schiibe uff Frankriich | Im Winter am Fasnachtsfeuer westlich vom Grillplatz eine glühende Scheibe über Hang und Rhein bis nach Frankreich schlagen (Scheibenschlagen). Das Feuer brennt nur abends (18:10 Uhr bis Mitternacht). | Scheibe westlich der Mitte des Restrheins gelandet | erledigt |
-| 48 | Fackelumzug | Im Winter an der Kiste der Feuerwehr vor der Halle Bamlach eine brennende Fackel nehmen (ab 17 Uhr, Abmarsch 17:30), zum Schibefüür-Platz mitlaufen und den Holzstoß anzünden (Titel Fackelträger:in, ein Punsch). | mitgelaufen und das Feuer angezündet | erledigt |
+| 48 | Fackelumzug | Im Winter an der Kiste der Feuerwehr vor der Halle Bamlach eine brennende Fackel nehmen (ab 17 Uhr, Abmarsch 17:30), zum Bolzplatz mitlaufen und den Holzstoß anzünden (Titel Fackelträger:in, ein Punsch). | mitgelaufen und das Feuer angezündet | erledigt |
 | 49 | Bohnewaggis | Im Winter beim Umzug (ab 13:30 Uhr, Abmarsch 14:11) am Leiterwägeli die Larve anziehen, Räppli werfen (R) und Kindern Orangen schenken (E). | 12 Zuschauer:innen eingeseift und 5 Orangen verschenkt | erledigt |
-| 50 | Bunter Fasnachtsabend | Im Winter den Abend der Kolpingsfamilie in der Halle besuchen (Einlass 19:30, Beginn 20:11 Uhr): hinsetzen, klatschen (E), „Narro!“ rufen (R), bei der Gugge an die Gast-Pauke. | alle vier Programmpunkte ganz gesehen und mitgemacht | erledigt |
+| 50 | Bunter Fasnachtsabend | Im Winter den Abend der Kolpingsfamilie in der Halle besuchen (Einlass 19:30, Beginn 20:11 Uhr): hinsetzen, klatschen (E), „Berguff!“ rufen (R), bei der Gugge an die Gast-Pauke. | alle vier Programmpunkte ganz gesehen und mitgemacht | erledigt |
 | 51 | Hemdglunki | Im Winter im Nachthemd vom Narrenbrunnen zum Rathaus Bad Bellingen ziehen (ab 18:30 Uhr), im Takt der Trommeln Lärm machen (R) und den Bürgermeister wecken. | bei der Schlüsselübergabe mitgemacht | erledigt |
 | 52 | Osterbrunnen | Im Frühling Eier und Strohhasen auf dem Hofgut im St. Alban holen, die Eier ausblasen und bemalen lassen, Buchs und Blumen aus der Gärtnerei holen und den Dorfbrunnen schmücken. | der Brunnen österlich geschmückt ist | erledigt |
 | 53 | Lichterfest | Im Sommer beim Lichterfest im Kurpark (ab 19 Uhr) Becher aufstellen oder anzünden und das Feuerwerk anschauen. | 150 Lichter und ein Feuerwerk aus dem Kurpark gesehen | erledigt |
@@ -101,8 +101,8 @@ Feste hängen an der Spieluhr und kommen jeden Spieltag wieder, die Uhrzeiten si
 | Sommer | Lichterfest (Feuerwerk 22:30 und 23:30) | 19:00–24:00 | Kurpark Bad Bellingen |
 | Herbst | Männlins Straußi | 16:00–23:00 | Kirchstraße, Bamlach |
 | Winter | Umzug der Bohnewaggis (Abmarsch 14:11) | 13:30–15:30 | Halle Bamlach |
-| Winter | Fackelumzug (Abmarsch 17:30) | 17:00–18:15 | Halle Bamlach → Schibefüür-Platz |
-| Winter | Fasnachtsfeuer mit Scheibenschlagen | 18:10–24:00 | Schibefüür-Platz |
+| Winter | Fackelumzug (Abmarsch 17:30) | 17:00–18:15 | Halle Bamlach → Bolzplatz |
+| Winter | Fasnachtsfeuer mit Scheibenschlagen | 18:10–24:00 | Bolzplatz |
 | Winter | Hemdglunkiumzug (Abmarsch 18:45) | 18:30–20:00 | Narrenbrunnen → Rathaus Bad Bellingen |
 | Winter | Bunter Fasnachtsabend (Beginn 20:11) | 19:30–23:30 | Halle Bamlach |
 
@@ -155,7 +155,7 @@ Arbeit mit Laufbahn: Schlosser:in (Azubi, Gesell:in, Meister:in mit Meisterstüc
 - Kleidung für die Spielfigur: Feuerwehrhelm, Metzgerschürze, Golfmütze, Motorradjacke, Bademantel, Rewe-Kappe, Sonnenbrille, Saunahandtuch, Schiebermütze, Musikverein-Uniform (wählbar, sobald freigeschaltet).
 - Fahrzeugfarben oder Hupen, z. B. das Storchen-Klappern als Hupe; dazu Rückwärts-Piepser, Aufguss-Zischen und Enten-Quaken, Lack Rewe-Rot und RVL-Blau.
 - Titel neben dem Namen im Multiplayer: „Ehrenbürger“, „Stammgast“, „Grillmeister“.
-- Aus den Bräuchen dazugekommen – Kleidung: Waggis-Larve, Narrenkappe, Hemdglunki-Nachthemd, Lampion am Stecken, Osterkranz, Laufshirt mit Startnummer, Winzerschürze.
+- Aus den Bräuchen dazugekommen – Kleidung: Waggis-Larve, Räppli im Haar, Hemdglunki-Nachthemd, Lampion am Stecken, Osterkranz, Laufshirt mit Startnummer, Winzerschürze.
 - Hupen: Fasnachts-Rätsche, Gugge-Tusch, Topfdeckel-Scheppern.
 - Titel: Fackelträger:in, Bohnewaggis, Stimmungskanone, Hemdglunki, Brunnenschmücker:in, Lichtermeister:in, Rheinauenläufer:in, Aushilfswirt:in, Rebbesitzer:in, Straußwirt:in, dazu die Vereinsränge.
 - Aus den Tätigkeiten – Kleidung: Schweißerschürze, Platzwart-Polo, Strohhut mit Gärtnerschürze. Hupen: Flex, Trillerpfeife, Gießkanne. Titel: Schlosser:in, Schlossergesell:in, Schlossermeister:in, Platzwart:in, Gärtner:in.

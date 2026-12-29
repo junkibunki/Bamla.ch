@@ -12,7 +12,7 @@ const RAEPPLI = 12, ORANGEN = 5;
 
 export default {
   id: 'bohnewaggis', nr: 49, jahreszeit: 'winter', verein: 'narren', title: 'Bohnewaggis', board: BOARD_HALLE,
-  text: `Narri, narro! Die Bohnewaggis ziehen mit der Gugge durchs Dorf. Aufstellung ab ${ziffern(ZEIT.aufstellung)} Uhr auf dem Brückleweg vor der Halle, `
+  text: `Gääch berguff! Die Bohnewaggis ziehen mit der Gugge durchs Dorf. Aufstellung ab ${ziffern(ZEIT.aufstellung)} Uhr auf dem Brückleweg vor der Halle, `
     + `Abmarsch um ${ziffern(ZEIT.abmarsch)} Uhr: am Storchen und am Rathaus vorbei zur Kirche und wieder zurück. Am Leiterwägeli am Ende des Zugs `
     + `bekommst du Larve, Räpplisack und Orangen – auch wenn der Zug schon unterwegs ist. Seif ${RAEPPLI} Zuschauer:innen mit Räppli ein und `
     + `schenk ${ORANGEN} Kindern eine Orange.`,

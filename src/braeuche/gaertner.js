@@ -543,7 +543,7 @@ export default function (ctx) {
             if (d < 0.95) { player.pos.x = x + ((player.pos.x - x) / d) * 0.95; player.pos.z = z + ((player.pos.z - z) / d) * 0.95; }
           }
           quests.toast(neu ? `🌺 ${name}: Der Kübel bleibt jetzt hier stehen (${s.kuebel} / ${KUEBEL_ORTE.length})` : `🌺 ${name}: frisch bepflanzt`, 5);
-          if (neu && s.kuebel === KUEBEL_ORTE.length) { carry.earn(20, 'Dorfverschönerung: alle Kübel stehen'); quests.addAnsehen(10, '🌺 Bamla blüeht! Alle sechs Kübel stehen'); }
+          if (neu && s.kuebel === KUEBEL_ORTE.length) { carry.earn(20, 'Dorfverschönerung: alle Kübel stehen'); quests.addAnsehen(10, '🌺 Bamlach blüeht! Alle sechs Kübel stehen'); }
           fertig(blueten >= 75 ? 3 : blueten >= 45 ? 2 : 1);
         } }));
       return {

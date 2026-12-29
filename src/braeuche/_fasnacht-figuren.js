@@ -41,12 +41,11 @@ const bestreut = (r) => Array.from({ length: 7 }, (_, i) => (i < 4
   ? ['head', 0.07, 0.03, 0.07, (r() - 0.5) * 0.3, 0.3, (r() - 0.5) * 0.3, pick(r, RAEPPLI), 0, 'raeppli']
   : ['body', 0.07, 0.03, 0.07, (i % 2 ? 1 : -1) * (0.14 + r() * 0.12), 1.645, (r() - 0.5) * 0.25, pick(r, RAEPPLI), 0, 'raeppli']));
 
-export function zuschauer(r, kind = false) {
+export function zuschauer(r, kind = false, drinnen = false) {
   const c = pick(r, JACKEN), m = pick(r, BUNT), t = [...koerper({ shirt: c, pants: pick(r, HOSEN), skin: pick(r, SKIN), hair: pick(r, HAIR) })];
   const hut = r();
-  if (hut < 0.55) t.push(['head', 0.4, 0.17, 0.4, 0, 0.22, 0, m], ['head', 0.11, 0.11, 0.11, 0, 0.36, 0, 0xf2f2ee]);       // Bommelmütze
-  else if (hut < 0.7) t.push(['head', 0.2, 0.34, 0.2, 0, 0.4, 0, m], ['head', 0.42, 0.04, 0.42, 0, 0.24, 0, m]);            // Spitzhut
-  else if (hut < 0.8) t.push(['head', 0.12, 0.12, 0.1, 0, -0.03, 0.2, 0xd8201e]);                                           // rote Nase
+  // an der Fasnacht trägt niemand Karnevalshüte, Narrenkappen oder Pappnasen: draußen nur die Wintermütze, im Saal nichts
+  if (hut < 0.55 && !drinnen) t.push(['head', 0.4, 0.17, 0.4, 0, 0.22, 0, m], ['head', 0.11, 0.11, 0.11, 0, 0.36, 0, 0xf2f2ee]); // Bommelmütze
   if (r() < 0.6) t.push(['body', 0.44, 0.1, 0.4, 0, 1.63, 0, pick(r, BUNT)], ['body', 0.1, 0.3, 0.05, 0.12, 1.45, 0.19, m]); // Schal
   t.push(...bestreut(r));
   if (kind) t.push(['armR', 0.17, 0.17, 0.17, 0, -0.76, 0.06, 0xf08a1a, 0, 'orange']);
@@ -93,7 +92,7 @@ export function guggemusiker(r, art, i = 0) {
     ...koerper({ shirt: a, sleeve: b, pants: 0x22222a, skin: 0xf4e8de, hair: 0, haar: false }),
     ['body', 0.3, 0.38, 0.02, -0.15, 1.42, 0.18, b], ['body', 0.3, 0.36, 0.02, 0.15, 1.06, 0.18, b],        // Flicken
     ['body', 0.7, 0.1, 0.44, 0, 1.6, 0, b],                                                                // Schulterkragen
-    ['head', 0.5, 0.04, 0.5, 0, 0.2, 0, 0x22222a], ['head', 0.34, 0.3, 0.34, 0, 0.36, 0, a], ['head', 0.36, 0.07, 0.36, 0, 0.26, 0, b], // Zylinder
+    ['head', 0.44, 0.14, 0.44, 0, 0.23, 0, b], ['head', 0.18, 0.1, 0.18, 0.1, 0.34, 0.04, b], ['head', 0.14, 0.08, 0.14, -0.12, 0.33, -0.08, a], // zottelige Perücke (kein Hut)
     ['head', 0.1, 0.1, 0.02, -0.1, -0.06, 0.185, a], ['head', 0.1, 0.1, 0.02, 0.1, 0.06, 0.185, b],         // Schminke
   ];
   if (art === 'pauke') t.push(['body', 0.72, 0.72, 0.36, 0, 1.12, 0.42, 0xf4f4f0], ['body', 0.76, 0.76, 0.06, 0, 1.12, 0.58, 0xc81e1e], ['body', 0.76, 0.76, 0.06, 0, 1.12, 0.26, 0xc81e1e],
@@ -109,16 +108,9 @@ export function guggemusiker(r, art, i = 0) {
   return { s: 1, teile: t, art };
 }
 
-// Ansager:in mit Narrenkappe, Sprecher:in der BNN im Anzug
-export function narrenkappe(a = 0xc81e1e, b = 0xf2c21a) {
-  return [
-    ['head', 0.4, 0.14, 0.4, 0, 0.24, 0, a], ['head', 0.3, 0.2, 0.36, 0, 0.38, 0, b],
-    ['head', 0.14, 0.16, 0.3, 0, 0.5, 0.06, a], ['head', 0.08, 0.08, 0.08, 0, 0.5, 0.24, 0xffd21a],           // Zipfel mit Schelle
-    ['head', 0.08, 0.08, 0.08, -0.2, 0.34, 0, 0xffd21a], ['head', 0.08, 0.08, 0.08, 0.2, 0.34, 0, 0xffd21a],
-  ];
-}
+// Ansager:in (ohne Kappe: Narrenkappen gehören zum Karneval, nicht zur Fasnacht), Sprecher:in der BNN im Anzug
 export function ansager(r) {
-  return { s: 1, teile: [...koerper({ shirt: 0x7a1420, pants: 0x1d2130, skin: pick(r, SKIN), hair: 0x3a2a1a }), ...narrenkappe(),
+  return { s: 1, teile: [...koerper({ shirt: 0x7a1420, pants: 0x1d2130, skin: pick(r, SKIN), hair: 0x3a2a1a }),
     ['body', 0.24, 0.5, 0.02, 0, 1.36, 0.18, 0xf4f4f0], ['body', 0.12, 0.12, 0.03, 0, 1.52, 0.19, 0xf2c21a],
     ['armR', 0.05, 0.05, 0.05, 0, -0.74, 0.05, 0x22222a, 0, 'mikro'], ['armR', 0.07, 0.07, 0.07, 0, -0.82, 0.05, 0x888890, 0, 'mikro']] };
 }

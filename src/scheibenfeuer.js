@@ -47,7 +47,7 @@ const HEAT = 3.5;                       // so lange in der Glut, bis die Scheibe
 const COOL = 75;                        // so lange glüht sie danach noch
 
 const SPRUCH = (wem) => `Schiibi, schiibo, wem soll die Schiibe go? Die Schiibe soll ${wem} go!`;
-const WEM = ['em Hanni', 'de Vreni', 'em Burgermeischter', 'mim Schätzli', 'de Wirtin im Storche', 'ganz Bamle',
+const WEM = ['em Hanni', 'de Vreni', 'em Burgermeischter', 'mim Schätzli', 'de Wirtin im Storche', 'ganz Bamlach',
   'de Rhiiwiiler', 'de Kindergarte-Kinder', 'em Pfarrer', 'de Narre'];
 const SAGEN = [
   'S Füür vertriibt de Winter – jetz cha de Früehlig cho!',

@@ -1,5 +1,5 @@
-// Fackelumzug zum Schibefüür (nur im Winter): Am Samstag nach Aschermittwoch zieht das Dorf mit Fackeln von der Halle
-// Bamlach zum Schibefüür-Platz am Ortsrand; vorne und hinten geht die Feuerwehr. Kommt der Zug an, wird der Holzstoß
+// Fackelumzug zum Schiibefüür (nur im Winter): Am Samstag nach Aschermittwoch zieht das Dorf mit Fackeln von der Halle
+// Bamlach zum Bolzplatz am Ortsrand; vorne und hinten geht die Feuerwehr. Kommt der Zug an, wird der Holzstoß
 // (scheibenfeuer.js) angezündet. Im Spiel ist jeden Winterabend Umzug, nach der Spielzeit: Sammeln vor der Halle ab
 // 17:00 (Sonnenuntergang), Abmarsch 17:30, Ankunft gegen 18:05, Feuer um 18:10 – bis Mitternacht.
 // Weg: Brückleweg – Kellermatten – Im Kirschgarten – Fußweg am Ortsrand – Feldweg am Grillplatz vorbei, also abseits
@@ -33,7 +33,7 @@ const KISTE_VON = -20, KISTE_BIS = 445;       // so lange gibt es Fackeln (bis 1
 const REIHE = 1.8, ENGER = 1.35;              // Abstand der Reihen im Zug und beim Aufstellen
 const ABGEBRANNT = 1100;                      // 19:34
 
-// Straßen- und Wegmitte von der Ecke Brückleweg/Kirchstraße bis zum Schibefüür-Platz
+// Straßen- und Wegmitte von der Ecke Brückleweg/Kirchstraße bis zum Bolzplatz
 const ROUTE = [[-173, -69], [-205, -82], [-251, -109], [-281, -58], [-291, -43], [-308, -8], [-326, 37], [-310, 42.5], [-295, 49.8],
   [-297, 55], [-321, 92.5], [-333, 96], [-353, 112], [-365, 118], [-370.5, 125], [-405, 168], [-427.5, 205], [-443, 197.5], [-483.5, 172.6], [-487.5, 174.3]];
 const KOPF = 37;                              // Zugspitze beim Aufstellen (Meter auf der Route), kurz vor der Halle
@@ -43,8 +43,8 @@ const SAMMELN = ['Hesch dini Fackle scho? Dört an de Kischte git\'s eini.', 'Am
   'D Chinder sin scho ganz zappelig.', 'Isch de Punsch scho warm am Füür?', 'Früehner simmer mit em Leiterwage gange.', 'Nemme numme, s het gnueg Fackle!'];
 const UNTERWEGS = ['Lueg z\'ruck, wie des lüüchtet!', 'Lauf nit so schnell, d Chleine chömme nit noch!', 'Riichsch s Wachs? So riicht de Winter.',
   'Hüt schlag i mini Schiibe bis an Rhii!', 'Heb si grad, sunscht tropft\'s uff d Händsche.', 'Vorne isch d Füürwehr, do cha nüt passiere.',
-  'Hoffentlich isch s Holz trocke.', 'Bim Schibefüür isch s ganz Dorf binand.', 'Eine Punsch trink i, höchschtens zwei.', 'Schön, dass du au mitlaufsch!'];
-const KINDER = ['Schibefüür! Schibefüür!', 'Fackle, Fackle, brenn schön hell, mir laufe durch d Nacht, un zwar ganz schnell!', 'Isch\'s no wiit?',
+  'Hoffentlich isch s Holz trocke.', 'Bim Schiibefüür isch s ganz Dorf binand.', 'Eine Punsch trink i, höchschtens zwei.', 'Schön, dass du au mitlaufsch!'];
+const KINDER = ['Schiibefüür! Schiibefüür!', 'Fackle, Fackle, brenn schön hell, mir laufe durch d Nacht, un zwar ganz schnell!', 'Isch\'s no wiit?',
   'Mini Fackle isch die gröscht!', 'Winter, Winter, pack di Sack, s Füür macht dir de Garus, zack!', 'Darf i au emol vorne laufe?', 'I sieh s Füür scho! … Ah nei, des isch d Laterne.'];
 const WEHR = ['Schön binander bliibe!', 'Abstand halte mit de Fackle!', 'Halt! Do chunnt de Umzug!', 'Hinte alles guet?', 'Autos warte, mir hen Vorrang!'];
 const ANGEKOMMEN = ['So, stellt euch rings ume!', 'Drü … zwei … eis …', 'Alli e Schritt z\'ruck!', 'Jetz wird azündet!'];
@@ -269,9 +269,9 @@ export default function (ctx) {
   // ---------- Feste ----------
   const T1730 = 17.5, T1810 = 18 + 10 / 60;
   feste.melde({ id: 'fackelumzug', name: 'Fackelumzug', ruf: 'De Fackelumzug', jahreszeit: 'winter', von: 17, bis: 18.25, ort: { x: KISTE[0], z: KISTE[1], name: 'Halle Bamlach', ruf: 'Halle z Bamlach' },
-    ansage: `Hüt Obe goht de Fackelumzug zum Schibefüür! ${umZeit(17)[0].toUpperCase()}${umZeit(17).slice(1)} trifft mer sich an de Halle, ${umZeit(T1730)} laufe mir los. Fackle git\'s bi de Füürwehr, d Chinder laufe vorne mit!` });
-  feste.melde({ id: 'fasnachtsfeuer', name: 'Fasnachtsfeuer', ruf: 'S Schibefüür', jahreszeit: 'winter', von: T1810, bis: 24, ort: { x: FEUER[0], z: FEUER[1], name: 'Schibefüür-Platz' },
-    ansage: `S Schibefüür wird azündet, ${umZeit(T1810)} uff em Schibefüür-Platz hinterm Grillplatz! Bis Mitternacht fliege d Schiibe ins Tal, un am Zelt git\'s Würscht un heiße Punsch!` });
+    ansage: `Hüt Obe goht de Fackelumzug zum Schiibefüür! ${umZeit(17)[0].toUpperCase()}${umZeit(17).slice(1)} trifft mer sich an de Halle, ${umZeit(T1730)} laufe mir los. Fackle git\'s bi de Füürwehr, d Chinder laufe vorne mit!` });
+  feste.melde({ id: 'fasnachtsfeuer', name: 'Fasnachtsfeuer', ruf: 'S Schiibefüür', jahreszeit: 'winter', von: T1810, bis: 24, ort: { x: FEUER[0], z: FEUER[1], name: 'Bolzplatz' },
+    ansage: `S Schiibefüür wird azündet, ${umZeit(T1810)} am Bolzplatz bim Grillplatz! Bis Mitternacht fliege d Schiibe ins Tal, un am Zelt git\'s Würscht un heiße Punsch!` });
 
   // ---------- Ablauf ----------
   let on = jahreszeit?.key === 'winter', T = abend(), Tvor = T, redeT = 2, gezaehlt = -1;

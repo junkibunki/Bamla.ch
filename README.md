@@ -181,7 +181,7 @@ Ergebnis: `public/paving.png` (0,4 m/px, RGB = Farbe, A = Belag) + `public/pavin
 | Leertaste | springen / Handbremse |
 | E | ein-/aussteigen (auch Verkehrsfahrzeuge übernehmen); Zug in Rheinweiler: an offener Tür ein-/aussteigen; im Bus: Haltewunsch, bei offenen Türen aussteigen; Schaukeln (Grillplatz, Kindergarten, Campingplatz): auf-/absteigen (Leertaste: Schwung holen) |
 | R / Q | Gabel heben / senken (Gabelstapler) |
-| E / R (an Festen und Bräuchen) | E: Fackel nehmen, anziehen, mitmachen, beim Ausrufer nachfragen, Rheinauenlauf starten; R: Räppli werfen, Lärm machen, „Narro!“ rufen, in der Straußi Zwiebelwaie kaufen – was gerade geht, nennt der Hinweis |
+| E / R (an Festen und Bräuchen) | E: Fackel nehmen, anziehen, mitmachen, beim Ausrufer nachfragen, Rheinauenlauf starten; R: Räppli werfen, Lärm machen, „Berguff!“ rufen, in der Straußi Zwiebelwaie kaufen – was gerade geht, nennt der Hinweis |
 | X | hupen (im Fahrzeug; Klang im Dorfpass wählbar, Mitspieler hören mit) |
 | J | Dorfpass: Stempel, Titel, Kleidung, Hupe, Lack, Postkarten, Bestenliste, Fuhrpark (kaufen, herholen), Vereine, „Heute in Bamlach“, Bestenlisten der Spiele, Jahreszeit |
 | Enter | Chat: kurzen Satz schreiben, Enter sendet (Esc bricht ab); steht 15 s als Sprechblase über dem eigenen Kopf, bei allen Mitspieler:innen |

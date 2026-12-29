@@ -1,4 +1,4 @@
-// Aufgabe 48 (nur im Winter): Mit der Fackel von der Halle Bamlach zum Schibefüür-Platz ziehen und dort den Holzstoß
+// Aufgabe 48 (nur im Winter): Mit der Fackel von der Halle Bamlach zum Bolzplatz ziehen und dort den Holzstoß
 // anzünden (braeuche/fackelumzug.js). Der Zug geht jeden Winterabend um 17:30 Uhr Spielzeit los; die Fackel gibt es
 // auch noch, wenn er schon unterwegs ist. Wer zu weit weg ist, muss wieder aufschließen.
 import { FEUER } from '../scheibenfeuer.js';
@@ -13,12 +13,12 @@ export default {
   id: 'fackelumzug', nr: 48, jahreszeit: 'winter', title: 'Fackelumzug',
   verein: 'feuerwehr',
   board: { id: 'fackelumzug', name: 'Aushang der Feuerwehr', x: bx, z: bz, heading: -0.457, style: 'zettel' },
-  text: 'Fackelumzug zum Schibefüür! Jeden Abend um 17:30 Uhr zieht das Dorf mit Fackeln von der Halle zum Schibefüür-Platz '
+  text: 'Fackelumzug zum Schiibefüür! Jeden Abend um 17:30 Uhr zieht das Dorf mit Fackeln von der Halle zum Bolzplatz '
     + 'hinterm Grillplatz, Treffpunkt ab 17:00 Uhr. Fackeln verteilt die Feuerwehr – auch an alle, die zu spät kommen, der Zug '
-    + 'ist schnell eingeholt. Um 18:10 Uhr wird der Holzstoß gemeinsam angezündet. Es laden ein: die Feuerwehr und die IG Schibefüür.',
-  goal: 'Mit dem Fackelumzug zum Schibefüür laufen und den Holzstoß anzünden',
+    + 'ist schnell eingeholt. Um 18:10 Uhr wird der Holzstoß gemeinsam angezündet. Es laden ein: die Feuerwehr und die IG Schiibefüür.',
+  goal: 'Mit dem Fackelumzug zum Schiibefüür laufen und den Holzstoß anzünden',
   steps: ['Ab 17:00 Uhr vor der Halle Bamlach eine Fackel holen (E)', 'Mit dem Zug gehen (Abmarsch 17:30 Uhr)',
-    'Anschluss verloren – zum Zug aufschließen', 'Am Schibefüür-Platz den Holzstoß anzünden (E, um 18:10 Uhr)'],
+    'Anschluss verloren – zum Zug aufschließen', 'Am Bolzplatz den Holzstoß anzünden (E, um 18:10 Uhr)'],
   reward: { ansehen: 15, title: 'Fackelträger:in', text: 'Heißer Punsch aufs Haus' },
   repeat: { text: 'Punsch und ein warmes Herz', punkte: 5, dorfziel: false },
   setup({ quests, carry, player, braeuche, scheibenfeuer: sf }, q) {

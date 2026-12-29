@@ -23,7 +23,7 @@ export const VEREINE = {
     raenge: [[1, 'Notenwart:in'], [20, 'Jungmusiker:in'], [45, 'Flügelhornist:in'], [80, 'Solotrompeter:in'], [130, 'Dirigent:in']] },
   kolping: { name: 'Kolpingsfamilie', zusatz: 'Bamlach', icon: '🤝', farbe: '#e8762c', gruss: 'Du ghörsch jetz zue de Kolpingsfamilie',
     raenge: [[1, 'Kolpinghelfer:in'], [20, 'Kolpinggesell:in'], [50, 'Bühnenmeister:in'], [90, 'Kolpingmeister:in'], [140, 'Kolping-Vorsitz']] },
-  narren: { name: 'Narrenzunft', zusatz: 'Bohnewaggis, Bogdemolli, Schibefüür', icon: '🎭', farbe: '#b03ad0', gruss: 'Narri, narro! Jetz bisch e Narr wie mir',
+  narren: { name: 'Narrenzunft', zusatz: 'Bohnewaggis, Bogdemolli, Schiibefüür', icon: '🎭', farbe: '#b03ad0', gruss: 'Gääch berguff! Jetz bisch e Narr wie mir',
     raenge: [[1, 'Narresome'], [25, 'Hästräger:in'], [50, 'Zunftgesell:in'], [90, 'Zunftrat:rätin'], [140, 'Zunftmeister:in']] },
   sport: { name: 'Sportvereine', zusatz: 'SpVgg, Tennis, Golf, Turnverein', icon: '⚽', farbe: '#2e9e4a', gruss: 'Hopp, hopp! Jetz bisch im Sportverein',
     raenge: [[1, 'Bankdrücker:in'], [25, 'Kreisligist:in'], [55, 'Stammspieler:in'], [100, 'Spielmacher:in'], [160, 'Vereinslegende']] },
