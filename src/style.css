@@ -446,3 +446,19 @@ body.editing #uhr { display: none; }
 #quest-panel .qfest span { opacity: .8; }
 #quest-panel .qfest em { flex: none; font-style: normal; white-space: nowrap; opacity: .85; }
 #quest-panel .qfest.an em { color: #ffd400; font-weight: 700; opacity: 1; }
+
+/* Rheinauenlauf: Uhr, Kontrollpunkt, Ausdauer (braeuche/rheinauenlauf.js) */
+#lauf { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 20; min-width: 230px; max-width: 80vw; padding: 6px 12px; text-align: center; color: #fff; background: rgba(18, 28, 40, .82); border-radius: 10px; font: 13px system-ui, sans-serif; }
+#lauf[hidden] { display: none; }
+#lauf .lz { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#lauf.ok .lz { color: #7fe07f; }
+#lauf .lb { height: 8px; margin: 5px 0 2px; background: #ffffff30; border-radius: 4px; overflow: hidden; }
+#lauf .lb i { display: block; height: 100%; background: #5fd35f; }
+#lauf.leer .lb i { background: #ff5a3c; }
+#lauf.ok .lb { display: none; }
+#lauf .lw { color: #ffd400; font-weight: 700; }
+#lauf .lw:empty { display: none; }
+#lauf button { margin-top: 3px; font: inherit; font-size: 12px; color: #ddd; background: none; border: 1px solid #ffffff40; border-radius: 6px; cursor: pointer; }
+#lauf button[hidden] { display: none; }
+body.editing #lauf { display: none; }
+@media (max-width: 600px) { #lauf { top: 150px; min-width: 190px; } }

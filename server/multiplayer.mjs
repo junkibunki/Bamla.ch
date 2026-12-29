@@ -31,7 +31,7 @@ const DISZIPLINEN = {
   schlitten: { hoch: false, min: 5, max: 600, genau: 100 },
   minigolf: { hoch: false, min: 18, max: 200, genau: 1 },
   tennis: { hoch: true, min: 2, max: 1000, genau: 1 },
-  rheinauenlauf: { hoch: false, min: 60, max: 3600, genau: 10 },
+  rheinauenlauf: { hoch: false, min: 300, max: 3600, genau: 10 },
   straussi: { hoch: true, min: 0, max: 2000, genau: 100 },
   gugge: { hoch: true, min: 0, max: 100000, genau: 1 },
 };

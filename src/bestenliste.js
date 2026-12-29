@@ -26,7 +26,7 @@ export const DISZIPLINEN = {
   schlitten: { name: 'Schlittenfahren am Stationenweg', kurz: 'Schlitten', hoch: false, min: 5, max: 600, genau: 100, text: zeit(2) },
   minigolf: { name: 'Abenteuer-Golf, 18 Bahnen', kurz: 'Minigolf', hoch: false, min: 18, max: 200, genau: 1, text: zahl('Schlag', 'Schläge') },
   tennis: { name: 'Tennis, längster Ballwechsel', kurz: 'Tennis', hoch: true, min: 2, max: 1000, genau: 1, text: zahl('Schlag', 'Schläge') },
-  rheinauenlauf: { name: 'Rheinauenlauf', kurz: 'Rheinauenlauf', hoch: false, min: 60, max: 3600, genau: 10, text: zeit(1) },
+  rheinauenlauf: { name: 'Rheinauenlauf', kurz: 'Rheinauenlauf', hoch: false, min: 300, max: 3600, genau: 10, text: zeit(1) },
   straussi: { name: 'Umsatz einer Straußi-Schicht', kurz: 'Straußi', hoch: true, min: 0, max: 2000, genau: 100, text: (w) => `${de(w, 2)} €` },
   gugge: { name: 'Gugge-Auftritt', kurz: 'Gugge', hoch: true, min: 0, max: 100000, genau: 1, text: zahl('Punkt', 'Punkte') },
 };

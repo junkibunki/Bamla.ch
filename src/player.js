@@ -58,7 +58,8 @@ export class Player {
     const side = sipping ? 0 : input.axis(['KeyA', 'ArrowLeft'], ['KeyD', 'ArrowRight']);
     const run = input.down('ShiftLeft', 'ShiftRight');
     const k = this.drunk?.level || 0;
-    const speed = (run ? 9 : 4.5) * (1 - 0.25 * k) * (this.swimming ? 0.4 : 1); // im Rhein: schwimmen
+    const speed = (run ? 9 : 4.5) * (1 - 0.25 * k) * (this.swimming ? 0.4 : 1) // im Rhein: schwimmen
+      * (this.tempo ?? 1); // Rheinauenlauf: Traben, Spurten, außer Puste (braeuche/rheinauenlauf.js)
 
     // Bewegung relativ zur Kamera: vorwärts = (-sin yaw, -cos yaw), rechts = (cos yaw, -sin yaw)
     let mx = -Math.sin(camYaw) * fwd + Math.cos(camYaw) * side;

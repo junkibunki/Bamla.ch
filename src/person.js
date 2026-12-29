@@ -54,6 +54,24 @@ export function animatePedal(g, phase) {
   g.armL.rotation.x = g.armR.rotation.x = -1.1;
 }
 
+// Startnummer (Rheinauenlauf): weißes Schild mit Zahl, je Nummer ein Material
+const bibs = {};
+export function bibMaterial(nr) {
+  if (bibs[nr]) return bibs[nr];
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 96;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fbfbf7'; g.fillRect(0, 0, 128, 96);
+  g.fillStyle = '#12447a'; g.fillRect(0, 0, 128, 22);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#fff'; g.font = 'bold 14px system-ui, sans-serif'; g.fillText('RHEINAUENLAUF', 64, 12, 120);
+  g.fillStyle = '#14161a'; g.font = 'bold 62px system-ui, sans-serif'; g.fillText(String(nr), 64, 60, 116);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return (bibs[nr] = new THREE.MeshLambertMaterial({ map: t }));
+}
+
 // ---------- Kleidung (Belohnungen, siehe belohnungen.js) ----------
 // Vorne ist +z. Jede Kleidung kommt als eigene Gruppe an die Figur; shirt/pants färben Rumpf und Ärmel bzw. Beine.
 const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
@@ -226,6 +244,12 @@ export const OUTFITS = {
     piece(g, BOX(0.2, 0.08, 0.03), 0xf2f2ee, 0, 1.59, 0.18);
     piece(g, BOX(0.06, 0.32, 0.015), 0x23476e, 0, 1.42, 0.2);
     for (const x of [-0.2, 0.2]) piece(g, BOX(0.12, 0.5, 0.02), 0x1a4277, x, 1.33, 0.185).rotation.z = x > 0 ? 0.12 : -0.12; // Revers
+  } },
+  laufshirt: { name: 'Laufshirt mit Startnummer', shirt: 0xff6a13, pants: 0x161a20, build(g) {
+    // Oranges Funktionsshirt mit Startnummer vorn und hinten, blaues Stirnband, weiße Streifen an der Seite
+    for (const z of [0.183, -0.183]) piece(g, new THREE.PlaneGeometry(0.4, 0.3), bibMaterial(54).clone(), 0, 1.28, z).rotation.y = z > 0 ? 0 : Math.PI;
+    for (const x of [-0.301, 0.301]) piece(g, BOX(0.008, 0.72, 0.06), 0xffffff, x, 1.25, 0);
+    piece(g, BOX(0.39, 0.06, 0.39), 0x12447a, 0, 2.0, 0);
   } },
   // Versteckt: nur nach einem Cheatcode im Chat (belohnungen.js)
   // scheine: Klebe-Textur (collage, Größe in px) für Rumpf, Arme, Beine, Kopf und Haar
