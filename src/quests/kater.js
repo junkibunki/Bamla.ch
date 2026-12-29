@@ -13,7 +13,8 @@ export default {
   goal: 'Betrunken schlafen und nüchtern aufwachen',
   steps: ['Am Kiosk vom Campingplatz ein Bier trinken', 'Schnell ins nächste Zelt oder Schlaffass und ausschlafen (E)'],
   reward: { ansehen: 5, title: 'Langschläfer:in' },
-  setup({ camping, drunk, carry, player }, q) {
+  setup({ camping, drunk, carry, player, quests }, q) {
+    quests.on('ausgeschlafen', () => { if (q.active) q.complete(); }); // im eigenen Wohnwagen (braeuche/campingjob.js)
     const night = document.createElement('div');
     Object.assign(night.style, { position: 'fixed', inset: '0', background: '#000', opacity: '0', pointerEvents: 'none',
       transition: 'opacity 1s', display: 'grid', placeItems: 'center', color: '#fff', font: '700 42px system-ui', zIndex: '9' });

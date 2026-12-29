@@ -3,6 +3,8 @@
 // Freibad mit eingefahrener Teleskop-Überdachung, rundes Kinderbecken, Abenteuerspielplatz mit roter
 // Röhrenrutsche und blauem Sonnensegel, Schlaffässer, Mobilheime, Dauercamper mit Vorzelten,
 // Wohnmobile, Wohnwagen und Zelte zwischen Hecken. Im Becken schwimmen und planschen Badegäste.
+// Für die Arbeit auf dem Platz (braeuche/campingjob.js): setDach(t) schiebt die Überdachung übers Becken (0 = offen
+// eingefahren, 1 = zu), setBetrieb({ becken, liegen }) blendet Badegäste ein und aus.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildPerson, animateWalk } from './person.js';
@@ -52,7 +54,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
 const _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 
-class Kit {
+export class Kit {
   constructor() { this.geos = []; this.frame = new THREE.Matrix4(); }
   // Lokales System: Ursprung (x, y, z), lokal +z zeigt in Richtung heading (wie bei den Fahrzeugen).
   at(x, y, z, heading = 0) {
@@ -81,6 +83,11 @@ class Kit {
   }
 }
 
+// Teleskop-Überdachung: Zahl der Segmente, eingefahren je so weit versetzt
+const DACH_N = 6, DACH_ENG = 0.3;
+const DACH_ALU = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const DACH_GLAS = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+
 // ---------- Geometrie-Helfer ----------
 
 const openRing = (pts) => {
@@ -100,7 +107,7 @@ function pointInPolygon(x, z, poly) {
 }
 
 // Kleinstes umschließendes Rechteck; u = lange Achse.
-function rectFit(ring) {
+export function rectFit(ring) {
   let best = null;
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length];
@@ -127,7 +134,7 @@ function rectFit(ring) {
 }
 
 // Lokale Koordinaten (x quer, z voraus) eines Rahmens (cx, cz, heading) in Weltkoordinaten
-const toWorld = (cx, cz, h, lx, lz) => [cx + Math.cos(h) * lx + Math.sin(h) * lz, cz - Math.sin(h) * lx + Math.cos(h) * lz];
+export const toWorld = (cx, cz, h, lx, lz) => [cx + Math.cos(h) * lx + Math.sin(h) * lz, cz - Math.sin(h) * lx + Math.cos(h) * lz];
 
 function closestOnSegment(px, pz, ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az;
@@ -211,12 +218,12 @@ export class Camping {
     this.boundary = openRing(camp.boundary);
     this.ground = world.heightAt.bind(world);
     this.solid = new Kit();
-    this.glass = new Kit();
     this.hedges = new Kit();
     this.bathers = [];
     this.waterTex = [];
     this.walkers = [];
     this.platforms = [];
+    this.liegende = []; // Gäste auf den Liegen am Freibad
     this.beds = []; // Schlafplätze (Zelteingänge, Schlaffässer) für Aufgaben: { x, z }
 
     this.roads = world.data.roads.filter((r) => ['service', 'track', 'path', 'footway', 'residential', 'unclassified'].includes(r.type)
@@ -238,10 +245,6 @@ export class Camping {
     const hedge = this.hedges.mesh(new THREE.MeshLambertMaterial({ vertexColors: true }));
     hedge.castShadow = false;
     scene.add(hedge);
-    const glass = this.glass.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.28,
-      side: THREE.DoubleSide, depthWrite: false }));
-    glass.castShadow = false;
-    scene.add(glass);
 
     // Becken und Beckenrand begehbar: Höhenabfrage berücksichtigt die Plattformen.
     const terrainHeight = this.ground;
@@ -625,8 +628,9 @@ export class Camping {
     }
     // Schienen und eingefahrene Teleskop-Überdachung (Alu-Rahmen, Glas)
     for (const s of [-1, 1]) k.box(0.12, 0.1, 2 * (hu + 1.2), ALU, s * (hv + 0.8), deckY + 0.05, 0);
-    for (let i = 0; i < 5; i++) this.enclosureSegment(cx, cz, h, deckY, 2 * (hv + 0.8) - i * 0.28, 2.5 - i * 0.12, hu + 1.2 - 1.6 - i * 0.3, i === 0);
-    k.at(cx, 0, cz, h); // Rahmen zurücksetzen (die Segmente setzen ihn auf Deckhöhe)
+    this.dachTeile = Array.from({ length: DACH_N }, (_, i) =>
+      this.enclosureSegment(cx, cz, h, deckY, 2 * (hv + 0.8) - i * 0.28, 2.5 - i * 0.12, hu + 1.2 - 1.6 - i * DACH_ENG, i === 0));
+    this.dach = 0;
 
     // Liegen und Sonnenschirme
     const r = this.r;
@@ -646,6 +650,7 @@ export class Camping {
         holder.rotation.y = h;
         p.armL.rotation.x = p.armR.rotation.x = n % 2 ? -2.8 : 0;
         this.scene.add(holder);
+        this.liegende.push(holder);
       }
     }
     for (const [lx, lz] of [[hv + 2.0, hu - 1.5], [-hv - 2.0, hu - 1.5], [-hv - 2.0, -hu + 5.5]]) {
@@ -695,7 +700,7 @@ export class Camping {
   }
 
   enclosureSegment(cx, cz, h, deckY, W, H, zc, endWall) {
-    const LS = 3.2, hs = 0.9, N = 10, k = this.solid.at(cx, deckY + 0.1, cz, h), gk = this.glass.at(cx, deckY + 0.1, cz, h);
+    const LS = 3.2, hs = 0.9, N = 10, k = new Kit().at(cx, deckY + 0.1, cz, h), gk = new Kit().at(cx, deckY + 0.1, cz, h);
     const prof = [[-W / 2, 0]];
     for (let i = 0; i <= N; i++) {
       const t = Math.PI - (Math.PI * i) / N;
@@ -717,6 +722,28 @@ export class Camping {
       }
       for (const x of [-W / 4, 0, W / 4]) k.box(0.06, hs + (H - hs) * Math.sqrt(1 - (2 * x / W) ** 2), 0.06, ALU, x, (hs + (H - hs) * Math.sqrt(1 - (2 * x / W) ** 2)) / 2, zc + LS / 2);
     }
+    // eigene Meshes je Segment, damit es auf den Schienen fahren kann
+    const g = new THREE.Group(), glass = gk.mesh(DACH_GLAS);
+    glass.castShadow = false;
+    g.add(k.mesh(DACH_ALU), glass);
+    this.scene.add(g);
+    return g;
+  }
+
+  // Überdachung ausfahren: Das kleinste Segment fährt voraus und zieht die anderen nacheinander mit
+  setDach(t) {
+    this.dach = t = Math.max(0, Math.min(1, t));
+    const { h, hu } = this.pool, weg = (2 * hu + 1.8 - 3.2) / (DACH_N - 1) - DACH_ENG, d = t * (DACH_N - 1) * weg;
+    this.dachTeile.forEach((g, i) => {
+      const s = Math.max(0, d - (DACH_N - 1 - i) * weg);
+      g.position.set(-Math.sin(h) * s, 0, -Math.cos(h) * s);
+    });
+  }
+
+  // Badebetrieb: becken = im großen Becken schwimmen Leute, liegen = auch auf den Liegen und im Kinderbecken
+  setBetrieb({ becken, liegen }) {
+    for (const b of this.bathers) b.holder.visible = b.style === 'kid' ? liegen : becken;
+    for (const g of this.liegende) g.visible = liegen;
   }
 
   buildKidsPool() {
@@ -1054,6 +1081,7 @@ export class Camping {
 
     const P = this.pool;
     for (const b of this.bathers) {
+      if (!b.holder.visible) continue; // gerade kein Badebetrieb
       b.phase += dt;
       const m = b.mesh;
       if (b.style === 'kid') {
