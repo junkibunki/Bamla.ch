@@ -644,8 +644,6 @@ export const GRUEN = [
   { street: 'Im Rebgärtle', t: 'hedge', pts: [[-108, -217.2], [-109.3, -211.9], [-110, -205]], h: 2.8, w: 1.2, kind: 'laurel', color: '#3a6a2a' }, // P06L+Luftbild
   { street: 'Im Rebgärtle', t: 'shrub', p: [-115.9, -216.1], r: 1.2, h: 1.4, kind: 'green', color: '#4a7a35' }, // P06R+Luftbild
   { street: 'Im Rebgärtle', t: 'hedge', pts: [[-114.8, -185.3], [-116, -182.9], [-117, -179.4], [-119.3, -176.1], [-120.5, -172.5]], h: 1.8, w: 1.2, kind: 'privet', color: '#3e5f2a' }, // P27L+Luftbild
-  { street: 'Im Rebgärtle', t: 'shrub', p: [-123.8, -185.5], r: 0.8, h: 1.2, kind: 'green', color: '#7a9a5a' }, // P27L
-  { street: 'Im Rebgärtle', t: 'planter', p: [-123.7, -185.7], r: 0.5, kind: 'pot', color: '#b5643c', colors: ['#3f6a2e'] }, // P07R (Brunnen)
   { street: 'Im Rebgärtle', t: 'wall', pts: [[-30.9, -269.5], [-29.5, -271.3]], h: 0.4, w: 0.3, mat: 'concrete', color: '#b8b4aa', fence: 'wire', fenceH: 0.9 }, // P09R
   { street: 'Im Rebgärtle', t: 'wall', pts: [[-28.7, -272.5], [-27.1, -274.8], [-25.3, -277.2]], h: 0.4, w: 0.3, mat: 'concrete', color: '#b8b4aa', fence: 'wire', fenceH: 0.9 }, // P09R+Luftbild
   { street: 'Im Rebgärtle', t: 'shrub', p: [-27.4, -274], r: 0.6, h: 0.8, kind: 'boxwood' }, // P09R

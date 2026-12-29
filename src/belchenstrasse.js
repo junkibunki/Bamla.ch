@@ -1,6 +1,7 @@
 // Belchenstraße nach Street-View-Vorlage (Google-Aufnahmen April 2022), Haus für Haus von Ost nach West.
 // Gebäude per Schwerpunkt (lokale Meter, ±3 m) den OSM-Umrissen zugeordnet.
 import * as THREE from 'three';
+import { BRUNNEN_PLATZ, buildDorfbrunnen } from './dorfbrunnen.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const WOOD = 0x6e4e34, WOOD_GREY = 0x7d6e5c, DARK = 0x2c3440, METAL = 0xe8e8e4;
@@ -95,7 +96,7 @@ export const OVERRIDES = [
 // Gepflasterte Flächen werden in die Bodentextur gemalt (folgen so dem Gelände).
 export const PAVED_AREAS = [
   { color: '#8f8a80', pts: [[-64.5, -199.5], [-40.8, -199.6], [-44.2, -195.0], [-44.2, -193.3], [-64.5, -193.3]] }, // Vorplatz Nr. 6 bis zur Flügelmauer
-  { color: '#9a958a', pts: [[-129, -189], [-121, -189], [-121, -178], [-129, -178]] },             // um den Brunnen
+  { color: '#6b6e73', pts: BRUNNEN_PLATZ },               // Asphalt rund um den Dorfbrunnen
 ];
 
 const mat = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
@@ -293,62 +294,6 @@ export function buildNr6(scene, world) {
 
   k.addTo(scene, new THREE.MeshLambertMaterial({ vertexColors: true }));
   glassK.addTo(scene, new THREE.MeshLambertMaterial({ color: 0xbfd6de, transparent: true, opacity: 0.45 }));
-}
-
-// Brunnen an der Kreuzung am Westende: Sandsteintrog mit Säule, geschmückt mit Blumen.
-export const FOUNTAIN = { x: -125.2, z: -184.6, heading: THREE.MathUtils.degToRad(300) } // Trog zeigt nach WSW;
-
-export function buildFountain(scene, world) {
-  const { x, z, heading } = FOUNTAIN;
-  const stone = new THREE.MeshLambertMaterial({ color: 0xcdc3a8 });
-  const g = new THREE.Group();
-  const box = (w, h, d, mat, px, py, pz) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(px, py, pz);
-    m.castShadow = m.receiveShadow = true;
-    g.add(m);
-    return m;
-  };
-  // Trog (lokal: +z = Längsrichtung), Säule am vorderen Ende
-  const L = 3.6, W = 1.5, H = 0.8;
-  box(W, 0.15, L, stone, 0, 0.075, L / 2 + 0.3);
-  box(0.18, H, L, stone, -W / 2 + 0.09, H / 2, L / 2 + 0.3);
-  box(0.18, H, L, stone, W / 2 - 0.09, H / 2, L / 2 + 0.3);
-  box(W, H, 0.18, stone, 0, H / 2, 0.39);
-  box(W, H, 0.18, stone, 0, H / 2, L + 0.21);
-  box(W - 0.36, 0.05, L - 0.36, new THREE.MeshLambertMaterial({ color: 0x5f8fa8 }), 0, H - 0.15, L / 2 + 0.3);
-  box(W + 2.2, 2.0, L + 2.4, new THREE.MeshLambertMaterial({ color: 0xa9a294 }), 0, -0.73, L / 2 + 0.2); // Pflaster
-  box(0.45, 1.9, 0.45, stone, 0, 0.95, 0);               // Säule
-  box(0.6, 0.15, 0.6, stone, 0, 1.95, 0);                 // Kapitell
-  box(0.5, 0.12, 0.5, stone, 0, 2.08, 0);
-  const pipe = box(0.06, 0.06, 0.4, new THREE.MeshLambertMaterial({ color: 0x8a7a50 }), 0, 1.3, 0.4);
-  pipe.rotation.x = 0.3;
-  // Blumenschmuck am Trogrand
-  const colors = [0xe84a6f, 0xf5d142, 0xffffff, 0xb05ad0, 0xff8c3a];
-  for (let i = 0; i < 26; i++) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.12 + Math.random() * 0.08, 6, 5),
-      new THREE.MeshLambertMaterial({ color: colors[i % colors.length] }));
-    const side = i % 2 ? 1 : -1;
-    m.position.set(side * (W / 2 - 0.1), H + 0.08, 0.6 + Math.random() * (L - 0.4));
-    g.add(m);
-  }
-  for (let i = 0; i < 8; i++) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.25, 7, 6), new THREE.MeshLambertMaterial({ color: 0x4f8a3a }));
-    m.position.set((Math.random() - 0.5) * 0.8, H + 0.1, 0.8 + Math.random() * (L - 1));
-    m.scale.y = 0.6;
-    g.add(m);
-  }
-  // Auf den höchsten Geländepunkt unter dem Brunnen setzen; das Pflaster reicht nach unten.
-  const fx0 = Math.sin(heading), fz0 = Math.cos(heading);
-  const ground = [0, 2, 4].map((t) => world.heightAt(x + fx0 * t, z + fz0 * t));
-  g.position.set(x, Math.max(...ground), z);
-  g.rotation.y = heading;
-  scene.add(g);
-
-  // Kollisionsumriss (Trog + Säule)
-  const fx = Math.sin(heading), fz = Math.cos(heading), rx = fz, rz = -fx;
-  const pt = (a, b) => [x + fx * a + rx * b, z + fz * a + rz * b];
-  world.addObstacle([pt(-0.3, -W / 2), pt(L + 0.3, -W / 2), pt(L + 0.3, W / 2), pt(-0.3, W / 2)], 2.2);
 }
 
 // ---------- Fassadendetails aus OVERRIDES[].front ----------
@@ -655,6 +600,6 @@ function buildStreetEdges(scene, world) {
 export function buildBelchenstrasse(scene, world) {
   buildFronts(scene, world);
   buildNr6(scene, world);
-  buildFountain(scene, world);
+  buildDorfbrunnen(scene, world);
   buildStreetEdges(scene, world);
 }
