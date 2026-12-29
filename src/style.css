@@ -430,3 +430,12 @@ body.touch #carry { left: 10px; right: auto; bottom: 175px; text-align: left; }
 #quest-panel .qurkunde { background: linear-gradient(135deg, #fbf3d8, #f1e2b0); color: #3d2a08; border: 3px double #8a6414; border-radius: 4px; padding: 8px; margin: 4px 0 8px; text-align: center; font-family: Georgia, serif; }
 #quest-panel .qurkunde > * { display: block; }
 #quest-panel .qurkunde b { font-size: 18px; }
+
+/* Festkalender im Dorfpass (src/braeuche/ausrufer.js) */
+#quest-panel .qfest { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; border-top: 1px solid #fff2; }
+#quest-panel .qfest:first-of-type { margin-top: 4px; }
+#quest-panel .qfest time { flex: none; width: 82px; font-variant-numeric: tabular-nums; opacity: .8; }
+#quest-panel .qfest div { flex: 1; min-width: 0; }
+#quest-panel .qfest span { opacity: .8; }
+#quest-panel .qfest em { flex: none; font-style: normal; white-space: nowrap; opacity: .85; }
+#quest-panel .qfest.an em { color: #ffd400; font-weight: 700; opacity: 1; }
