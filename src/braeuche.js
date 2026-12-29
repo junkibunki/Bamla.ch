@@ -15,7 +15,12 @@
 //   use(player), update(dt, input, player) } in ctx.sport.games hängen (sport.js)
 // - Kleidung und Hupen: OUTFITS (person.js) bzw. HORNS (hupe.js) um einen Eintrag ergänzen und in OUTFIT_FROM /
 //   HORN_FROM (belohnungen.js) eintragen, womit man sie bekommt – der Server lässt jede Id aus a–z, 0–9, - durch
-// - Tageszeit: zeit.wunsch(key, stunde, gewicht) (zeit.js), Ereignisse: ctx.quests.on / emit, Meldungen: ctx.quests.toast
+// - Feste hängen an der Spielzeit: ctx.feste.melde({ id, name, jahreszeit, von, bis, ort, ansage }) und dann
+//   ctx.feste.laeuft(id) / phase(id) / on(id, 'start' | 'ende', fn) (feste.js). Der Ausrufer kündigt sie im Dorf an.
+//   Kein Brauch stellt die Tageszeit selbst um.
+// - Ereignisse: ctx.quests.on / emit, Meldungen: ctx.quests.toast
+import { Feste } from './feste.js';
+
 const mods = import.meta.glob('./braeuche/*.js', { eager: true });
 
 export class Braeuche {
@@ -23,6 +28,7 @@ export class Braeuche {
     this.ctx = ctx;
     this.alle = new Map();
     ctx.braeuche = this; // schon beim Einrichten erreichbar
+    this.feste = ctx.feste = new Feste(ctx); // Festkalender nach Spielzeit
     for (const [pfad, m] of Object.entries(mods).sort(([a], [b]) => a.localeCompare(b))) {
       if (typeof m.default !== 'function') continue;
       const id = pfad.match(/([^/]+)\.js$/)[1];
@@ -35,10 +41,12 @@ export class Braeuche {
 
   setSeason(key) {
     this.season = key;
+    this.feste.setSeason(key);
     for (const b of this.alle.values()) b.setSeason?.(key);
   }
 
   update(dt, input, player) {
+    this.feste.update();
     for (const b of this.alle.values()) b.update?.(dt, input, player);
   }
 }
