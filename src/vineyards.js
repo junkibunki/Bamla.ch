@@ -8,7 +8,7 @@ const ROW = '#3f6a2a';
 
 // Zeilen einer Zelle: Linien quer zum Wellenvektor n im Abstand `period`, global ausgerichtet,
 // damit benachbarte Zellen nahtlos ineinander übergehen. Liefert Segmente innerhalb des Quadrats.
-function rowSegments([cx, cz, angleDeg, period], half) {
+export function rowSegments([cx, cz, angleDeg, period], half) {
   const a = (angleDeg * Math.PI) / 180;
   const nx = Math.cos(a), nz = Math.sin(a), dx = -nz, dz = nx;
   const proj = cx * nx + cz * nz, r = half * Math.SQRT2;

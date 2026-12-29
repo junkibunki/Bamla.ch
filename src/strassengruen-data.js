@@ -998,7 +998,7 @@ export const GRUEN = [
   { street: 'Kirchstraße', t: 'wall', pts: [[-73.3, 70.3], [-72.1, 77.5]], h: 0.4, w: 0.4, mat: 'granite', color: '#a9a8a2', fence: 'privacy', fenceH: 1.1 }, // P08R+Luftbild
   { street: 'Kirchstraße', t: 'shrub', p: [-76.5, 65], r: 1.4, h: 3.5, kind: 'green' }, // P08R+Luftbild
   { street: 'Kirchstraße', t: 'hedge', pts: [[-72, 79.5], [-70.1, 90], [-68.9, 95], [-70.5, 97.8], [-74, 98.6]], h: 2.2, w: 1.6, kind: 'laurel', color: '#4f7a32' }, // P08R+P09R+Luftbild
-  { street: 'Kirchstraße', t: 'wall', pts: [[-43.5, 118], [-41.5, 121], [-40, 123.5]], h: 0.5, w: 0.4, mat: 'stone', color: '#9a9080' }, // P10L+Luftbild
+  // (Stützmauer am Treppenfuß von Kirchstraße 7: jetzt in braeuche/straussi.js, quer zur Fassade wie in Street View)
   { street: 'Kirchstraße', t: 'planter', p: [-42.8, 119.6], kind: 'trough', color: '#7a5a3a', colors: ['#e0303a', '#f070a0'], rot: 1 }, // P10L
   { street: 'Kirchstraße', t: 'planter', p: [-41.1, 122.6], r: 0.3, kind: 'pot', color: '#b5562e', colors: ['#d02838'] }, // P10L
   { street: 'Kirchstraße', t: 'hedge', pts: [[-51, 122.4], [-48, 127.9]], h: 1, w: 0.7, kind: 'privet', color: '#35552a' }, // P10R+Luftbild
