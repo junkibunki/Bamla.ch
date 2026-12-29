@@ -7,6 +7,7 @@
 // Brunnen vor dem Nordteil: ovale Steinschale mit Mittelsäule und rundem Stein, daneben Oleander im Kübel.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fenster } from './fensterlicht.js';
 
 // skip: Gebäude wird hier statt in buildings.js gebaut (Wert = Höhe über dem höchsten Geländepunkt)
 export const RATHAUS_OVERRIDES = [{ c: [-58.0, -22.4], skip: 7 }];
@@ -43,6 +44,7 @@ const C = {
 
 const mats = new Map();
 const mat = (color) => { if (!mats.has(color)) mats.set(color, new THREE.MeshLambertMaterial({ color })); return mats.get(color); };
+fenster(mat(C.GLASS), 'amt');
 
 function box(g, w, h, d, material, x, y, z, rz = 0, ry = 0, rx = 0) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);

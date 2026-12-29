@@ -9,8 +9,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Vehicle, KINDS } from './vehicles.js';
+import { fenster } from './fensterlicht.js';
 
-const WHITE = 0xf6f6f2, FRAME_W = 0xf2f2ee, GLASS = 0x2e3a46, SILL = 0xc8c6c0, DARK_SHUTTER = 0x3c4046, BLUE_SHUTTER = 0x5b8bc8;
+const WHITE = 0xf6f6f2, FRAME_W = 0xf2f2ee, GLASS = 0x2e3a46, LADENGLAS = 0x2f3b47, SILL = 0xc8c6c0, DARK_SHUTTER = 0x3c4046, BLUE_SHUTTER = 0x5b8bc8;
 const ALU = 0x8c9094, TILE = 0x9a4a32, WOOD = 0x6a4a30, BRONZE = 0x56483a;
 
 // ---------- Hilfen ----------
@@ -36,7 +37,7 @@ class Parts {
     this.geos.push(g);
   }
   addTo(scene) {
-    const m = new THREE.Mesh(mergeGeometries(this.geos), new THREE.MeshLambertMaterial({ vertexColors: true }));
+    const m = new THREE.Mesh(mergeGeometries(this.geos), fenster(new THREE.MeshLambertMaterial({ vertexColors: true }), 'haus', { farben: [GLASS, [LADENGLAS, 'laden']] }));
     m.castShadow = m.receiveShadow = true;
     scene.add(m);
   }
@@ -164,7 +165,7 @@ function windowAt(P, F, s, y0, w, h, { shutters = null, frame = FRAME_W, mullion
 
 // Glastür mit Aluminiumrahmen
 function doorAt(P, F, s, w, h, frame) {
-  fbox(P, F, s, h / 2, 0.02, w, h, 0.04, GLASS);
+  fbox(P, F, s, h / 2, 0.02, w, h, 0.04, LADENGLAS);
   fbox(P, F, s, h - 0.05, 0.05, w, 0.1, 0.07, frame);
   for (const e of [-1, 1]) fbox(P, F, s + e * (w / 2 - 0.05), h / 2, 0.05, 0.1, h, 0.07, frame);
   fbox(P, F, s, 0.06, 0.05, w, 0.12, 0.07, frame);
@@ -300,7 +301,7 @@ export function buildMetzgerei(scene, world) {
   sign.rotation.y = shop.ry;
   scene.add(sign);
   fbox(P, shop, 0.95, 2.62, 0.12, 0.12, 0.12, 0.2, 0x3a3e44); // Wandleuchte
-  fbox(P, shop, 3.8, 1.35, 0.02, 3.8, 2.5, 0.04, GLASS);
+  fbox(P, shop, 3.8, 1.35, 0.02, 3.8, 2.5, 0.04, LADENGLAS);
   for (const s of [1.92, 2.95, 4.4, 5.68]) fbox(P, shop, s, 1.35, 0.05, 0.09, 2.5, 0.07, 0x3a3e44);
   for (const y of [0.12, 2.58]) fbox(P, shop, 3.8, y, 0.05, 3.8, 0.1, 0.07, 0x3a3e44);
   const stripes = stripeTexture();

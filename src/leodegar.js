@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvasTex } from './bauteile.js';
 import { F, FL, FC, EAVE, RIDGE, PITCH, EAVE_C, TOWER, NAVE, CHOIR, SACRISTY, insideRing } from './leodegar-site.js';
+import { fenster } from './fensterlicht.js';
 
 const HW = NAVE.hw, TW = TOWER.hw, T1 = TOWER.g1, T2 = TOWER.g2, TT = TOWER.top;
 const WALL = 0.85, TWALL = 1.0, CWALL = 0.75;
@@ -259,7 +260,7 @@ function materials() {
   M.roof = new THREE.MeshLambertMaterial({ map: rep(tileTex(), 0.5), side: THREE.DoubleSide });
   M.copper.map = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 8) { g.fillStyle = 'rgba(40,70,60,0.35)'; g.fillRect(x, 0, 2, h); } for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '30,60,50' : '230,250,240'},0.2)`; g.fillRect(Math.random() * w, Math.random() * h, 3, 6); } }, true);
   M.copper.map.repeat.set(12, 3);
-  M.glassOut = new THREE.MeshLambertMaterial({ map: rep(leadedTex(false), 2), side: THREE.FrontSide });
+  M.glassOut = fenster(new THREE.MeshLambertMaterial({ map: rep(leadedTex(false), 2), side: THREE.FrontSide }), 'kirche');
   M.glassIn = new THREE.MeshLambertMaterial({ map: rep(leadedTex(true), 2), emissive: 0x9a9a8e, emissiveMap: null, side: THREE.FrontSide });
   M.quarryOut = new THREE.MeshLambertMaterial({ map: rep(quarryTex(false), 2.5), side: THREE.FrontSide });
   M.quarryIn = new THREE.MeshLambertMaterial({ map: rep(quarryTex(true), 2.5), emissive: 0x8f8a7c, side: THREE.FrontSide });

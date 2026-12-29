@@ -13,6 +13,7 @@ import { Vehicle } from './vehicles.js';
 import { makeFrame } from './kiga-rheinweiler-site.js';
 import { Parts, tileTex, plasterTex, archPts, ovalPts, shapeOf, frameGeo } from './leodegar.js';
 import { F, P, FC, FORECOURT, ST, STAIR, stairY, CF, LANE, rectAB, stairRing } from './leodegar-site.js';
+import { fenster, glasMaske } from './fensterlicht.js';
 
 const C = {
   stone: 0x9a9690, stoneDark: 0x6f6c68, concrete: 0xb7b3ab, sand: 0xa35e4c, sandLight: 0xb97d68, cap: 0x8f5243, steel: 0xc0c5c8,
@@ -105,8 +106,9 @@ function materials() {
   M.slate.map = t(slateTex(), 1.5); M.slate.color.setHex(0xffffff);
   M.paver = new THREE.MeshLambertMaterial({ map: t(paverTex([168, 164, 156], '#7d7a74', 32, 16), 0.5) });
   M.step = new THREE.MeshLambertMaterial({ color: 0xa9a59e });
-  M.win = new THREE.MeshLambertMaterial({ map: windowTex(true) });
-  M.winPlain = new THREE.MeshLambertMaterial({ map: windowTex(false) });
+  const maske = glasMaske(96, 128, [[28, 8, 40, 112]], [[46, 8, 4, 112], [28, 49, 40, 3]]);
+  M.win = fenster(new THREE.MeshLambertMaterial({ map: windowTex(true) }), 'haus', { maske });
+  M.winPlain = fenster(new THREE.MeshLambertMaterial({ map: windowTex(false) }), 'haus', { maske });
   M.signP = new THREE.MeshLambertMaterial({ map: signTex('P') });
   M.signS = new THREE.MeshLambertMaterial({ map: signTex('S') });
   M.notice = new THREE.MeshLambertMaterial({ map: noticeTex() });

@@ -1,5 +1,6 @@
 // Render-Optimierungen nach dem Aufbau der Welt.
 import * as THREE from 'three';
+import { fensterVerteilen } from './fensterlicht.js';
 
 // Große InstancedMeshes (Reben, Bäume, Büsche …) liegen über die ganze Karte verteilt und haben eine
 // einzige Bounding-Sphere – sie werden deshalb immer komplett gezeichnet, auch in die Schattenkarte.
@@ -54,6 +55,7 @@ export class StaticBatcher {
   constructor(scene, { maxVerts = 4000, settleFrames = 90 } = {}) {
     this.scene = scene; this.maxVerts = maxVerts; this.wait = settleFrames;
     this.items = []; this.hidden = []; this.frozen = []; this.stale = false;
+    fensterVerteilen(scene); // Fensterlicht je Scheibe festlegen, solange die Meshes noch einzeln sind
     this.first = new Map(); // Knoten → Zustand zu Beginn der Beobachtung
     scene.traverse((o) => { if (o !== scene) { const n = { o, i: 0, num: new Float64Array(10) }; saveNode(n, n.num); this.first.set(o, n); } });
     this.nodes = []; this.mats = []; this.batches = []; this.dirty = new Set(); this.cursor = 0;
@@ -288,13 +290,14 @@ function sameMat(m, s) {
 function matKey(m) {
   return [m.type, m.color?.getHex(), m.emissive?.getHex(), m.emissiveIntensity, m.opacity, m.map?.uuid, m.side, m.vertexColors,
     m.flatShading, m.wireframe, m.fog, m.depthWrite, m.depthTest, m.alphaTest, m.polygonOffset, m.polygonOffsetFactor,
-    m.polygonOffsetUnits, m.colorWrite, m.shininess, m.specular?.getHex(), m.roughness, m.metalness, m.toneMapped].join('|');
+    m.polygonOffsetUnits, m.colorWrite, m.shininess, m.specular?.getHex(), m.roughness, m.metalness, m.toneMapped, !!m.userData.nachtglas].join('|');
 }
 const PLAIN_MATS = new Set(['MeshLambertMaterial', 'MeshBasicMaterial', 'MeshPhongMaterial', 'MeshStandardMaterial']);
 function neededAttrs(m) {
   const a = ['position', 'normal'];
   if (m.map || m.alphaMap || m.aoMap || m.lightMap || m.emissiveMap || m.specularMap || m.bumpMap || m.normalMap) a.push('uv');
   if (m.vertexColors) a.push('color');
+  if (m.userData.nachtglas) a.push('fenster');
   return a;
 }
 function plainAttr(a) {

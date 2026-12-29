@@ -22,6 +22,7 @@ import * as THREE from 'three';
 import { Parts, canvasTex } from './kirschgarten-ecke.js';
 import { meterUV } from './bauteile.js';
 import { lodWalls, roofSlabs, roofAt, facade, fbox, fshape, roughcastTex, tileTex, louverTex, boardTex } from './probstei.js';
+import { fenster } from './fensterlicht.js';
 
 const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -262,7 +263,7 @@ export function buildRsMitteOst(scene, world) {
     tR: lambert(0xa84a3e, { map: ribTex(8, true), ...DS }), flat: lambert(0xb4b0a8, DS), deck: lambert(0xa98060, { map: deckTex(), ...DS }),
     rB: lambert(0x5e3e32), rM: lambert(0x624640), rD: lambert(0x4a3c36), rA: lambert(0x3c4046), rS: lambert(0x544a44),
     soffit: lambert(0x6a4a34, DS), fascia: lambert(0x3e2c20, DS),
-    glass: lambert(0x2a3440), curtain: lambert(0xe6e4dc), shopGlass: lambert(0x7c8a8c, DS), film: lambert(0xdcdcd6, DS),
+    glass: fenster(lambert(0x2a3440), 'haus'), curtain: fenster(lambert(0xe6e4dc), 'haus', { staerke: 0.7 }), shopGlass: fenster(lambert(0x7c8a8c, DS), 'laden'), film: lambert(0xdcdcd6, DS),
     frW: lambert(0xf2f2ee), frA: lambert(0x383b3e), frR: lambert(0x7e3a32), frB: lambert(0x5e3e28),
     surG: lambert(0xc6c3ba), surW: lambert(0xfbfaf6, DS), sill: lambert(0xb6b2a8), ledge: lambert(0xc2bfb6),
     shBlue: lambert(0x8ea6d4, { map: louver }), shGrey: lambert(0x6e767c, { map: louver }), shBrown: lambert(0x6e4a36, { map: louver }),
@@ -272,8 +273,8 @@ export function buildRsMitteOst(scene, world) {
     garage: lambert(0xdedcd6, { map: ribTex(6, false) }), metal: lambert(0x8a8e90), pipeR: lambert(0xb8665c), pipeB: lambert(0x5a4434), pipeZ: lambert(0x9ea2a4),
     awn: lambert(0xffffff, { map: awningTex(), ...DS }), awnB: lambert(0xffffff, { map: awningBlueTex(), ...DS }),
     plate: lambert(0xffffff, { map: plateTex() }), dark: lambert(0x1e1c1a, DS), terr: lambert(0xbc6e50), mosaic: lambert(0xb08a6a),
-    skyFrame: lambert(0x45484c), skyGlass: lambert(0x40505e), roofGlass: lambert(0x6e8494), sofa: lambert(0x3a3a3c), cushion: lambert(0xd8d0c0),
-    parasol: lambert(0xe8e2d4, DS), green: lambert(0x4f7a34), pot: lambert(0xb0603c), potG: lambert(0x55595c), glassBrick: lambert(0xc8d6dc),
+    skyFrame: lambert(0x45484c), skyGlass: fenster(lambert(0x40505e), 'haus'), roofGlass: lambert(0x6e8494), sofa: lambert(0x3a3a3c), cushion: lambert(0xd8d0c0),
+    parasol: lambert(0xe8e2d4, DS), green: lambert(0x4f7a34), pot: lambert(0xb0603c), potG: lambert(0x55595c), glassBrick: fenster(lambert(0xc8d6dc), 'haus', { staerke: 0.5 }),
   };
   const P = new Parts(), G = new Parts(), P30 = new Parts(); // P30: Flachdächer der Nr. 30 mit weißer Stirn
 

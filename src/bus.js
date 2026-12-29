@@ -11,6 +11,8 @@ import { buildPerson } from './person.js';
 import { BUS_STOP } from './museum.js';
 import { BUS_STOP_RW } from './bahnhof-site.js';
 import { BUS_STOP_TB } from './therme-site.js';
+import { fenster, glasMaske } from './fensterlicht.js';
+import { wagenlicht } from './nachtlicht.js';
 
 const LEN = 12, WID = 2.55, HGT = 3.0, CLEAR = 0.35;  // Solobus: Länge, Breite, Kastenhöhe, Bodenfreiheit
 const VMAX = 12.5, ACC = 1.2, DEC = 1.6;             // m/s, m/s²
@@ -176,13 +178,17 @@ function box(g, w, h, d, material, x, y, z) {
 function busMesh() {
   const g = new THREE.Group();
   const side = sideTexture(), white = mat(0xf5f6f4), dark = mat(0x1c232b), grey = mat(0x5a6068);
-  const sideMat = new THREE.MeshLambertMaterial({ map: side });
+  const band = [], pfosten = []; // Fensterband für das Licht im Fahrgastraum (gleiche Maße wie sideTexture)
+  band.push([0.3 * 40, (HGT - 2.75) * 40, (LEN - 0.6) * 40, 1.3 * 40]);
+  for (let x = 1.4; x < LEN - 0.5; x += 1.45) pfosten.push([x * 40, 0, 5, HGT * 40]);
+  const sideMat = fenster(new THREE.MeshLambertMaterial({ map: side }), 'immer', { staerke: 0.6, maske: glasMaske(LEN * 40, HGT * 40, band, pfosten) });
+  const tuer = fenster(mat(0x9fb3c0), 'immer', { staerke: 0.3 }), scheibe = fenster(mat(0x1c232c), 'immer', { staerke: 0.03 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(WID, HGT, LEN), [sideMat, sideMat, mat(0xdfe2e4), grey, white, white]);
   body.position.y = CLEAR + HGT / 2;
   body.castShadow = true;
   g.add(body);
   // Front: große Frontscheibe, Zielanzeige, Scheinwerfer
-  box(g, WID - 0.2, 1.55, 0.04, dark, 0, CLEAR + 1.95, LEN / 2 + 0.02);
+  box(g, WID - 0.2, 1.55, 0.04, scheibe, 0, CLEAR + 1.95, LEN / 2 + 0.02);
   const display = new THREE.Mesh(new THREE.PlaneGeometry(WID - 0.4, 0.3), new THREE.MeshBasicMaterial({ map: displayTexture('') }));
   display.position.set(0, CLEAR + HGT - 0.25, LEN / 2 + 0.03);
   g.add(display);
@@ -194,7 +200,7 @@ function busMesh() {
     const tail = box(g, 0.25, 0.5, 0.04, mat(0xc0201a, { emissive: 0x400000 }), s * 1.0, CLEAR + 0.9, -LEN / 2 - 0.02);
     tail.castShadow = false;
   }
-  box(g, WID - 0.4, 0.9, 0.04, dark, 0, CLEAR + 2.2, -LEN / 2 - 0.02);                    // Heckscheibe
+  box(g, WID - 0.4, 0.9, 0.04, fenster(mat(0x1c232d), 'immer', { staerke: 0.45 }), 0, CLEAR + 2.2, -LEN / 2 - 0.02);                    // Heckscheibe
   box(g, WID - 0.6, 0.3, LEN * 0.35, mat(0xd2d5d8), 0, CLEAR + HGT + 0.15, -1);           // Klimaanlage
   // Räder
   const wheelGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.32, 14).rotateZ(Math.PI / 2);
@@ -208,7 +214,7 @@ function busMesh() {
   for (const zc of [LEN / 2 - 1.2, 0.3]) {
     box(g, 0.03, 2.3, 1.3, dark, -WID / 2 - 0.01, CLEAR + 1.2, zc);                       // Öffnung (innen dunkel)
     for (const s of [-1, 1]) {
-      const leaf = box(g, 0.05, 2.25, 0.63, mat(0x9fb3c0), -WID / 2 - 0.04, CLEAR + 1.18, zc + s * 0.33);
+      const leaf = box(g, 0.05, 2.25, 0.63, tuer, -WID / 2 - 0.04, CLEAR + 1.18, zc + s * 0.33);
       leaf.userData.closedZ = zc + s * 0.33;
       leaf.userData.openZ = zc + s * 0.95;
       doors.push(leaf);
@@ -263,6 +269,7 @@ export class BusLine {
     this.mesh.visible = false;
     scene.add(this.mesh);
     this.car = new BusCar();
+    wagenlicht({ c: this.car, lang: LEN / 2 + 0.06, breit: 0.9, y: CLEAR + 0.65, yHinten: CLEAR + 0.9 });
     this.cars = [this.car];
     this.trip = null;
     this.wait = 20 + r() * 25;  // erster Bus kommt bald

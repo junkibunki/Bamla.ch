@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { Parts } from './kirschgarten-ecke.js';
 import { canvasTex, drape, paverFill } from './bauteile.js';
 import { lodWalls, roofSlabs, roofAt, facade, fbox, roughcastTex, louverTex, boardTex } from './probstei.js';
+import { fenster } from './fensterlicht.js';
 
 const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 const UP = new THREE.Vector3(0, 1, 0);
@@ -254,7 +255,7 @@ export function buildRsMitteWest(scene, world) {
     tileRed: lambert(0x8e4a35, { map: pan, side: D }), tileRed2: lambert(0x985640, { map: pan, side: D }),
     ridgeDark: lambert(0x3e3a38), ridgeRed: lambert(0x7a3c2c), soffit: lambert(0x7a5538, { side: D }), fascia: lambert(0x4a3628, { side: D }),
     flat: lambert(0x7d7b77, { side: D }), flatRoof: lambert(0x8a8884, { side: D }),
-    glass: lambert(0x2a3440), curtain: lambert(0xe8e6de), roller: lambert(0xd8d8d2),
+    glass: fenster(lambert(0x2a3440), 'haus'), curtain: fenster(lambert(0xe8e6de), 'haus', { staerke: 0.7 }), roller: lambert(0xd8d8d2),
     frDark: lambert(0x3a3b3d), frBrown: lambert(0x6a4024), frWhite: lambert(0xf2f2ee), frAlu: lambert(0x8c9094),
     sill: lambert(0xf0efea), sillStone: lambert(0xb9b4aa), woodTrim: lambert(0x9a6a40), surStone: lambert(0xd2cdc2),
     shDiamond: lambert(0xffffff, { map: diamondShutterTex() }), shBlue: lambert(0x7d8fa0, { map: louver }),
@@ -263,12 +264,12 @@ export function buildRsMitteWest(scene, world) {
     door15: lambert(0xffffff, { map: doorDiamondTex() }), doorWood: lambert(0x6e4a2e, { map: boards }), doorGrey: lambert(0x55595c),
     garageWood: lambert(0x7a5034, { map: boards }), garageDoor: lambert(0xffffff, { map: sectionalTex() }), stepStone: lambert(0xa8a49b, { map: rough }),
     dark: lambert(0x1c1b1a), zinc: lambert(0xa9adb0),
-    shopFrame: lambert(0x2e3033), shopGlass: lambert(0xffffff, { map: shopTex() }), shopDoor: lambert(0xffffff, { map: shopDoorTex() }),
+    shopFrame: lambert(0x2e3033), shopGlass: fenster(lambert(0xffffff, { map: shopTex() }), 'laden'), shopDoor: fenster(lambert(0xffffff, { map: shopDoorTex() }), 'laden'),
     num17: lambert(0xffffff, { map: plateTex('17', false) }), num15: lambert(0xffffff, { map: plateTex('15') }), num13: lambert(0xffffff, { map: plateTex('13') }),
     num11: lambert(0xffffff, { map: plateTex('11') }), num9: lambert(0xffffff, { map: plateTex('9') }),
     figs: lambert(0xffffff, { map: figsTex(), alphaTest: 0.5, side: D }), galerie: lambert(0xffffff, { map: galerieTex() }), post: lambert(0x4a3526),
     thuja: lambert(0x2f4a28, { flatShading: true }), bench: lambert(0xb0aaa0, { map: rough }), mailbox: lambert(0x6a6e72),
-    pv: lambert(0xffffff, { map: pvTex() }), thermal: lambert(0xffffff, { map: thermalTex() }), skyFrame: lambert(0x3c3e40), skyGlass: lambert(0x5a7088),
+    pv: lambert(0xffffff, { map: pvTex() }), thermal: lambert(0xffffff, { map: thermalTex() }), skyFrame: lambert(0x3c3e40), skyGlass: fenster(lambert(0x5a7088), 'haus'),
     chimney: lambert(0x8e9294), chimBrick: lambert(0xb8b0a4, { map: rough }), chimCap: lambert(0x4a4a4a), canopy: lambert(0xcfe0e6, { transparent: true, opacity: 0.5 }),
     concrete: lambert(0xb8b4ac), rail: lambert(0x5a5e62),
   };

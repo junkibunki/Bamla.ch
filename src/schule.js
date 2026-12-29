@@ -22,6 +22,7 @@ import {
   A, O, P, toUV, dirUV, HALL, hallRoofY, SCHOOL, LINK, ANNEX, CUBE, KIOSK, EXT, extRoofY, TOWER, HOF, hofY,
   TERRACE, COURT, PLAY, SCHULE_OVERRIDES,
 } from './schule-site.js';
+import { fenster } from './fensterlicht.js';
 
 const C = {
   white: 0xf1f1ee, red: 0xc8342c, blue: 0x2d62b8, roof: 0xbfc2c4, gravel: 0x8c8b86, green: 0x6f8f4a,
@@ -39,6 +40,7 @@ const mat = (color) => {
   if (!matCache.has(color)) matCache.set(color, new THREE.MeshLambertMaterial({ color }));
   return matCache.get(color);
 };
+fenster(mat(C.glass), 'amt'); // abends brennt nur noch vereinzelt Licht (fensterlicht.js)
 function mesh(geo, color, x = 0, y = 0, z = 0, parent) {
   const m = new THREE.Mesh(geo, typeof color === 'number' ? mat(color) : color);
   m.position.set(x, y, z);

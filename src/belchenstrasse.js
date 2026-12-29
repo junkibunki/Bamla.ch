@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { BRUNNEN_PLATZ, buildDorfbrunnen } from './dorfbrunnen.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fenster } from './fensterlicht.js';
 
 const WOOD = 0x6e4e34, WOOD_GREY = 0x7d6e5c, DARK = 0x2c3440, METAL = 0xe8e8e4;
 
@@ -292,7 +293,7 @@ export function buildNr6(scene, world) {
     scene.add(p);
   }
 
-  k.addTo(scene, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  k.addTo(scene, fenster(new THREE.MeshLambertMaterial({ vertexColors: true }), 'haus', { farben: [NR6.glass, 0x4a5866] }));
   glassK.addTo(scene, new THREE.MeshLambertMaterial({ color: 0xbfd6de, transparent: true, opacity: 0.45 }));
 }
 

@@ -16,6 +16,7 @@ import {
   A, O, P, toUV, dirUV, FK, FH, MAIN, RIDGE, roofS, roofN, KG, STAIR, CUBE, PORCH, WEST, KIGA_OVERRIDES, HALLE,
 } from './kindergarten-site.js';
 import { buildHalleInnen } from './halle-innen.js';
+import { fenster } from './fensterlicht.js';
 
 const C = {
   white: 0xf3f2ee, cream: 0xefe6a8, green: 0xdce8a2, greenDark: 0xa9bd6a, roof: 0x77797c, lean: 0x9a9da0,
@@ -33,6 +34,9 @@ const mat = (color) => {
   if (!matCache.has(color)) matCache.set(color, new THREE.MeshLambertMaterial({ color }));
   return matCache.get(color);
 };
+const HALLENGLAS = 0x3a4a59; // Fenster der Halle: dort ist abends fast immer Probe oder Fest
+fenster(mat(C.glass), 'amt');
+fenster(mat(HALLENGLAS), 'halle');
 function mesh(geo, color, x = 0, y = 0, z = 0, parent) {
   const m = new THREE.Mesh(geo, typeof color === 'number' ? mat(color) : color);
   m.position.set(x, y, z);
@@ -113,7 +117,7 @@ function onFace(parent, side, c, a, y) {
 
 function windowAt(parent, side, c, a, w, y0, y1, { frame: fc = C.frame, panes, transom = [], sill = true } = {}) {
   const h = y1 - y0, g = onFace(parent, side, c, a, (y0 + y1) / 2), f = 0.08;
-  box(g, w, h, 0.06, C.glass, 0, 0, 0.02);
+  box(g, w, h, 0.06, side === 'E' || (side !== 'W' && a > 23) ? HALLENGLAS : C.glass, 0, 0, 0.02);
   for (const y of [-h / 2, h / 2]) box(g, w + f, f, 0.1, fc, 0, y, 0.04);
   for (const x of [-w / 2, w / 2]) box(g, f, h, 0.1, fc, x, 0, 0.04);
   const n = panes ?? Math.max(1, Math.round(w / 1.3));
@@ -272,7 +276,7 @@ function buildHouse(root, tx, hAt) {
   box(root, cw, CUBE.top + 0.25 - base, CUBE.v1 - M.vS, C.green, cu, (CUBE.top + 0.25 + base) / 2, (CUBE.v1 + M.vS) / 2);
   box(root, cw - 0.4, 0.05, CUBE.v1 - M.vS - 0.3, C.sedum, cu, CUBE.top + 0.18, (CUBE.v1 + M.vS) / 2 - 0.1);
   box(root, cw + 0.04, FH - 0.05 - base, 0.06, C.plinth, cu, (FH - 0.05 + base) / 2, CUBE.v1 + 0.02);
-  for (const [u, w] of [[24.9, 1.4], [28.6, 1.6]]) box(root, w, 0.55, 0.05, C.glass, u, FH - 0.65, CUBE.v1 + 0.05);
+  for (const [u, w] of [[24.9, 1.4], [28.6, 1.6]]) box(root, w, 0.55, 0.05, HALLENGLAS, u, FH - 0.65, CUBE.v1 + 0.05);
   windowAt(root, 'S', CUBE.v1, 24.7, 1.0, FH + 0.9, FH + 2.4, { panes: 1 });
   windowAt(root, 'S', CUBE.v1, 28.6, 1.7, FH + 1.0, FH + 2.3, { panes: 2 });
   for (const u of [23.4, 31.5]) box(root, 0.1, CUBE.top - FH + 0.9, 0.1, C.gutter, u, (CUBE.top + FH - 0.9) / 2, CUBE.v1 + 0.08);
@@ -303,7 +307,7 @@ function buildHouse(root, tx, hAt) {
   for (const [u, s] of [[d0, -1], [d1, 1]]) {
     const leaf = onFace(root, 'S', P0.vDoor + 0.02, u, FH + HALLE.doorH / 2);
     leaf.rotation.y = -s * 1.4; // nach außen aufgeschlagen
-    box(leaf, 0.86, HALLE.doorH - 0.1, 0.04, C.glass, s * 0.45, 0, 0);
+    box(leaf, 0.86, HALLE.doorH - 0.1, 0.04, HALLENGLAS, s * 0.45, 0, 0);
     for (const x of [0.02, 0.88]) box(leaf, 0.06, HALLE.doorH - 0.04, 0.06, C.frame, s * x, 0, 0);
     for (const y of [-1, 1]) box(leaf, 0.9, 0.08, 0.06, C.frame, s * 0.45, y * (HALLE.doorH / 2 - 0.05), 0);
   }

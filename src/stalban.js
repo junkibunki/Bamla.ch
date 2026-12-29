@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { Parts, canvasTex, rubbleTex } from './kirschgarten-ecke.js';
 import { drape } from './bauteile.js';
 import { lodWalls, roofSlabs, roofAt, facade, fbox, fshape, windowAt, roughcastTex, tileTex, boardTex } from './probstei.js';
+import { fenster } from './fensterlicht.js';
 
 const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -261,12 +262,12 @@ export function buildStAlban(scene, world) {
     tileMain: lambert(0x9c5a44, { map: tiles, side: THREE.DoubleSide }), tileBarn: lambert(0x7e5444, { map: tiles, side: THREE.DoubleSide }),
     tileShed: lambert(0xa65038, { map: tiles, side: THREE.DoubleSide }), ridge: lambert(0x7a4434), ridgeShed: lambert(0x8e3e2a),
     soffit: lambert(0x5e4232, { side: THREE.DoubleSide }), fascia: lambert(0x3a2a20, { side: THREE.DoubleSide }),
-    frame: lambert(0xf2f2ee), glass: lambert(0x2a3440), curtain: lambert(0xe8e6de), shutter: lambert(0x6c2a24, { map: shut }),
+    frame: lambert(0xf2f2ee), glass: fenster(lambert(0x2a3440), 'haus'), curtain: fenster(lambert(0xe8e6de), 'haus', { staerke: 0.7 }), shutter: lambert(0x6c2a24, { map: shut }),
     door: lambert(0x6e4a2e, { map: boards }), doorDark: lambert(0x553821), brass: lambert(0xc8a040), iron: lambert(0x2c2c2c),
     boards: lambert(0x4e3e30, { map: boards, side: THREE.DoubleSide }), barnDoor: lambert(0x5a4a3c, { map: boards }), beam: lambert(0x3a2c22),
     dark: lambert(0x141210, { side: THREE.DoubleSide }), shadow: lambert(0x2a2622, { side: THREE.DoubleSide }),
     pv: lambert(0xffffff, { map: pvTex(false) }), pvField: lambert(0xffffff, { map: pvTex(true), side: THREE.DoubleSide }),
-    skyFrame: lambert(0x3c3e40), skyGlass: lambert(0x5a7088), metal: lambert(0x9a9ea2), dish: lambert(0xd8dadc, { side: THREE.DoubleSide }),
+    skyFrame: lambert(0x3c3e40), skyGlass: fenster(lambert(0x5a7088), 'haus'), metal: lambert(0x9a9ea2), dish: lambert(0xd8dadc, { side: THREE.DoubleSide }),
     chimCap: lambert(0x4a4a4a), shed: lambert(0x7a4a2c, { map: clad, side: THREE.DoubleSide }), shedPlinth: lambert(0xe6cfc6, { map: rough }),
     shedFrame: lambert(0xe8e0cc), lampGlow: lambert(0xffb040, { emissive: 0x8a5010 }), rock: lambert(0x8e8a82, { flatShading: true }),
     ivy1: lambert(0x253d1c), ivy2: lambert(0x324f24), ivy3: lambert(0x48652a), vine: lambert(0x5a4632),

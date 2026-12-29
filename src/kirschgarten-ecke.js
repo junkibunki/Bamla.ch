@@ -8,6 +8,7 @@
 //   davor Pflastergehweg und ein Sandsteintrog
 // Die Einmündung ist mit Insel rund 12 m breit: der letzte Abschnitt des Kirschgartens wird in zwei
 // Einbahn-Äste geteilt (rechts vorbei an der Insel), damit Autos und Fußgänger um die Insel herum fahren.
+// Dazu die übrigen Straßenlaternen der Ortsmitte (ORTSLATERNEN), dieselbe Bauart.
 import * as THREE from 'three';
 import { laterne } from './nachtlicht.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -242,6 +243,45 @@ function streetLamp(Pt, world, x, y, z) {
   world.addObstacle([[x - 0.12, z - 0.12], [x + 0.12, z - 0.12], [x + 0.12, z + 0.12], [x - 0.12, z + 0.12]], 5);
 }
 
+// LED-Mastaufsatzleuchte (neuere Laternen): schlanker Mast, flacher Kopf in Richtung ry
+function ledLamp(Pt, world, x, y, z, ry) {
+  const h = 5.2, s = Math.sin(ry), c = Math.cos(ry);
+  laterne(x + s * 0.3, y + h - 0.02, z + c * 0.3, { farbe: 0xfff0d2 });
+  Pt.add('poleDark', new THREE.CylinderGeometry(0.08, 0.09, 0.4, 10).translate(x, y + 0.2, z));
+  Pt.add('pole', new THREE.CylinderGeometry(0.04, 0.06, h, 10).translate(x, y + h / 2, z));
+  Pt.add('poleDark', new THREE.BoxGeometry(0.26, 0.07, 0.62).rotateY(ry).translate(x + s * 0.24, y + h + 0.03, z + c * 0.24));
+  Pt.add('glass', new THREE.BoxGeometry(0.18, 0.02, 0.36).rotateY(ry).translate(x + s * 0.3, y + h - 0.01, z + c * 0.3));
+  world.addObstacle([[x - 0.12, z - 0.12], [x + 0.12, z - 0.12], [x + 0.12, z + 0.12], [x - 0.12, z + 0.12]], 5);
+}
+
+// Weitere Laternen in der Ortsmitte, aus je zwei Standpunkten der Photospheres „N.“ (Sep 2024) bzw. Street View
+// (Apr 2022) trianguliert (±1 m). led: Kopfrichtung; insel: steht in einem Blumenbeet mit Randstein
+const ORTSLATERNEN = [
+  { x: -79.5, z: -35.5, insel: true },          // Rathausstraße / Kirchstraße vor dem Storchen (2 m aus der Kreuzungsmitte gerückt: Fahrspuren)
+  { x: -79.3, z: 10.9, led: Math.PI / 2 },      // Kirchstraße, Westseite gegenüber der Friedhofswiese
+  { x: -139.8, z: -66.1, led: 0.9 },            // Alte Weinstraße / Brückleweg, gegenüber der Bushaltestelle
+  { x: -192.6, z: -82.4 },                      // Brückleweg, Parkplatz östlich der Halle
+  { x: -217.5, z: -95.0 },                      // Brückleweg vor dem Kindergarten
+  { x: -115.3, z: -182.4 },                     // Belchenstraße / Im Rebgärtle, bei der Bank am Dorfbrunnen
+];
+function ortslaternen(scene, world, mats) {
+  for (const { x, z, led, insel } of ORTSLATERNEN) {
+    const L = new Parts(), y = world.heightAt(x, z) + 0.05; // je Laterne eigene Meshes: der StaticBatcher fasst sie je Kachel zusammen
+    if (insel) { // rautenförmiges Beet, Blumen und Polster (im Sommer bunt, sonst grün: jahreszeit.js färbt)
+      const R = 1.25, raute = (r) => [[0, -r], [r * 1.25, 0], [0, r], [-r * 1.25, 0]].map(([a, b]) => new THREE.Vector2(a, b));
+      L.add('curb', new THREE.ExtrudeGeometry(new THREE.Shape(raute(R)), { depth: 0.5, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(x, y - 0.12, z));
+      L.add('soil', new THREE.ExtrudeGeometry(new THREE.Shape(raute(R - 0.16)), { depth: 0.53, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(x, y - 0.12, z));
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2, d = i % 2 ? 0.72 : 0.42, rr = i % 2 ? 0.17 : 0.24;
+        L.add(['sage2', 'yellow', 'sage', 'pink'][i % 4], new THREE.IcosahedronGeometry(rr, 0).translate(x + Math.cos(a) * d * 1.1, y + 0.42 + rr * 0.6, z + Math.sin(a) * d * 0.85));
+      }
+      world.addObstacle(raute(R).map((q) => [x + q.x, z - q.y]), 0.6);
+    }
+    if (led !== undefined) ledLamp(L, world, x, y, z, led); else streetLamp(L, world, x, y + (insel ? 0.35 : 0), z);
+    L.build(scene, mats);
+  }
+}
+
 export function buildKirschgartenEcke(scene, world) {
   let seed = 4711;
   const r = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -447,4 +487,5 @@ export function buildKirschgartenEcke(scene, world) {
   }
 
   Pt.build(scene, mats);
+  ortslaternen(scene, world, mats);
 }

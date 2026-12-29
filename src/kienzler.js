@@ -11,10 +11,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Vehicle, KINDS } from './vehicles.js';
 import { buildPerson } from './person.js';
 import { HALL, hallPt, BAY, WORKSHOP, OFFICE, GARAGE, YARD, KIENZLER_OVERRIDES } from './kienzler-site.js';
+import { fenster } from './fensterlicht.js';
 
 const mat = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 const DOUBLE = { side: THREE.DoubleSide };
-const GALV = mat(0xb5babd), DARK = mat(0x3e4348), GREEN = mat(0x2e4a3b), GLASS = mat(0x3b4e58);
+const GALV = mat(0xb5babd), DARK = mat(0x3e4348), GREEN = mat(0x2e4a3b), GLASS = fenster(mat(0x3b4e58), 'gewerbe');
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v, a) => Math.max(-a, Math.min(a, v));
 

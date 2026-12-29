@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildPerson, animateWalk } from './person.js';
+import { fenster } from './fensterlicht.js';
 
 // Schlossgebäude bleibt LoD2 (Dach mit Turm und Rotunde), nur Farben und Läden; lodRoof: Dachfarbe statt Luftbild
 export const SCHLOSS_OVERRIDES = [
@@ -68,6 +69,7 @@ const mat = (color) => {
   if (!matCache.has(color)) matCache.set(color, new THREE.MeshLambertMaterial({ color }));
   return matCache.get(color);
 };
+fenster(mat(COLORS.glass), 'heim'); // Pflegeheim: abends hell, Flure brennen die Nacht durch (fensterlicht.js)
 
 function mesh(geo, color, x = 0, y = 0, z = 0, parent) {
   const m = new THREE.Mesh(geo, mat(color));

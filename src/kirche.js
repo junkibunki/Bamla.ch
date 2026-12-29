@@ -9,6 +9,7 @@ import { laterne } from './nachtlicht.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildPerson, animateWalk } from './person.js';
 import { buildInterior } from './kirche-innen.js';
+import { fenster } from './fensterlicht.js';
 
 // Kirchengrundriss aus OSM; skip: Modell wird hier gebaut (Wert = Höhe für Kollision/Kamera)
 export const KIRCHE_OVERRIDES = [{ c: [-4.7, 39.0], skip: 26 }];
@@ -205,6 +206,7 @@ function materials() {
   mats.board.map = mats.boardDark.map = boardTexture();
   mats.gold.emissive = new THREE.Color(0x4a3a10);
   mats.glass.emissive = new THREE.Color(0x0a0f18);
+  fenster(mats.glass, 'kirche'); // schimmert nachts farbig von innen
   return mats;
 }
 

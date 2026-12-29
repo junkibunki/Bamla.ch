@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { Parts, canvasTex } from './kirschgarten-ecke.js';
 import { meterUV } from './bauteile.js';
 import { lodWalls, roofSlabs, roofAt, facade, fbox, fshape, roughcastTex, tileTex, louverTex, boardTex } from './probstei.js';
+import { fenster } from './fensterlicht.js';
 
 const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -285,7 +286,7 @@ export function buildRsNord(scene, world) {
     soffit: lambert(0x6a4a34, { side: THREE.DoubleSide }), fascia: lambert(0x4a3224, { side: THREE.DoubleSide }),
     cornice: lambert(0x6e3e28), plinth: lambert(0xb9b6ae, { side: THREE.DoubleSide }), plinthWarm: lambert(0xb7a48e, { side: THREE.DoubleSide }),
     // Fenster und Türen
-    glass: lambert(0x2a3440), curtain: lambert(0xe6e4dc), frame: lambert(0xf4f4f0), frameB: lambert(0x5a3a26), sill: lambert(0xa9a8a2),
+    glass: fenster(lambert(0x2a3440), 'haus'), curtain: fenster(lambert(0xe6e4dc), 'haus', { staerke: 0.7 }), frame: lambert(0xf4f4f0), frameB: lambert(0x5a3a26), sill: lambert(0xa9a8a2),
     fasch: lambert(0xdcdad2), roller: lambert(0xd8d6d0), velux: lambert(0x27323c), metal: lambert(0x8a8e90), iron: lambert(0x2a2a2a), brass: lambert(0xb8963a),
     shBrown: lambert(0x4a2c22, { map: panelSh }), shGreen: lambert(0x4a6a4a, { map: louver }), shGrey: lambert(0x8a9290, { map: louver }), shBrownL: lambert(0x6a4632, { map: louver }),
     doorBrown: lambert(0x5e3e28, { map: boards }), doorDark: lambert(0x3a2a20), doorGrey: lambert(0x6e7478), doorWhite: lambert(0xe8e8e2),

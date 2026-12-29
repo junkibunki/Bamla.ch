@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildPerson } from './person.js';
 import { wetAt } from './wasser.js';
 import { F, A, P, toUV, HALL, REAR, ANNEX, CANOPY, EAVE, RIDGE, YARD, BARACKE_OVERRIDES } from './baracke-site.js';
+import { fenster } from './fensterlicht.js';
 
 export const ROOF_LAYER = 2; // Hallendach: unsichtbar, solange der Spieler drin steht (wirft aber weiter Schatten)
 
@@ -726,7 +727,7 @@ export function buildBaracke(scene, world, player) {
     fridge: texMat(fridgeTex(), 1, { emissive: 0x6f8794 }, true),
     rust: null,
     crate: new THREE.MeshLambertMaterial({ map: crateTex() }),
-    glass: new THREE.MeshLambertMaterial({ color: 0x2b3640, emissive: 0x0d1418 }),
+    glass: fenster(new THREE.MeshLambertMaterial({ color: 0x2b3640, emissive: 0x0d1418 }), 'gasthaus'),
     ledWhite: new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xe8f0ff, emissiveIntensity: 0.8 }),
     label: texMat(labelTex(), 1, {}, true),
     bulb: new THREE.MeshLambertMaterial({ color: 0xfff0c0, emissive: 0xffd070, emissiveIntensity: 1 }),

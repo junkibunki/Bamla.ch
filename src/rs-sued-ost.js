@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { Parts } from './kirschgarten-ecke.js';
 import { canvasTex, meterUV, drape, paverFill } from './bauteile.js';
 import { lodWalls, roofSlabs, roofAt, facade, fbox, roughcastTex, tileTex, boardTex } from './probstei.js';
+import { fenster } from './fensterlicht.js';
 
 const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -313,11 +314,11 @@ export function buildRsSuedOst(scene, world) {
     slab: lambert(0xf4f2ec), surround: lambert(0xcfc4a8, { map: rough }), sill: lambert(0xd8d4cc),
     tile: lambert(0x9a5a42, { map: tiles, ...shade }), tileDark: lambert(0x55524f, { map: tiles, ...shade }), tileRed: lambert(0xa65a3e, { map: tiles, ...shade }),
     tileBrown: lambert(0x6e5044, { map: tiles, ...shade }), ridge: lambert(0x7a4434), ridgeDark: lambert(0x3e3c3a),
-    frame: lambert(0x6a4228), glass: lambert(0x3a4652), curtain: lambert(0xece8de), roller: lambert(0xece9e2, { map: slats }),
-    shopFrame: lambert(0x3c342e), shopGlass: lambert(0x3e4a56), poster: lambert(0xffffff, { map: posterTex() }), dark: lambert(0x1c1c1e),
+    frame: lambert(0x6a4228), glass: fenster(lambert(0x3a4652), 'haus'), curtain: fenster(lambert(0xece8de), 'haus', { staerke: 0.7 }), roller: lambert(0xece9e2, { map: slats }),
+    shopFrame: lambert(0x3c342e), shopGlass: fenster(lambert(0x3e4a56), 'laden'), poster: fenster(lambert(0xffffff, { map: posterTex() }), 'laden'), dark: lambert(0x1c1c1e),
     steel: lambert(0xc0c4c8), steelDark: lambert(0x4a4c4e), iron: lambert(0x222222), railWhite: lambert(0xf2f2ee),
     woodDark: lambert(0x5a3420), boards: lambert(0x8a4a2a, { map: boards }), erker: lambert(0x7a4a2c), panel: lambert(0xf0e8d6),
-    skyFrame: lambert(0x3c3e40), skyGlass: lambert(0x6a8098), glassRoof: lambert(0xb8d0dc, { transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }),
+    skyFrame: lambert(0x3c3e40), skyGlass: fenster(lambert(0x6a8098), 'haus'), glassRoof: lambert(0xb8d0dc, { transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }),
     pv: lambert(0xffffff, { map: pvTex(), side: THREE.DoubleSide }), chimney: lambert(0xd8c8b8, { map: rough }), chimneyDark: lambert(0x5a5654), chimCap: lambert(0x4a4a4a),
     pipe: lambert(0x8a5a3a), pipeGrey: lambert(0x9a9c9e), lampGreen: lambert(0x2a5a3a), lampGlow: lambert(0xfff2c8, { emissive: 0x6a5a30 }),
     planter: lambert(0x7c7a76), shrub: lambert(0x3e6a2e, { flatShading: true }), shrubYellow: lambert(0x9a8a3a, { flatShading: true }),

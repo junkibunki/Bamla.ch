@@ -15,11 +15,13 @@
 // Jahreszeit wird danach gefärbt: warm und tief bei Auf- und Untergang, blaue Stunde, Nacht mit dunkelblauem Himmel
 // und schwachem bläulichem Mondlicht (so hell wie früher setNacht(0.85), damit man gut spielen kann). Der Himmel ist
 // eine Kuppel um die Kamera (Verlauf Horizont–Zenit, Sonne, Abendrot, Mond), dazu Sterne. Wandfenster der Häuser
-// (buildings.js: userData.fenster) leuchten abends einzeln auf, Laternen und Scheinwerfer macht nachtlicht.js.
+// (buildings.js: userData.fenster) leuchten abends einzeln auf, das Glas der eigenen Gebäudemodelle meldet sich bei
+// fensterlicht.js an (userData.nachtglas), Laternen und Scheinwerfer macht nachtlicht.js.
 // In Innenräumen (zeit.innen) bleibt es nachts hell. Postkarten werden mit beiTag() im Mittagslicht fotografiert.
 import * as THREE from 'three';
 import { zeit, SONNENLAUF } from './zeit.js';
 import { Nachtlicht } from './nachtlicht.js';
+import { fensterShader, fensterZeit } from './fensterlicht.js';
 
 const STORE = 'bamla.jahreszeit';
 
@@ -70,15 +72,13 @@ const U = {
   seasonSnowBox: { value: new THREE.Vector4(0, 0, 0, 0) }, // Mitte x, z, halbe Kantenlänge (0 = keine Karte), Kamerahöhe
   seasonSnowRange: { value: new THREE.Vector2(1, 400) },   // near, far der Kamera von oben
   seasonWet: { value: 0 },                                  // nasser Boden bei Regen
-  seasonFenster: { value: new THREE.Vector3(0, 0, 0) },     // erleuchtete Fenster: Helligkeit, Anteil der Fenster, Wirtshaus
+  seasonFenster: { value: new THREE.Vector2(0, 0) },        // erleuchtete Fenster: Helligkeit, Anteil der Fenster
 };
 
 // Erleuchtete Fenster: die Wand hat eine emissiveMap mit den Glasflächen (buildings.js); welches Fenster brennt,
-// entscheidet ein Zufallswert je Fensterzelle (Spalte, Geschoss) und Wandebene. Glas mit userData.nachtglas (Gasthof
-// Zum Storchen) leuchtet vom Abend bis kurz nach Mitternacht ganz; solches Glas braucht eine eigene emissive-Farbe
-// (z. B. 0x000100), damit der StaticBatcher (tiles.js) es nicht mit gleichfarbigem Glas ohne Licht zusammenlegt.
+// entscheidet ein Zufallswert je Fensterzelle (Spalte, Geschoss) und Wandebene.
 const FENSTER_DECL = /* glsl */ `
-uniform vec3 seasonFenster;
+uniform vec2 seasonFenster;
 float fHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 `;
 const FENSTER_CODE = /* glsl */ `
@@ -186,8 +186,7 @@ function patch(shader, mat) {
   Object.assign(shader.uniforms, U);
   if (mat.userData.fenster && mat.emissiveMap) shader.fragmentShader = shader.fragmentShader.replace('void main() {', FENSTER_DECL + '\nvoid main() {')
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FENSTER_CODE);
-  else if (mat.userData.nachtglas) shader.fragmentShader = shader.fragmentShader.replace('void main() {', FENSTER_DECL + '\nvoid main() {')
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance = vec3(0.95, 0.66, 0.34) * seasonFenster.z;');
+  else if (mat.userData.nachtglas) fensterShader(shader);
   if (!current || !JAHRESZEITEN[current].code) return;
   if (mat.transparent && mat.opacity < 0.99) return; // Glas, Wasser
   const fs = shader.fragmentShader;
@@ -272,18 +271,20 @@ void main() {
 }
 `;
 const SNOW_FS = /* glsl */ `
+uniform float uHell;
 varying float vA;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   if (vA < 0.5 || d > 0.5) discard;
-  gl_FragColor = vec4(1.0, 1.0, 1.0, 0.95 * smoothstep(0.5, 0.15, d));
+  gl_FragColor = vec4(vec3(uHell), 0.95 * smoothstep(0.5, 0.15, d));
 }
 `;
 const RAIN_FS = /* glsl */ `
+uniform float uHell;
 varying float vA;
 void main() {
   if (vA < 0.5) discard;
-  gl_FragColor = vec4(0.72, 0.77, 0.84, 0.38);
+  gl_FragColor = vec4(vec3(0.72, 0.77, 0.84) * uHell, 0.38);
 }
 `;
 
@@ -301,7 +302,7 @@ class Niederschlag {
     g.setAttribute('seed', new THREE.BufferAttribute(seed, 4));
     g.setAttribute('tail', new THREE.BufferAttribute(tail, 1));
     this.u = {
-      uTime: { value: 0 }, uAmount: { value: 0 }, uScale: { value: 400 },
+      uTime: { value: 0 }, uAmount: { value: 0 }, uHell: { value: 1 }, uScale: { value: 400 },
       uSpeed: { value: snow ? 1.3 : 13 }, uLen: { value: snow ? 0 : 0.55 }, uSway: { value: snow ? 0.5 : 0 }, uSize: { value: snow ? 0.07 : 1 },
       uBox: { value: snow ? new THREE.Vector3(70, 32, 70) : new THREE.Vector3(44, 26, 44) },
       uCam: { value: new THREE.Vector3() }, uWind: { value: snow ? new THREE.Vector3(0.4, 0, 0.2) : new THREE.Vector3(1.2, 0, 0.6) },
@@ -314,7 +315,8 @@ class Niederschlag {
     scene.add(this.obj);
   }
 
-  update(dt, camera, amount, renderer) {
+  update(dt, camera, amount, renderer, nacht) {
+    this.u.uHell.value = 1 - 0.55 * nacht; // im Dunkeln nur schwach zu sehen, sonst leuchten Tropfen und Flocken
     this.obj.visible = amount > 0.01;
     this.u.uTime.value = (this.u.uTime.value + dt) % 2000;
     this.u.uAmount.value = amount;
@@ -567,7 +569,7 @@ export class Jahreszeit {
     hemi.intensity = d.hemi[2] * (1 - 0.12 * w) * (1 - 0.6 * ni);
     if (this.mond && !tag) {
       sun.color.copy(NACHT.sun);
-      sun.intensity = d.sun[1] * (1 - 0.6 * w) * 0.27 * rampe(-0.3, -1, hz);
+      sun.intensity = d.sun[1] * (1 - 0.3 * w) * 0.27 * rampe(-0.3, -1, hz);
     } else {
       sun.color.set(d.sun[0]).lerp(ROT.sun, 0.8 * tief);
       sun.intensity = d.sun[1] * (1 - 0.6 * w) * rampe(-0.2, 0.9, hz);
@@ -576,7 +578,9 @@ export class Jahreszeit {
     // Fenster: gehen in der Dämmerung nach und nach an, spät in der Nacht die meisten wieder aus
     const h = zeit.stunde, spaet = h < 12 ? 1 : rampe(22, 24.5, h), frueh = h < 12 ? rampe(zeit.auf - 2.5, zeit.auf - 0.5, h) : 0;
     const hell = tag ? 0 : rampe(0.05, 0.5, n);
-    U.seasonFenster.value.set(hell, 0.07 + 0.5 * rampe(0.1, 0.9, n) * (1 - 0.85 * spaet) + 0.25 * frueh, h >= 12 || h < 0.5 ? hell : 0);
+    const anteil = 0.07 + 0.5 * rampe(0.1, 0.9, n) * (1 - 0.85 * spaet) + 0.25 * frueh;
+    U.seasonFenster.value.set(hell, anteil);
+    fensterZeit(h, hell, anteil, this.innen);
     this.nachtlicht.an = tag ? 0 : rampe(0.2, 0.6, n);
     // Himmel
     const u = this.himmel.u, klar = 1 - w;
@@ -600,7 +604,7 @@ export class Jahreszeit {
       if ((this.left -= dt) <= 0) this.wetter(!this.on);
       const target = this.on ? 1 : 0;
       this.level += Math.max(-dt / 15, Math.min(dt / 15, target - this.level));
-      this.precip.update(dt, camera, this.level, this.renderer);
+      this.precip.update(dt, camera, this.level, this.renderer, this.nacht * (1 - this.innen));
     }
     this.applyLight();
     this.himmel.su.uPx.value = this.renderer.getPixelRatio();

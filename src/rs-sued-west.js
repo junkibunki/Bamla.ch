@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { Parts, rubbleTex } from './kirschgarten-ecke.js';
 import { canvasTex, texMat, meterUV } from './bauteile.js';
 import { roughcastTex, tileTex, louverTex, roofSlabs, roofAt, facade, fbox, fshape } from './probstei.js';
+import { fenster } from './fensterlicht.js';
 
 // OSM-Schwerpunkte (Mittel der Umrisspunkte), skip = Höhe über dem höchsten Geländepunkt des Umrisses
 export const RS_SUED_WEST_OVERRIDES = [
@@ -184,7 +185,7 @@ export function buildRsSuedWest(scene, world) {
     t19: lambert(0x7a5444, { map: tiles, ...DS }), t21: lambert(0x9a6a52, { map: tiles, ...DS }), t23: lambert(0x6e4c3e, { map: tiles, ...DS }),
     tA: lambert(0x55575e, { map: tiles, ...DS }), ridge: lambert(0x553a2e), ridgeA: lambert(0x3a3b40),
     soffit: lambert(0x6a4a34, DS), fascia: lambert(0x4a3426, DS), soffitA: lambert(0xe8e6e0, DS), fasciaA: lambert(0x3a3c42, DS),
-    glass: lambert(0x2a3440), shopGlass: lambert(0x46565f, { emissive: 0x0e1418 }), frW: lambert(0xf4f4f2), frD: lambert(0x3a3c40), alu: lambert(0xa2a7ac),
+    glass: fenster(lambert(0x2a3440), 'haus'), shopGlass: fenster(lambert(0x46565f, { emissive: 0x0e1418 }), 'laden'), frW: lambert(0xf4f4f2), frD: lambert(0x3a3c40), alu: lambert(0xa2a7ac),
     roll: lambert(0xd6d6d0, { map: louver }), sill: lambert(0xd4d2cc), fasche: lambert(0xf8f8f4), line: lambert(0x3e5a46),
     shutR: lambert(0x7a2c2a, { map: louver }), green: lambert(0x6e9a78), metal: lambert(0x8a8e92), chim: lambert(0x8e8a84), chimW: lambert(0xf0eee6),
     gravel: lambert(0x8e8a82, DS), greenRoof: lambert(0x6f7f4a, DS), pv: lambert(0x1f2a44), pvLight: lambert(0xbcc8d0, { emissive: 0x202428 }), sky: lambert(0x2c3a46),

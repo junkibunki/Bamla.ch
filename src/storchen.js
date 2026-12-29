@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildInterior, STORCHEN_DOORS } from './storchen-innen.js';
+import { fenster } from './fensterlicht.js';
 
 // skip: Gebäude wird hier statt in buildings.js gebaut (Wert = Höhe für Kollision/Kamera)
 export const STORCHEN_OVERRIDES = [{ c: [-73.5, -57], skip: 14 }];
@@ -42,8 +43,7 @@ const C = {
 
 const mats = new Map();
 const mat = (color) => { if (!mats.has(color)) mats.set(color, new THREE.MeshLambertMaterial({ color })); return mats.get(color); };
-// im Storchen brennt abends Licht (jahreszeit.js: nachtglas; die eigene emissive-Farbe hält das Glas im StaticBatcher für sich)
-{ const glas = mat(C.GLASS); glas.userData.nachtglas = true; glas.emissive.setHex(0x000100); }
+fenster(mat(C.GLASS), 'gasthaus'); // im Storchen brennt abends Licht (fensterlicht.js)
 
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);

@@ -1,10 +1,10 @@
 // Lichter bei Nacht (Tageszeit: zeit.js, Licht und Himmel: jahreszeit.js): Laternen und die Scheinwerfer und
-// Rücklichter fahrender Fahrzeuge leuchten als weiche Lichtpunkte – alle zusammen ein einziges Points-Objekt, das
+// Rücklichter fahrender Fahrzeuge (auch Bus und Zug) leuchten als weiche Lichtpunkte – alle zusammen ein Points-Objekt, das
 // tagsüber unsichtbar ist. Echtes Licht gibt es nur zweimal: ein Punktlicht wandert zur nächsten Laterne bei der
 // Spielfigur (blendet beim Wechsel aus und wieder ein), ein Strahler hängt als Scheinwerfer am eigenen Fahrzeug.
 // Beide sind immer in der Szene (Stärke 0 am Tag), damit sich die Zahl der Lichter nie ändert und kein Shader neu
-// gebaut werden muss. Materialien werden hier bewusst nicht umgefärbt (etwa die Leuchtflächen parkender Autos
-// abdunkeln): der StaticBatcher (tiles.js) löst alles aus dem Verbund, dessen Material sich ändert.
+// gebaut werden muss. Materialien werden hier bewusst nicht umgefärbt: der StaticBatcher (tiles.js) löst alles aus dem
+// Verbund, dessen Material sich ändert. Erleuchtete Fenster: fensterlicht.js.
 //
 // Wer eine Laterne baut, meldet ihren Leuchtkopf an: laterne(x, y, z, { gr, farbe, schein }) – gr = Größe des
 // Lichtpunkts (1 = Straßenlaterne), schein: false = nur der Lichtpunkt, kein echtes Licht (Wandlampen, Lichterketten).
@@ -14,6 +14,11 @@ const LATERNEN = [];
 export function laterne(x, y, z, { gr = 1, farbe = 0xffd9a0, schein = true } = {}) {
   LATERNEN.push({ x, y, z, gr, farbe, schein });
 }
+
+// Bus und Zug stehen nicht in der Fahrzeugliste und melden ihre Lichter selbst an: c = Wagen { x, y, z, heading, on },
+// lang = halbe Länge, breit = Abstand der Leuchten von der Mitte, y/yHinten = Höhe über c.y; vorn/hinten: false = keine
+const WAGEN = [];
+export const wagenlicht = (l) => WAGEN.push({ yHinten: l.y, vorn: true, hinten: true, ...l });
 
 const OHNE = new Set(['bike', 'trike', 'horse', 'schlitten', 'roller', 'ruderboot']); // ohne Beleuchtung
 const HOEHE = { car: 0.85, tractor: 1.3, moto: 0.96, quad: 0.78, golfcart: 0.75, wohnmobil: 0.95, forklift: 2.1 }; // Scheinwerfer über dem Boden
@@ -98,6 +103,12 @@ export class Nachtlicht {
     // Scheinwerfer und Rücklichter: wer fährt (Verkehr, Mitspieler:innen, man selbst)
     const eigen = window.game?.player?.car ?? null, p = this.geo.attributes.position, cx = camera.position.x, cz = camera.position.z;
     let i = this.nL;
+    for (const { c, lang, breit, y, yHinten, vorn, hinten } of WAGEN) {
+      if (!c.on || Math.abs(c.x - cx) > WEIT_FZ || Math.abs(c.z - cz) > WEIT_FZ) continue;
+      const fx = Math.sin(c.heading), fz = Math.cos(c.heading);
+      for (const q of [1, -1]) for (const e of [breit, -breit]) // was es nicht gibt, liegt tief unter der Erde
+        p.setXYZ(i++, c.x + fx * lang * q + fz * e, (q > 0 ? vorn : hinten) ? c.y + (q > 0 ? y : yHinten) : -1e4, c.z + fz * lang * q - fx * e);
+    }
     for (const v of this.vehicles) {
       if (!(v.npc || v.remote || v === eigen) || OHNE.has(v.kind) || !v.mesh?.visible) continue;
       if (Math.abs(v.x - cx) > WEIT_FZ || Math.abs(v.z - cz) > WEIT_FZ) continue;

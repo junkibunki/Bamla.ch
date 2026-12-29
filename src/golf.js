@@ -7,6 +7,7 @@ import { Vehicle } from './vehicles.js';
 import { HOLES, PRACTICE_GREENS, RANGE, CLUBHOUSE, PROSHOP, BAYS } from './golf-holes.js';
 import { buildKapelle } from './kapelle-mariahuegel.js';
 import { CLS, classAt } from './golf-ground.js';
+import { fenster } from './fensterlicht.js';
 
 const mat = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 
@@ -601,7 +602,7 @@ function addBuilding(scene, world, B, opts) {
 }
 
 function buildClubhouse(scene, world) {
-  const glass = mat(0x2d3d4a), roofM = mat(0x41444a, { side: THREE.DoubleSide }), wood = mat(0x9a6b42), white = mat(0xf6f5f1);
+  const glass = fenster(mat(0x2d3d4a), 'kur', { staerke: 0.8 }), roofM = mat(0x41444a, { side: THREE.DoubleSide }), wood = mat(0x9a6b42), white = mat(0xf6f5f1);
   // Restaurant: weißer Bau, anthrazites Satteldach, große Glasfront und Holzterrasse zum Platz (Ostseite)
   const A = addBuilding(scene, world, CLUBHOUSE, { wall: 0xf6f5f1, eave: 4.4 });
   A.g.rotation.y += Math.PI; // lokal +z (Glasfront, Terrasse) zeigt nach ONO zum Platz, −z (Eingang) zum Parkplatz

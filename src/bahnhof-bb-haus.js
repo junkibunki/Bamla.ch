@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { Parts } from './kirschgarten-ecke.js';
 import { canvasTex } from './bahnhof.js';
 import { HOUSE, hx, HOUSE_RY } from './bahnhof-bb-site.js';
+import { fenster } from './fensterlicht.js';
 
 const { hw: HW, hl: HL, eave: EAVE, ridge: RIDGE, risalit: RIS, annex: AX } = HOUSE;
 const SLOPE = (RIDGE - EAVE) / HW;            // Dachneigung (≈ 24°)
@@ -284,8 +285,8 @@ export function buildEmpfangsgebaeude(scene, world) {
   const mat = {
     render: lam({ map: T.render }), sand: lam({ map: T.sand }), quoin: lam({ map: T.quoin }), plinth: lam({ map: T.plinth }),
     frame: lam({ color: 0xf3f3f0 }), sill: lam({ color: 0x8c8f92 }), metal: lam({ color: 0x45484c, side: THREE.DoubleSide }),
-    glass: lam({ map: T.glass }), glassG: lam({ map: T.glassG }), curtain: lam({ map: T.curtain }),
-    glassArch: lam({ color: 0x34424f }), doorGlass: lam({ color: 0xc7d3d6 }),
+    glass: fenster(lam({ map: T.glass }), 'haus'), glassG: fenster(lam({ map: T.glassG }), 'haus'), curtain: fenster(lam({ map: T.curtain }), 'haus'),
+    glassArch: fenster(lam({ color: 0x34424f }), 'haus'), doorGlass: fenster(lam({ color: 0xc7d3d6 }), 'haus', { staerke: 0.6 }),
     door: lam({ color: 0x5e4a38 }), roof: lam({ map: T.roof }), annexRoof: lam({ map: T.annexRoof }), soffit: lam({ map: T.soffit }),
     edge: lam({ color: 0x2c2420, side: THREE.DoubleSide }), wood: lam({ color: 0x3a2b21 }), vent: lam({ color: 0x2a2a2a }), dish: lam({ color: 0xd9dbdc, side: THREE.DoubleSide }),
     iron: lam({ color: 0x26282a }), stone: lam({ color: 0xc98c6c }),

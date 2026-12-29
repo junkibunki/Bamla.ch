@@ -15,7 +15,7 @@ const M = {
   tire: lambert(0x1b1b1b), black: lambert(0x1e1e1e), dark: lambert(0x34373a), steel: lambert(0x6c6f72),
   chrome: lambert(0xc9ccce), white: lambert(0xf0f0ec), glass: lambert(0x24313d), rim: lambert(0xb4b8bb),
   grain: lambert(0xd9b95c), soil: lambert(0x5a4030),
-  light: new THREE.MeshBasicMaterial({ color: 0xfff6d0 }), tail: new THREE.MeshBasicMaterial({ color: 0xc0201a }),
+  light: new THREE.MeshLambertMaterial({ color: 0xfff6d0, emissive: 0x4a473c }), tail: new THREE.MeshLambertMaterial({ color: 0xc0201a, emissive: 0x380806 }), // wie vehicles.js
   beacon: new THREE.MeshBasicMaterial({ color: 0xff9a1f }),
 };
 

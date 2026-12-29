@@ -12,6 +12,7 @@ import { kitaPeople } from './kita.js';
 import {
   F, A, P, toUV, makeFrame, FE, FU, GS, WING_W, WING_E, PROJ, roofW, roofE, roofP, TERRACE, LAWN, KIGA_RW_OVERRIDES,
 } from './kiga-rheinweiler-site.js';
+import { fenster } from './fensterlicht.js';
 
 const C = {
   yellow: 0xf0c53e, blue: 0x2c55c8, white: 0xf1f0ea, plinth: 0xa6a397, fascia: 0xa9acaf, roof: 0xbfc2c4,
@@ -28,6 +29,7 @@ const mat = (color) => {
   if (!matCache.has(color)) matCache.set(color, new THREE.MeshLambertMaterial({ color }));
   return matCache.get(color);
 };
+fenster(mat(C.glass), 'amt'); // Licht am Abend (fensterlicht.js)
 function mesh(geo, color, x = 0, y = 0, z = 0, parent) {
   const m = new THREE.Mesh(geo, typeof color === 'number' ? mat(color) : color);
   m.position.set(x, y, z);

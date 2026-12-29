@@ -16,6 +16,7 @@ import { buildBather } from './camping.js';
 import { buildPerson, animateWalk } from './person.js';
 import { stopSignTexture } from './museum.js';
 import { pointInPolygon } from './world.js';
+import { fenster } from './fensterlicht.js';
 
 const C = {
   brick: 0x8a4634, shingle: 0x5a554f, shingleSun: 0x9a6040, soffit: 0xa8492c, concrete: 0xa0a19e, pergola: 0x3b3431, roof: 0x8d898c,
@@ -127,7 +128,7 @@ export function buildTherme(scene, world, { rng = Math.random } = {}) {
   const yD = SITE.yDeck, yW = yD - 0.06, base = Y_G - 1.2;
   const brick = texMat(brickTex()), shingle = texMat(shingleTex('#5a554f')), shingleSun = texMat(shingleTex('#8f5c40'));
   const tile = texMat(tileTex('#a7e4ec', '#8fcfd8')), white = texMat(tileTex('#f2f3f3', '#d8dcdc'));
-  const glassBlue = mat(C.glass, { emissive: 0x16304a }), glassDark = mat(0x2c3a44, { emissive: 0x2a2416 });
+  const glassBlue = fenster(mat(C.glass, { emissive: 0x16304a }), 'therme', { staerke: 0.7 }), glassDark = fenster(mat(0x2c3a44, { emissive: 0x2a2416 }), 'therme');
   const top = Y_G + MAIN_H;
 
   // --- Hauptbau: Wände je Kante (Klinker, Glas mit rotbraunen/roten/schwarzen Rahmen, korallroter Putz), Schindelblende ---

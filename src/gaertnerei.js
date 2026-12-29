@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { O, A, P, MAIN, WEST, SOUTH, BEDS, GAERTNEREI_OVERRIDES } from './gaertnerei-site.js';
+import { fenster } from './fensterlicht.js';
 
 const C = {
   alu: 0xc6cacd, steel: 0xa0a5a9, gutter: 0xb4b8bb, concrete: 0xb3afa5, floor: 0xaaa79f, panel: 0x6d7a86,
@@ -25,6 +26,7 @@ const pane = (color, opacity, shininess, emissive = 0) => new THREE.MeshPhongMat
 });
 const GLASS = pane(0xcfe6ea, 0.26, 90);  // klares Glas
 const MILKY = pane(0xffffff, 0.84, 30, 0x44463f); // Verkaufshaus: weiß gekalkt
+fenster(MILKY, 'gewerbe', { staerke: 0.3 });
 const POLY = pane(0xc6d9e8, 0.62, 40);   // Stegplatten (Westteil, Südhälfte)
 const PANEL = new THREE.MeshLambertMaterial({ color: C.panel, side: THREE.DoubleSide }); // Sandwichplatten über dem Arbeitsraum
 

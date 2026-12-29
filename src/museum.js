@@ -6,6 +6,7 @@
 // niedriger Pultdachanbau im Westen. Nordteil mit etwas niedrigerem First (LoD2).
 // Haltestelle: Glas-Wartehalle mit blauer Blende und Bank, Haltestellenschild mit Abfallkorb, Betonpflaster.
 import * as THREE from 'three';
+import { fenster } from './fensterlicht.js';
 
 // skip: Gebäude wird hier statt in buildings.js gebaut (Wert = Höhe für Kollision/Kamera)
 export const MUSEUM_OVERRIDES = [{ c: [-146.6, -103.8], skip: 12 }];
@@ -37,6 +38,7 @@ const ROOF = 0x84483a, CAP = 0x6e3628, WOOD = 0x6a4a34;
 
 const mats = new Map();
 const mat = (color) => { if (!mats.has(color)) mats.set(color, new THREE.MeshLambertMaterial({ color })); return mats.get(color); };
+fenster(mat(GLASS), 'amt');
 
 function box(g, w, h, d, material, x, y, z, rz = 0, ry = 0) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);

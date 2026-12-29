@@ -13,6 +13,7 @@ import { makeFrame } from './kiga-rheinweiler-site.js';
 import { mat, glow, canvasTex, texMat, box, cyl, beam, panel, meterUV, zonedWalls, lodRoof, drape, paverFill, tree, cypress, lamp, hedge } from './bauteile.js';
 import { Vehicle } from './vehicles.js';
 import { buildPerson, animateWalk } from './person.js';
+import { fenster } from './fensterlicht.js';
 
 const C = {
   plaster: 0xecece8, plinth: 0x7d8288, clad: 0xa3a8ae, coping: 0x5c6166, red: 0xcc071e, fascia: 0xc9cdd0, soffit: 0x3a322c,
@@ -140,7 +141,7 @@ export function buildRewe(scene, world, { vehicles, carry, rng = Math.random }) 
   const rect = (u0, v0, u1, v1, h) => obst([P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)], h);
   const M = {
     pv: texMat(pvTex()), clad: ribTex(), rewe: texMat(reweTex()), arm: texMat(armbrusterTex()),
-    glass: mat(C.glass, { emissive: 0x2a2418 }), shop: mat(0x55606a, { emissive: 0x3a3020, transparent: true, opacity: 0.85 }),
+    glass: fenster(mat(C.glass, { emissive: 0x2a2418 }), 'markt'), shop: fenster(mat(0x55606a, { emissive: 0x3a3020, transparent: true, opacity: 0.85 }), 'markt'),
   };
 
   // --- Rewe: Wände und Dach aus LoD2 ---
@@ -320,14 +321,14 @@ export function buildRewe(scene, world, { vehicles, carry, rng = Math.random }) 
   const f0 = 11, f1 = rLen - 0.6;
   box(RG, f1 - f0 + 0.6, 0.35, 0.18, C.plaster, (f0 + f1) / 2, rp - 0.2, 0.09);
   box(RG, f1 - f0 + 0.6, 0.04, 0.2, 0xe08aa0, (f0 + f1) / 2, rp - 0.4, 0.1);
-  rpane(f0, f1, 0.1, 3.2, mat(0x34404a, { emissive: 0x241e1a }));
+  rpane(f0, f1, 0.1, 3.2, fenster(mat(0x34404a, { emissive: 0x241e1a }), 'markt', { staerke: 0.85 }));
   for (let u = f0; u <= f1 + 0.01; u += (f1 - f0) / 9) box(RG, 0.09, 3.2, 0.09, C.mull, u, ry0 + 1.65, rw + 0.03);
   box(RG, f1 - f0, 0.09, 0.09, C.mull, (f0 + f1) / 2, ry0 + 2.3, rw + 0.03);
   for (let i = 0; i < 7; i++) { const u = f0 + 0.8 + i * 2.6; if (Math.abs(u - dU) < 2.2) continue; rpane(u - 0.4, u + 0.4, 1.0, 2.1, texMat(posterTex(i + 2))).position.z = rw + 0.06; }
   // rote Türzarge mit Schiebetür, Leuchtkasten darüber, Schriftzug auf dem Trapezblech
   box(RG, 2.6, 0.18, 0.25, C.rossRed, dU, ry0 + 2.65, 0.15);
   for (const s of [-1, 1]) box(RG, 0.18, 2.65, 0.25, C.rossRed, dU + s * 1.21, ry0 + 1.32, 0.15);
-  rpane(dU - 1.1, dU + 1.1, 0, 2.55, mat(0x2a3138, { emissive: 0x302820 })).position.z = rw + 0.08;
+  rpane(dU - 1.1, dU + 1.1, 0, 2.55, fenster(mat(0x2a3138, { emissive: 0x302820 }), 'markt')).position.z = rw + 0.08;
   box(RG, 0.05, 2.5, 0.05, C.mull, dU, ry0 + 1.25, rw + 0.12);
   const rbox = new THREE.Group(); box(rbox, 2.5, 0.6, 0.18, 0xfbfbf8, 0, 0, 0); panel(rbox, 2.5, 0.6, texMat(rossBoxTex()), 0, 0, 0.1);
   rbox.position.set(dU, ry0 + 3.2, 0.35); RG.add(rbox);

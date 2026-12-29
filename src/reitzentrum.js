@@ -11,6 +11,7 @@ import { ROOF_LAYER } from './baracke.js';
 import { horseMesh, animateHorse, COATS } from './pferd.js';
 import { Vehicle } from './vehicles.js';
 import { pointInPolygon } from './world.js';
+import { fenster } from './fensterlicht.js';
 
 // ---------- Texturen und Bausteine ----------
 
@@ -112,6 +113,7 @@ const C = {
   kick: 0xb48c5c, post: 0x6b5236, rail: 0x8a6c47, metal: 0xb8bcbf, dark: 0x1d1813, door: 0x3d5a3a, hay: 0xcfb064,
   wrap: 0xe6e6e0, glass: 0x2f3c46, mirror: 0xa9c4d2,
 };
+fenster(mat(C.glass), 'gewerbe');
 
 // ---------- Aufbau ----------
 

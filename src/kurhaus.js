@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { laterne } from './nachtlicht.js';
 import { mat, glow, canvasTex, texMat, box, cyl, beam, panel, drape, paverFill, tree, lamp } from './bauteile.js';
 import { pointInPolygon } from './world.js';
+import { fenster } from './fensterlicht.js';
 
 const NN = (h) => h - 300.055;
 const Y0 = NN(226.7);                      // Vorplatz
@@ -75,7 +76,7 @@ function flat(poly, y, m) {
 
 export function buildKurhaus(scene, world) {
   const G = new THREE.Group(); scene.add(G);
-  const M = { brick: texMat(brickTex()), sh: texMat(shingleTex()), glass: mat(0x181310, { emissive: 0x2a1c10 }), frame: 0x2a1e18, soffit: 0x28120e, concrete: 0xa8a493 };
+  const M = { brick: texMat(brickTex()), sh: texMat(shingleTex()), glass: fenster(mat(0x181310, { emissive: 0x2a1c10 }), 'kur', { staerke: 0.75 }), frame: 0x2a1e18, soffit: 0x28120e, concrete: 0xa8a493 };
   M.brick.map.repeat.set(0.5, 0.5); M.sh.map.repeat.set(1, 1);
   const base = Y0 - 1.8, LOW = Y0 + 4.3, HALL = Y0 + 8.6;
   const isGlass = (e) => GLASS.some(([p, q]) => (Math.hypot(e.a[0] - p[0], e.a[1] - p[1]) < 0.3 && Math.hypot(e.b[0] - q[0], e.b[1] - q[1]) < 0.3) || (Math.hypot(e.a[0] - q[0], e.a[1] - q[1]) < 0.3 && Math.hypot(e.b[0] - p[0], e.b[1] - p[1]) < 0.3));

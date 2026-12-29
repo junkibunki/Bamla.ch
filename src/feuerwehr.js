@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { Vehicle, KINDS } from './vehicles.js';
 import { DROPS } from './wasser.js';
+import { fenster } from './fensterlicht.js';
 
 // skip: Gebäude wird hier statt in buildings.js gebaut (Wert = Höhe für Kollision/Kamera)
 export const SITE_OVERRIDES = [
@@ -25,7 +26,7 @@ const U = [0.7785, 0.6275];
 const ROT = Math.atan2(-U[1], U[0]);
 
 const mat = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
-const WHITE = mat(0xf3f3f0), RED = mat(0xb8262b), DARK = mat(0x2c3640);
+const WHITE = mat(0xf3f3f0), RED = mat(0xb8262b), DARK = fenster(mat(0x2c3640), 'amt');
 
 function box(g, w, h, d, material, x, y, z) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
@@ -103,7 +104,7 @@ export function buildFeuerwehr(scene, world) {
     for (let z = -6.4; z > -21; z -= 2.6) box(g, 0.1, 1.4, 1.8, DARK, 12.45, y, z);
   }
   box(g, 1.9, 2.5, 0.08, mat(0xdad9d4), 6.2, 1.25, -25.75);                                   // Eingang
-  box(g, 1.6, 2.3, 0.1, mat(0x3a4a58), 6.2, 1.15, -25.8);
+  box(g, 1.6, 2.3, 0.1, fenster(mat(0x3a4a58), 'amt'), 6.2, 1.15, -25.8);
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 0.9), new THREE.MeshLambertMaterial({ map: signTexture() }));
   sign.position.set(6.2, 3.3, -25.8);
   sign.rotation.y = Math.PI;

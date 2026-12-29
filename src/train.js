@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import { Vehicle } from './vehicles.js';
 import { STATION, PLATFORM_H } from './bahnhof-site.js';
 import { BB } from './bahnhof-bb-site.js';
+import { fenster, glasMaske } from './fensterlicht.js';
+import { wagenlicht } from './nachtlicht.js';
 
 // Halte (Index i); je Gleis werden sie nach der Fahrtrichtung sortiert
 const STOPS = [{ name: STATION.name, center: STATION.center }, { name: BB.name, center: BB.center }];
@@ -173,15 +175,24 @@ function box(g, w, h, d, material, x, y, z) {
   return m;
 }
 
-const DOOR_MATS = { leaf: mat(YELLOW), glass: mat(0x1b1f25), inside: mat(0x30343a), floor: mat(0x6a6e72) };
+// Licht im Fahrgastraum: Fensterband und Türscheiben der Seitentextur (gleiche Maße wie sideTexture)
+const seitenLicht = () => {
+  const p = 40, h = Math.round(BODY_H * p), w = CAR_LEN * p, sprossen = [];
+  for (let x = 1.6; x < CAR_LEN; x += 1.9) sprossen.push([x * p - 1, 0, 6, h]);
+  for (const f of [0.5 - DOOR_F, 0.5 + DOOR_F]) sprossen.push([f * w - 0.7 * p - 6, 0, 1.4 * p + 12, h]);
+  return glasMaske(w, h, [[0, h - 2.45 * p, w, 1.4 * p]], sprossen);
+};
+const DOOR_MATS = { leaf: mat(YELLOW), glass: fenster(mat(0x1b1f25), 'immer', { staerke: 0.6 }), inside: fenster(mat(0x30343a), 'immer', { staerke: 0.7 }), floor: mat(0x6a6e72) };
 
+let LICHT_ZUG = null;
 // Ein Wagen, Fahrtrichtung +z. cab: Führerstand am +z-Ende. Gibt Gruppe, Türen (je zwei Flügel) und Zielanzeige zurück.
-function carMesh(side, cab, pantograph) {
+function carMesh(side, cab, pantograph, ende = false) {
   const g = new THREE.Group();
   const white = mat(0xf7f7f5), grey = mat(0x55595e), dark = mat(0x1b1f25), yellow = mat(YELLOW);
   const bodyLen = cab ? CAR_LEN - 2.2 : CAR_LEN, bodyZ = cab ? -1.1 : 0;
+  const seite = fenster(new THREE.MeshLambertMaterial({ map: side }), 'immer', { staerke: 0.62, maske: (LICHT_ZUG ??= seitenLicht()) });
   const body = new THREE.Mesh(new THREE.BoxGeometry(CAR_W, BODY_H, bodyLen),
-    [new THREE.MeshLambertMaterial({ map: side }), new THREE.MeshLambertMaterial({ map: side }),
+    [seite, seite,
       mat(0xb8bcc0), grey, white, white]);
   body.position.set(0, BODY_Y + BODY_H / 2, bodyZ);
   body.castShadow = true;
@@ -206,10 +217,10 @@ function carMesh(side, cab, pantograph) {
     shield.rotation.x = -slope;
     box(g, CAR_W - 0.2, 1.0, 0.6, yellow, 0, BODY_Y + 0.15, z0 + 2.4);                      // Schürze
     for (const s of [-1, 1]) {
-      const lamp = box(g, 0.32, 0.18, 0.06, mat(0xffffff, { emissive: 0xfff6d0 }), s * 0.95, BODY_Y + 1.25, z0 + 2.23);
+      const lamp = box(g, 0.32, 0.18, 0.06, ende ? mat(0xd02a20, { emissive: 0xa01410 }) : mat(0xffffff, { emissive: 0xfff6d0 }), s * 0.95, BODY_Y + 1.25, z0 + 2.23);
       lamp.castShadow = false;
     }
-    const top = box(g, 0.25, 0.14, 0.06, mat(0xffffff, { emissive: 0xfff6d0 }), 0, BODY_Y + BODY_H - 0.1, z0 + 1.22);
+    const top = box(g, 0.25, 0.14, 0.06, ende ? grey : mat(0xffffff, { emissive: 0xfff6d0 }), 0, BODY_Y + BODY_H - 0.1, z0 + 1.22);
     top.castShadow = false;
     display = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.3), new THREE.MeshBasicMaterial({ map: displayTexture('') }));
     display.position.set(0, BODY_Y + BODY_H - 0.27, z0 + 1.255);
@@ -275,7 +286,7 @@ class Service {
     const side = rw.side;
     for (let i = 0; i < CARS; i++) {
       const outer = new THREE.Group();
-      const { g: inner, doors, display } = carMesh(side, i === 0 || i === CARS - 1, i === 1);
+      const { g: inner, doors, display } = carMesh(side, i === 0 || i === CARS - 1, i === 1, i === CARS - 1); // hinten Schlusslichter
       const flip = i === CARS - 1 ? -1 : 1;
       if (flip < 0) inner.rotation.y = Math.PI; // Steuerwagen am Zugende schaut nach hinten
       outer.add(inner);
@@ -288,6 +299,9 @@ class Service {
       if (display) this.displays.push(display);
     }
     this.cars = this.meshes.map(() => new TrainCar());
+    const licht = { lang: CAR_LEN / 2 + 0.1, breit: 0.95, y: BODY_Y + 1.25 };
+    wagenlicht({ ...licht, c: this.cars[0], hinten: false });
+    wagenlicht({ ...licht, c: this.cars[CARS - 1], vorn: false });
   }
 
   get track() { return this.rw.tracks[this.k]; }

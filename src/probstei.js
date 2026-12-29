@@ -11,6 +11,7 @@
 // Die OSM-Umrisse bleiben als Hindernisse (skip-Overrides in strassen.js).
 import * as THREE from 'three';
 import { Parts, canvasTex, rubbleTex } from './kirschgarten-ecke.js';
+import { fenster } from './fensterlicht.js';
 
 const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -324,7 +325,7 @@ export function buildHof(scene, world, yT) {
     tileP: lambert(0x8a5442, { map: tiles, side: THREE.DoubleSide }), tileOld: lambert(0x7e5646, { map: tiles, side: THREE.DoubleSide }),
     tileNew: lambert(0xd0603e, { map: tiles, side: THREE.DoubleSide }), ridge: lambert(0x6e4232), ridgeNew: lambert(0xb04e32),
     soffit: lambert(0x6a4a34, { side: THREE.DoubleSide }), fascia: lambert(0x3e2c20, { side: THREE.DoubleSide }),
-    sand: lambert(0xd9b4a4), frame: lambert(0x6a3e26), glass: lambert(0x2a3440), curtain: lambert(0xe6e4dc), cellar: lambert(0x2e2a26),
+    sand: lambert(0xd9b4a4), frame: lambert(0x6a3e26), glass: fenster(lambert(0x2a3440), 'haus'), curtain: fenster(lambert(0xe6e4dc), 'haus', { staerke: 0.7 }), cellar: lambert(0x2e2a26),
     iron: lambert(0x3a3a3a), shutter: lambert(0x6e4636, { map: louver }), door: lambert(0x5e3e28, { map: boards }),
     beam: lambert(0x3e2a1e), boards: lambert(0x5a3e2a, { map: boards, side: THREE.DoubleSide }), dark: lambert(0x1e1c1a, { side: THREE.DoubleSide }),
     pv: lambert(0x1f2a44), pvFrame: lambert(0xb8bcc0), corr: lambert(0x9c3a30, { map: corr, side: THREE.DoubleSide }), metal: lambert(0x8a8e90),

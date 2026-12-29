@@ -12,6 +12,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mat, canvasTex, texMat, box, cyl, beam, panel } from './bauteile.js';
 import { pointInPolygon } from './world.js';
 import { MAIN as THERME_MAIN } from './therme-site.js';
+import { fenster, glasMaske } from './fensterlicht.js';
 
 const NN = (h) => h - 300.055;
 const FLOOR = NN(226.35), TOP = NN(229.6), FASCIA = 0.6, WALL_TOP = TOP - FASCIA;
@@ -146,7 +147,7 @@ export function buildKurmittelhaus(scene, world) {
   const G = new THREE.Group(); scene.add(G);
   const brick = texMat(brickTex()); brick.map.repeat.set(0.5, 0.5);
   const white = mat(0xeeede6), fasciaM = mat(0x3a2b24), soffitM = mat(0x2c201b, { side: THREE.DoubleSide });
-  const unitM = texMat(unitTex());
+  const unitM = fenster(texMat(unitTex()), 'amt', { maske: glasMaske(176, 148, [[7, 8, 162, 75]], [[56, 8, 6, 75], [114, 8, 6, 75]]) });
   const geos = { brick: [], white: [], unit: [], fascia: [], soffit: [] };
   const groundAt = (a, b) => Math.min(world.heightAt(...a), world.heightAt(...b), FLOOR) - 0.4;
 
@@ -195,7 +196,7 @@ export function buildKurmittelhaus(scene, world) {
   // --- Eingang im Nordvorbau: Windfang mit Glasfront, weiße Stützen an der Dachkante, Untersicht ---
   { const [s0, , s1] = PARTS[6].r, tw = PARTS[6].wall[3], tr = PARTS[6].r[3], n = nWorld([0, 1]);
     const a = W(s0 + 0.2, tw), b = W(s1 - 0.2, tw);
-    const front = new THREE.Mesh(wallGeo(a, b, FLOOR, WALL_TOP - 0.05, n, 0.03, false), texMat(doorTex())); G.add(front);
+    const front = new THREE.Mesh(wallGeo(a, b, FLOOR, WALL_TOP - 0.05, n, 0.03, false), fenster(texMat(doorTex()), 'therme', { staerke: 0.7, maske: glasMaske(390, 166, [6, 62, 128, 194, 260, 326].flatMap((x, i) => { const b = (i < 5 ? 66 : 58) - (i ? 0 : 10) - 10; return [[x + 5, 6, b, 20], [x + 5, 34, b, 126]]; })) })); G.add(front);
     geos.brick.push(wallGeo(W(s0, tw), W(s1, tw), WALL_TOP - 0.06, WALL_TOP + 0.02, n));
     geos.soffit.push(roofGeo(rect([s0, tw, s1, tr]), [], WALL_TOP));
     for (const s of [s0 + 0.25, s1 - 0.25]) { const p = W(s, tr - 0.25); cyl(G, 0.09, 0.09, WALL_TOP - FLOOR, 0xf4f4f0, p[0], (FLOOR + WALL_TOP) / 2, p[1], 10); world.addObstacle([[p[0] - 0.12, p[1] - 0.12], [p[0] + 0.12, p[1] - 0.12], [p[0] + 0.12, p[1] + 0.12], [p[0] - 0.12, p[1] + 0.12]], 3); }

@@ -8,7 +8,9 @@ import { horseMesh, animateHorse } from './pferd.js';
 const lambert = (color) => new THREE.MeshLambertMaterial({ color });
 const MAT = {
   tire: lambert(0x1b1b1b), glass: lambert(0x24313d), rim: lambert(0xd8c040),
-  light: new THREE.MeshBasicMaterial({ color: 0xfff6d0 }), tail: new THREE.MeshBasicMaterial({ color: 0xc0201a }),
+  // Leuchten werfen nur Licht zurück (kleines Eigenleuchten für den Tag): Parkende Autos sind nachts dunkel, wer fährt,
+  // bekommt helle Lichtpunkte davor (nachtlicht.js)
+  light: new THREE.MeshLambertMaterial({ color: 0xfff6d0, emissive: 0x4a473c }), tail: new THREE.MeshLambertMaterial({ color: 0xc0201a, emissive: 0x380806 }),
   metal: lambert(0x555555), wood: lambert(0x8b6a43),
 };
 

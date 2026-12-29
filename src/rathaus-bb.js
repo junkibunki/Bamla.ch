@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { makeFrame } from './kiga-rheinweiler-site.js';
 import { mat, canvasTex, texMat, box, cyl, beam, panel, drape, paverFill, tree } from './bauteile.js';
+import { fenster, glasMaske } from './fensterlicht.js';
 
 const NN = (h) => h - 300.055;
 // Altbau: u nach Osten entlang der Südwand, v nach Süden (Altbau bei v = −15,54 … 0), Ursprung Südwestecke (LoD2)
@@ -55,7 +56,7 @@ const armsTex = () => canvasTex(96, 112, (g, w, h) => {
 
 export function buildRathausBB(scene, world) {
   const G = new THREE.Group(); G.position.set(F.O[0], 0, F.O[1]); G.rotation.y = -F.A; scene.add(G);
-  const plaster = mat(0xe8e0cd), stone = mat(0xc9a26a), M = { win: texMat(windowTex()), sL: texMat(shutterTex(false)), sR: texMat(shutterTex(true)), roof: texMat(underlayTex()), larch: texMat(larchTex()) };
+  const plaster = mat(0xe8e0cd), stone = mat(0xc9a26a), M = { win: fenster(texMat(windowTex()), 'amt', { maske: glasMaske(64, 96, [[4, 4, 26, 88], [34, 4, 26, 88]], [21, 46, 71].map((y) => [0, y - 2, 64, 4])) }), sL: texMat(shutterTex(false)), sR: texMat(shutterTex(true)), roof: texMat(underlayTex()), larch: texMat(larchTex()) };
   const { w: W, d: D, eave, ridge, floor } = OLD, ground = NN(242.6);
   const pitch = Math.atan2(ridge - eave, W / 2);
 
