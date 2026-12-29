@@ -4,6 +4,7 @@
 
 - Das Rathaus ist nur noch ein Gebäude, kein geöffnetes Amt. Keine Aufgaben dort.
 - Es gibt keine Polizei im Spiel.
+- Die Rathausbesetzung beim Hemdglunki spielt nur vor dem Rathaus Bad Bellingen.
 
 ## Aufgaben (Quests)
 
@@ -21,8 +22,8 @@ Umgesetzt in `src/quests.js`: Aufgaben hängen an Aushängen in der Welt (gelbes
 | 6 | Platzpflege | Mit dem Minibagger auf dem Golfplatz ein Loch buddeln. | Loch mit Minibagger auf dem Golfplatz gegraben | erledigt |
 | 7 | Easy Rider | Einmal Motorrad fahren. | man auf ein Motorrad steigt und fährt | erledigt |
 | 8 | Ehrenamt | Mit dem Feuerwehrauto die Feuertonne an der Baracke löschen. | Feuertonne per Feuerwehrauto gelöscht | erledigt |
-| 9 | Kulturbanause | Das Bäder- und Heimatmuseum besuchen. | man das Museum betritt | erledigt |
-| 10 | Schlossherr | Zum Schloss gehen und auf den Rhein schauen. | man den Aussichtspunkt am Schloss erreicht | erledigt |
+| 9 | Kulturbanaus:in | Das Bäder- und Heimatmuseum besuchen. | man das Museum betritt | erledigt |
+| 10 | Schlossherr:in | Zum Schloss gehen und auf den Rhein schauen. | man den Aussichtspunkt am Schloss erreicht | erledigt |
 | 11 | Kindskopf | Auf der Schaukel schaukeln. | man schaukelt | erledigt |
 | 12 | Elterntaxi | Ein Kind vom Kindergarten abholen und zur Schule oder nach Hause fahren. | Kind am Ziel abgesetzt | erledigt |
 | 13 | Zu spät! | Vor dem Gong in der Schule sein. | Schule innerhalb des Zeitlimits erreicht | erledigt |
@@ -31,10 +32,10 @@ Umgesetzt in `src/quests.js`: Aufgaben hängen an Aushängen in der Welt (gelbes
 | 16 | Gärtnerei-Lieferung | Pflanzen aus der Gärtnerei auf den Friedhof oder ins Altersheim bringen. | Pflanzen am Ziel abgegeben | erledigt |
 | 17 | Hole-in-One | Ein Loch auf dem Golfplatz spielen. | Ball eingelocht | erledigt |
 | 18 | Matchball | Auf dem Tennisplatz einen Ball übers Netz schlagen. | Ball landet im gegnerischen Feld | erledigt |
-| 19 | Grillmeister | Wurst beim Metzger kaufen und am Grillplatz grillen. | Wurst am Grillplatz gegrillt | erledigt |
-| 20 | Camper | Am Camping-Kiosk Eis oder Schorle holen und am Rhein genießen. | Kiosk-Ware am Rheinufer verzehrt | erledigt |
-| 21 | Raser | Auf der Autobahn ein bestimmtes Tempo erreichen. | Zieltempo auf der Autobahn erreicht | erledigt |
-| 22 | Bahnfahrer | Mit dem Zug fahren. | man in den Zug steigt | erledigt |
+| 19 | Grillmeister:in | Wurst beim Metzger kaufen und am Grillplatz grillen. | Wurst am Grillplatz gegrillt | erledigt |
+| 20 | Camper:in | Am Camping-Kiosk Eis oder Schorle holen und am Rhein genießen. | Kiosk-Ware am Rheinufer verzehrt | erledigt |
+| 21 | Raser:in | Auf der Autobahn ein bestimmtes Tempo erreichen. | Zieltempo auf der Autobahn erreicht | erledigt |
+| 22 | Bahnfahrer:in | Mit dem Zug fahren. | man in den Zug steigt | erledigt |
 | 23 | Ortskundig | Alle Ortsteile besuchen: Bamlach, Rheinweiler, Bad Bellingen. | alle Ortsteile betreten | erledigt |
 | 24 | Pünktlich | Den Bus an der Haltestelle am Museum erwischen. | an der Museums-Haltestelle in den Bus gestiegen | erledigt |
 | 25 | Kater | Nach dem Bier ausnüchtern, z. B. im Camping-Zelt schlafen. | betrunken geschlafen und nüchtern aufgewacht | erledigt |
@@ -57,8 +58,81 @@ Umgesetzt in `src/quests.js`: Aufgaben hängen an Aushängen in der Welt (gelbes
 | 42 | Bad-Bellingen-Kenner:in | Kurpark, Thermen, Rewe, Wendeschleife, Rheinstraße und Rathaus besuchen. | alle sechs Orte besucht | erledigt |
 | 43 | Kurkonzert | Beim Kurkonzert im Kurpark das Badnerlied ganz anhören und danach mitklatschen (Belohnung: Musikverein-Uniform). | ganz zugehört und im Applaus geklatscht (E) | erledigt |
 | 44 | Hoch hinaus | Mit dem Aufzug an der Rheintreppe vom Kurpark hinauffahren und über den Steg zum Rathaus gehen. | oben am Rathaus angekommen | erledigt |
+| 45 | Blitzlicht | Am neuen Blitzer auf der Kreisstraße vor Rewe und Rossmann vorbeirauschen (Titel Fotomodell). | mit mindestens 100 km/h geblitzt | erledigt |
 | 46 | Am Stationenweg Schlittenfahren | Im Winter einen Schlitten im Fuhrpark kaufen (oder einem Kind klauen), am Abzweig des Stationenwegs aufsitzen und den verschneiten Feldweg hinunter bis zur Straße rodeln (Titel Schlittenflitzer:in). | oben aufgesessen und unten an der Straße angekommen | erledigt |
-| 47 | Schiibe uff Frankriich | Im Winter am Fasnachtsfeuer westlich vom Grillplatz eine glühende Scheibe über Hang und Rhein bis nach Frankreich schlagen (Scheibenschlagen). | Scheibe westlich der Mitte des Restrheins gelandet | erledigt |
+| 47 | Schiibe uff Frankriich | Im Winter am Fasnachtsfeuer westlich vom Grillplatz eine glühende Scheibe über Hang und Rhein bis nach Frankreich schlagen (Scheibenschlagen). Das Feuer brennt nur abends (18:10 Uhr bis Mitternacht). | Scheibe westlich der Mitte des Restrheins gelandet | erledigt |
+| 48 | Fackelumzug | Im Winter an der Kiste der Feuerwehr vor der Halle Bamlach eine brennende Fackel nehmen (ab 17 Uhr, Abmarsch 17:30), zum Schibefüür-Platz mitlaufen und den Holzstoß anzünden (Titel Fackelträger:in, ein Punsch). | mitgelaufen und das Feuer angezündet | erledigt |
+| 49 | Bohnewaggis | Im Winter beim Umzug (ab 13:30 Uhr, Abmarsch 14:11) am Leiterwägeli die Larve anziehen, Räppli werfen (R) und Kindern Orangen schenken (E). | 12 Zuschauer:innen eingeseift und 5 Orangen verschenkt | erledigt |
+| 50 | Bunter Fasnachtsabend | Im Winter den Abend der Kolpingsfamilie in der Halle besuchen (Einlass 19:30, Beginn 20:11 Uhr): hinsetzen, klatschen (E), „Narro!“ rufen (R), bei der Gugge an die Gast-Pauke. | alle vier Programmpunkte ganz gesehen und mitgemacht | erledigt |
+| 51 | Hemdglunki | Im Winter im Nachthemd vom Narrenbrunnen zum Rathaus Bad Bellingen ziehen (ab 18:30 Uhr), im Takt der Trommeln Lärm machen (R) und den Bürgermeister wecken. | bei der Schlüsselübergabe mitgemacht | erledigt |
+| 52 | Osterbrunnen | Im Frühling Eier und Strohhasen auf dem Hofgut im St. Alban holen, die Eier ausblasen und bemalen lassen, Buchs und Blumen aus der Gärtnerei holen und den Dorfbrunnen schmücken. | der Brunnen österlich geschmückt ist | erledigt |
+| 53 | Lichterfest | Im Sommer beim Lichterfest im Kurpark (ab 19 Uhr) Becher aufstellen oder anzünden und das Feuerwerk anschauen. | 150 Lichter und ein Feuerwerk aus dem Kurpark gesehen | erledigt |
+| 54 | Rheinauenlauf | Im Frühling beim offiziellen Lauf am Vormittag (10 bis 12:30 Uhr) die 2,45-km-Runde durch die Rheinaue laufen und die Ausdauer einteilen. | beim offiziellen Lauf ins Ziel gekommen | erledigt |
+| 55 | Straußi | Im Herbst in Männlins Straußi aushelfen (16 bis 23 Uhr): Besen raushängen, einschenken, Zwiebelwaie holen und servieren. | eine Schicht bedient | erledigt |
+| 56 | Eigenes Rebstück | Für 150 € das Rebstück hinter dem Rebgärtle pachten, im Herbst lesen und an Männlins Trotte keltern lassen. | der erste eigene Wein im Keller am Rebhäusle liegt | erledigt |
+| 57 | Eigene Straußi | Die Straußi am Rebhäusle in vier Stufen ausbauen (Besen 50 €, Tische und Bänke 100 €, Lichterkette 120 €, Holzofen 250 €). | alle vier Stufen gebaut | erledigt |
+
+## Vereine
+
+Jede Aufgabe gehört zu einem von neun Dorfvereinen und bringt dort Vereinspunkte. Mit dem ersten Punkt ist man dabei, dann geht es über fünf Ränge (jeder als Titel wählbar, bringt Ansehen), ganz oben hängt eine Urkunde im Dorfpass – dorthin kommt man nur mit wiederkehrenden Diensten. Je Spieltag hat jeder Verein einen Dienst des Tages mit doppeltem Lohn und doppelten Punkten.
+
+| Verein | Ränge (unten → oben) | Aufgaben |
+|--------|----------------------|----------|
+| Feuerwehr | Anwärter:in → Kommandant:in | 8, 48 |
+| Musikverein | Notenwart:in → Dirigent:in | 43, 53 |
+| Kolpingsfamilie | Kolpinghelfer:in → Kolping-Vorsitz | 4, 29, 50 |
+| Narrenzunft | Narresome → Zunftmeister:in | 47, 49, 51 |
+| Sportvereine | Bankdrücker:in → Vereinslegende | 6, 17, 18, 38, 46, 54 |
+| Rebleute | Erntehelfer:in → Weinkönig:in | 15, 26, 55, 56, 57 |
+| Pfarrgemeinde | Kirchenbänkler:in → Pfarrgemeinderät:in | 5, 27 |
+| Kur- und Bäderbetrieb | Badegast → Kurdirektor:in | 33–37, 39, 41, 42, 44 |
+| Dorfgemeinschaft | Helfende Hand → Dorfälteste:r | 1–3, 7, 9–14, 16, 19–25, 28, 30–32, 40, 45, 52 |
+
+## Feste nach Spielzeit
+
+Feste hängen an der Spieluhr und kommen jeden Spieltag wieder, die Uhrzeiten sind Spielzeit.
+
+| Jahreszeit | Fest | Uhrzeit | Ort |
+|------------|------|---------|-----|
+| Frühling | Rheinauenlauf | 10:00–12:30 | Startbogen unterm Schloss Rheinweiler |
+| Sommer | Lichterfest (Feuerwerk 22:30 und 23:30) | 19:00–24:00 | Kurpark Bad Bellingen |
+| Herbst | Männlins Straußi | 16:00–23:00 | Kirchstraße, Bamlach |
+| Winter | Umzug der Bohnewaggis (Abmarsch 14:11) | 13:30–15:30 | Halle Bamlach |
+| Winter | Fackelumzug (Abmarsch 17:30) | 17:00–18:15 | Halle Bamlach → Schibefüür-Platz |
+| Winter | Fasnachtsfeuer mit Scheibenschlagen | 18:10–24:00 | Schibefüür-Platz |
+| Winter | Hemdglunkiumzug (Abmarsch 18:45) | 18:30–20:00 | Narrenbrunnen → Rathaus Bad Bellingen |
+| Winter | Bunter Fasnachtsabend (Beginn 20:11) | 19:30–23:30 | Halle Bamlach |
+
+## Tag und Nacht
+
+Ein Spieltag dauert 3 echte Stunden und ist für alle gleich: 115 Minuten Tag, 50 Minuten Abend (Sonnenuntergang bis Mitternacht), 15 Minuten tiefe Nacht. Sonnenauf- und -untergang je Jahreszeit: Frühling und Herbst 6:45/19:15, Sommer 5:30/21:30, Winter 8/17 Uhr. Abends gehen Fenster, Laternen und Scheinwerfer an, eine kleine Uhr sitzt über der Minimap.
+
+## Ausrufer
+
+In Bamlach und in Bad Bellingen geht von 6 Uhr bis Mitternacht je ein Dorfbüttel mit Schelle um. Er ruft laufende und bald beginnende Feste auf Alemannisch aus, sonst ab und zu die Uhrzeit; E: was heute noch kommt, das nächste Fest wird Ziel auf der Minimap. Dazu Meldungen fünf Minuten vor und zum Beginn und der Abschnitt „Heute in Bamlach“ im Dorfpass.
+
+## Bestenlisten
+
+Der Server führt je Disziplin eine Dorfliste, zu sehen im Dorfpass (J) und teils auf Ergebnistafeln neben den Spielen:
+
+- Scheibenschlagen (Weite)
+- Schlittenfahren am Stationenweg (Zeit)
+- Abenteuer-Golf, 18 Bahnen (Schläge)
+- Tennis (längster Ballwechsel)
+- Rheinauenlauf (Zeit)
+- Straußi (Umsatz einer Schicht)
+- Gugge-Auftritt (Punkte)
+
+## Geld mit Ziel
+
+Eigenes Rebstück mit Rebhäusle: Pacht 150 €, übers Jahr schneiden, binden, Laubarbeit (mehr Kisten, höhere Güte), im Herbst lesen und keltern lassen (4 € je Kiste). Den Wein verkauft man an den Storchen oder schenkt ihn in der eigenen Straußi aus:
+
+| Stufe | Preis |
+|-------|-------|
+| Besen und Schankerlaubnis | 50 € |
+| Tische und Bänke | 100 € |
+| Lichterkette (abends bis 23 Uhr) | 120 € |
+| Holzofen für Zwiebelwaie | 250 € |
 
 ## Belohnungen
 
@@ -73,6 +147,9 @@ Umgesetzt in `src/quests.js`: Aufgaben hängen an Aushängen in der Welt (gelbes
 - Kleidung für die Spielfigur: Feuerwehrhelm, Metzgerschürze, Golfmütze, Motorradjacke, Bademantel, Rewe-Kappe, Sonnenbrille, Saunahandtuch, Schiebermütze, Musikverein-Uniform (wählbar, sobald freigeschaltet).
 - Fahrzeugfarben oder Hupen, z. B. das Storchen-Klappern als Hupe; dazu Rückwärts-Piepser, Aufguss-Zischen und Enten-Quaken, Lack Rewe-Rot und RVL-Blau.
 - Titel neben dem Namen im Multiplayer: „Ehrenbürger“, „Stammgast“, „Grillmeister“.
+- Aus den Bräuchen dazugekommen – Kleidung: Waggis-Larve, Narrenkappe, Hemdglunki-Nachthemd, Lampion am Stecken, Osterkranz, Laufshirt mit Startnummer, Winzerschürze.
+- Hupen: Fasnachts-Rätsche, Gugge-Tusch, Topfdeckel-Scheppern.
+- Titel: Fackelträger:in, Bohnewaggis, Stimmungskanone, Hemdglunki, Brunnenschmücker:in, Lichtermeister:in, Rheinauenläufer:in, Aushilfswirt:in, Rebbesitzer:in, Straußwirt:in, dazu die Vereinsränge.
 
 ### Dorf-Ansehen
 - Ansehen-Punkte pro Aufgabe; ab bestimmten Stufen grüßen Fußgänger, der Bürgermeister überreicht einen Schlüssel oder es gibt ein Dorffest.

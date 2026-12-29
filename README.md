@@ -29,6 +29,12 @@ npm run build
 Den Ordner `dist/` hochladen (enthält auch die Kartendaten aus `public/`, ca. 12 MB pro Erstaufruf; gzip/brotli
 am Server verkleinert die JSON-Dateien deutlich). Der Karten-Editor speichert nur über den Dev-Server.
 
+## Bräuche und Feste
+
+Ein neuer Brauch ist eine Datei in `src/braeuche/` (wird automatisch gefunden) mit `export default function (ctx) { … }`; ctx ist `window.game`, zurück kommen `update`, `setSeason` und die Schnittstelle für die Aufgabe (`ctx.braeuche.get('<dateiname>')`, Details im Kopf von `src/braeuche.js`). Ein Fest meldet er mit `ctx.feste.melde({ id, name, jahreszeit, von, bis, ort, ansage })` im Kalender an (`src/feste.js`), dann kündigt es der Ausrufer an; die Tageszeit stellt kein Brauch selbst um. Die zugehörige Aufgabe kommt als Datei nach `src/quests/` (mit `verein`, sonst Dorfgemeinschaft).
+
+Zum Testen: `?zeit=22.5` in der Adresse hält die Uhr auf 22:30 an, `?jahreszeit=winter` wählt die Jahreszeit; in der Konsole `game.zeit.fest(22.5)` (`fest(null)` lässt die Uhr wieder laufen) und `game.zeit.tempo = 60` (Uhr 60-mal so schnell, nur bei einem selbst).
+
 ## Multiplayer
 
 Beim Start gibt sich jeder Spieler einen Namen. Die Spieler sehen sich gegenseitig als Figur bzw. im Fahrzeug
@@ -65,6 +71,12 @@ Ehrenbürger haben ein goldenes Namensschild. Weitere Nachrichten:
 | Server → Client | `{ t: 'feuerwerk', n, von }` | alle 50 Lieferungen: Feuerwerk über dem Rhein bei allen |
 | Server → Client | `{ t: 'hupe', id, k }` | ein Mitspieler hupt (leiser mit der Entfernung) |
 | Server → Client | `{ t: 'chat', id, x }` | ein Mitspieler sagt etwas: 15 s Sprechblase über seinem Kopf (`src/chat.js`) |
+| Client → Server | `{ t: 'rekord', d, w }` | Ergebnis eines Geschicklichkeitsspiels: Disziplin und Wert (höchstens zwei pro Sekunde je Disziplin) |
+| Server → Client | `{ t: 'rekorde', d }` | je Disziplin die besten 10 (`top`), Zahl der Einträge (`n`) und der eigene Platz (`p`) |
+
+Bestenlisten: Die Disziplinen (`scheibe`, `schlitten`, `minigolf`, `tennis`, `rheinauenlauf`, `straussi`, `gugge`) mit Richtung, Grenzen und Genauigkeit stehen als `DISZIPLINEN` im Server (`server/multiplayer.mjs`) **und** im Client (`src/bestenliste.js`); eine neue muss in beide. Die eigene Bestleistung bleibt im Browser und wird beim nächsten Verbinden nachgemeldet.
+
+Kleidung (`o`) und Hupen (`k`) prüft der Server nur noch auf die Form der Id (a–z, 0–9, `-`, höchstens 24 Zeichen), unbekannte ignorieren die Clients; die Listen oben nennen nicht die neuen Einträge aus den Bräuchen.
 
 Bestenliste und Lieferzähler schreibt der eigenständige Server nach `~deploy/bamla-dorf.json` (anderer Pfad über
 `DORF_STATE`); im Dev-Server leben sie nur im Speicher und sind nach einem Neustart weg.
@@ -169,8 +181,9 @@ Ergebnis: `public/paving.png` (0,4 m/px, RGB = Farbe, A = Belag) + `public/pavin
 | Leertaste | springen / Handbremse |
 | E | ein-/aussteigen (auch Verkehrsfahrzeuge übernehmen); Zug in Rheinweiler: an offener Tür ein-/aussteigen; im Bus: Haltewunsch, bei offenen Türen aussteigen; Schaukeln (Grillplatz, Kindergarten, Campingplatz): auf-/absteigen (Leertaste: Schwung holen) |
 | R / Q | Gabel heben / senken (Gabelstapler) |
+| E / R (an Festen und Bräuchen) | E: Fackel nehmen, anziehen, mitmachen, beim Ausrufer nachfragen, Rheinauenlauf starten; R: Räppli werfen, Lärm machen, „Narro!“ rufen, in der Straußi Zwiebelwaie kaufen – was gerade geht, nennt der Hinweis |
 | X | hupen (im Fahrzeug; Klang im Dorfpass wählbar, Mitspieler hören mit) |
-| J | Dorfpass: Stempel, Titel, Kleidung, Hupe, Lack, Postkarten, Bestenliste, Fuhrpark (kaufen, herholen) |
+| J | Dorfpass: Stempel, Titel, Kleidung, Hupe, Lack, Postkarten, Bestenliste, Fuhrpark (kaufen, herholen), Vereine, „Heute in Bamlach“, Bestenlisten der Spiele, Jahreszeit |
 | Enter | Chat: kurzen Satz schreiben, Enter sendet (Esc bricht ab); steht 15 s als Sprechblase über dem eigenen Kopf, bei allen Mitspieler:innen |
 | Mausrad | Kamera-Zoom |
 | H | Hilfe ein/aus (anfangs aus; oben links steht nur „H: Steuerung“) |
@@ -205,7 +218,7 @@ Auf Smartphone und Tablet (`src/touch.js`, erscheint bei Touch-Geräten oder der
 - `src/schlitten.js` – Schlitten (Davoser): rutscht nur bergab und nur auf Schnee, lenken und bremsen mit den Füßen, im Stand anschubsen, zu Fuß mit C an der Leine hinter sich herziehen; im Winter rodeln Kinder vom Stationenweg den Feldweg hinunter zur Straße und ziehen den Schlitten wieder hoch – wer einem Kind den Schlitten klaut (E), verliert Ansehen (Aufgabe „Am Stationenweg Schlittenfahren“, Fuhrpark)
 - `src/fusstunnel.js` – Fußgängertunnel unter der Rheintalbahn (Foto bei komoot, Luftbild, DGM): Buntsandstein-Portale mit Bogensteinen, Pfeilern, Stützmauern, Efeu, Farn und Felsbrocken, gewölbte Röhre unter dem Damm (Geländeshader spart den Lichtraum aus, eigener Boden, Wände und Kamera), dazu der schmale Stufenweg mit Rundholzstufen durch den Wald hinauf zum Dorf, links und rechts Bärlauch; unten am Westportal dichter Laubwald und gegenüber oben an der Böschungskante eine bewachsene beige Sandsteinwand mit einer kleinen Höhle (nach Photosphäre)
 - `src/grillplatz.js` – Grillplatz Bamlach nach Fotos und Luftbild (DOP20), Lage aus OSM: Grillhütte aus Fichtenbrettern mit Pultdach (ersetzt den OSM-Umriss, begehbar), Feuerstelle aus Kalksteinquadern mit Schwenkgrill und Sitzsteinen im Kiesrund, Tischtennisplatte aus Beton, Nestschaukel auf Hackschnitzeln, Sandkasten mit Sitzbagger, Beachvolleyballfeld mit Netz, Bolzplatz mit Toren, Ballfangzäunen und Basketballkorb, Apfelbäume der Streuobstwiese. NPCs spielen Beachvolleyball 2 gegen 2 (Annahme, Zuspiel, Angriff, Aufschlag, Punkte) und bolzen 3 gegen 3 mit Torhütern (der Spieler kann den Ball anschießen); auf der Nestschaukel kann man schaukeln (E, Leertaste: Schwung holen)
-- `src/scheibenfeuer.js` – Fasnachtsfeuer mit Scheibenschlagen, nur im Winter: auf der kahlen Fläche am Ende des Feldwegs westlich vom Grillplatz an der Hangkante (Lage nach Luftbild DOP20). Holzstoß (gut 10 m breit, 4–5 m hoch, Flammen bis 9 m) mit Glut, Funken und Rauch (Feuerwehr kann löschen), Zuschauer:innen, Scheibenbock südlich vom Waldstück (freie Bahn ins Tal) und Stapel mit Buchenscheiben und Haselstecken; je näher am Feuer, desto mehr Nacht. Auf dem Bolzplatz ein Zelt „Würscht & Punsch“ mit Lichterkette und Verkäuferin (E: Grillwurst, R: heißer Punsch), dort bolzt im Winter niemand; Jonas schlägt Scheiben, solange der Bock frei ist. Selber spielen (E): Stecken nehmen, Scheibe in der Glut zum Glühen bringen, am Bock mit A/D zielen, W/S Winkel, Leertaste halten (Kraft) und loslassen – mit „Schiibi, schiibo“-Spruch, Funkenschweif, mitfliegender Kamera, Wind, Rollen den Hang hinunter und Bestweite. Frankreich beginnt in der Mitte des Restrheins (Aufgabe 47)
+- `src/scheibenfeuer.js` – Fasnachtsfeuer mit Scheibenschlagen, nur im Winter: auf der kahlen Fläche am Ende des Feldwegs westlich vom Grillplatz an der Hangkante (Lage nach Luftbild DOP20). Holzstoß (gut 10 m breit, 4–5 m hoch, Flammen bis 9 m) mit Glut, Funken und Rauch (Feuerwehr kann löschen), Zuschauer:innen, Scheibenbock südlich vom Waldstück (freie Bahn ins Tal) und Stapel mit Buchenscheiben und Haselstecken; das Feuer brennt nur von 18:10 Uhr bis Mitternacht. Auf dem Bolzplatz ein Zelt „Würscht & Punsch“ mit Lichterkette und Verkäuferin (E: Grillwurst, R: heißer Punsch), dort bolzt im Winter niemand; Jonas schlägt Scheiben, solange der Bock frei ist. Selber spielen (E): Stecken nehmen, Scheibe in der Glut zum Glühen bringen, am Bock mit A/D zielen, W/S Winkel, Leertaste halten (Kraft) und loslassen – mit „Schiibi, schiibo“-Spruch, Funkenschweif, mitfliegender Kamera, Wind, Rollen den Hang hinunter und Bestweite. Frankreich beginnt in der Mitte des Restrheins (Aufgabe 47)
 - `src/reitzentrum.js`, `src/reitzentrum-site.js`, `src/pferd.js` – Reitkunstzentrum an der Straße Bamlach – Rheinweiler nach LoD2 (Reithalle mit Boxenanbau) und Luftbild DOP20 (Street View gibt es dort nicht): Reithalle mit Solardach, Reitbahn 20 × 40 m mit Bande, Dressurbuchstaben und Spiegeln, Pferdeköpfe in den Boxenfenstern; Hof mit Stall, Offenställen, Heuraufen, Longierzirkel und überdachter Führanlage (zwei Pferde laufen mit), Paddock mit grasenden Pferden. Drei gesattelte Pferde am Anbindebalken: E nehmen, Schritt, Trab und Galopp nach Tempo (bis 50 km/h); betrunken reiten kostet kein Ansehen
 - `src/tennis.js` – vier Sandplätze mit Zaun und Netzen, NPCs spielen Ballwechsel
 - `src/golf.js`, `src/golf-ground.js`, `src/golf-holes.js`, `scripts/build-golf.mjs` – Drei Thermen Golfresort (Mariahügel und Quellenhof): Fairways, Grüns, Bunker, Teiche und Bäume aus dem Luftbild (DOP20, `npm run build-golf` → `public/golf.bin`/`golf.json`), Bahnen nach Luftbild nachgezeichnet, Golfer-Flights zu Fuß mit Trolley oder im Golfcart (Cart per E übernehmbar), Driving Range mit Abschlaghütten, Clubhaus mit Terrasse, Pro-Shop, Wallfahrtskapelle auf dem Mariahügel (eigenes Modell, `src/kapelle-mariahuegel.js`), Golfball-Skulptur
@@ -231,6 +244,18 @@ Auf Smartphone und Tablet (`src/touch.js`, erscheint bei Touch-Geräten oder der
 - `src/pedestrians.js`, `src/person.js` – Fußgänger und Figuren (mit Kleidung aus dem Dorfpass)
 - `src/belohnungen.js`, `src/ansehen.js`, `src/postkarten.js`, `src/feuerwerk.js`, `src/hupe.js` – Belohnungen für alle Aufgaben: Kleidung, Hupen, Lack, Ehrentafel, Bestenliste und Dorfziel; Grüßen, Beschimpfen, Dorffest; Postkarten; Feuerwerk und Klänge
 - `src/chat.js` – Chat: Eingabefeld (Enter, Touch: 💬), Sprechblasen über den Köpfen für 15 s
+- `src/zeit.js`, `src/uhrzeit.js` – Spielzeit (ein Tag = 3 echte Stunden, für alle gleich) und Uhrzeiten in alemannischen Worten
+- `src/nachtlicht.js` – Lichter bei Nacht: Laternen, Scheinwerfer, Rücklichter
+- `src/feste.js` – Festkalender nach Spielzeit
+- `src/braeuche.js`, `src/braeuche/` – Bräuche und Feste, je eine Datei: Ausrufer, Fackelumzug, Fasnachtsumzug, Fasnachtsabend, Hemdglunki, Osterbrunnen, Lichterfest, Rheinauenlauf, Straußi, Rebstück (Dateien mit `_` sind Hilfsmodule der Fasnacht)
+- `src/vereine.js` – neun Dorfvereine mit Rängen und Dienst des Tages
+- `src/bestenliste.js` – Bestenlisten der Geschicklichkeitsspiele und Ergebnistafeln
+- `src/straussi-bedienung.js` – Schicht in der Straußwirtschaft (Männlins und eigene)
+- `src/halle-innen.js` – begehbarer Saal der Gemeindehalle Bamlach
+- `src/dorfbrunnen.js` – historischer Dorfbrunnen an der Belchenstraße
+- `src/viadukt-bb.js` – Bogenviadukt der Rheintalbahn in Bad Bellingen
+- `src/rheinsteg.js` – hölzerner Aussichtssteg am Rhein
+- `src/lichterfeld.js`, `src/prachtfeuerwerk.js` – Lichter und Feuerwerk des Lichterfests
 - `src/player.js`, `src/input.js`, `src/minimap.js`, `src/main.js`
 
 Kartendaten © OpenStreetMap-Mitwirkende (ODbL). Gelände (DGM1), Rebflächen, befestigte Flächen und Golfplatz (abgeleitet aus DOP20): © LGL Baden-Württemberg, www.lgl-bw.de, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0).
