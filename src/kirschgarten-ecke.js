@@ -9,6 +9,7 @@
 // Die Einmündung ist mit Insel rund 12 m breit: der letzte Abschnitt des Kirschgartens wird in zwei
 // Einbahn-Äste geteilt (rechts vorbei an der Insel), damit Autos und Fußgänger um die Insel herum fahren.
 import * as THREE from 'three';
+import { laterne } from './nachtlicht.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Rahmen an der Einmündung: u entlang des Kirschgartens nach Westen, v nach Norden (quer)
@@ -223,6 +224,7 @@ function leafTree(P, world, x, z, s, r) {
 
 // Pilzleuchte wie in Bamlach üblich: grauer Mast, Glaszylinder mit Stäben, flacher runder Hut; y = Fußhöhe
 function streetLamp(Pt, world, x, y, z) {
+  laterne(x, y + 4.94, z); // leuchtet nachts (nachtlicht.js)
   Pt.add('poleDark', new THREE.CylinderGeometry(0.09, 0.1, 0.4, 10).translate(x, y + 0.2, z));            // Sockel
   Pt.add('pole', new THREE.CylinderGeometry(0.045, 0.065, 4.6, 10).translate(x, y + 2.3, z));             // Mast
   Pt.add('poleDark', new THREE.CylinderGeometry(0.06, 0.05, 0.14, 10).translate(x, y + 4.62, z));        // Hals

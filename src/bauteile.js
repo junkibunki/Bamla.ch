@@ -1,6 +1,7 @@
 // Bausteine für Gebäude nach LoD2 und Fotos (Rewe/Rossmann, Balinea Thermen): Materialien, Kisten, Balken,
 // Schilder aus Canvas, LoD2-Wände mit Farbzonen nach Höhe, Bodenbelag über dem Gelände, Bäume und Leuchten.
 import * as THREE from 'three';
+import { laterne } from './nachtlicht.js';
 
 const MATS = new Map();
 // Lambert-Material, je Farbe (und Zusatz) nur einmal
@@ -238,6 +239,7 @@ export function lamp(scene, world, x, z, heads = 2, ry = 0, h = 8) {
     box(g, 0.08, 0.08, 0.9, 0x9ea4a8, 0, h - 0.1, s * 0.45);
     box(g, 0.36, 0.08, 0.62, 0x6d7276, 0, h - 0.12, s * 1.0);
     box(g, 0.3, 0.02, 0.52, glow(0xf4f1e2, 0x6d6a5a), 0, h - 0.17, s * 1.0);
+    laterne(x + Math.sin(ry) * s, world.heightAt(x, z) + h - 0.2, z + Math.cos(ry) * s, { gr: h > 6 ? 1.3 : 1, farbe: 0xfff0d2 }); // leuchtet nachts (nachtlicht.js)
   }
   g.position.set(x, world.heightAt(x, z), z);
   g.rotation.y = ry;

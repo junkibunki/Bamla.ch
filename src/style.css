@@ -395,6 +395,13 @@ body.touch #quest-track { top: 136px; left: auto; right: 8px; transform: none; m
 body.touch #carry { left: 10px; right: auto; bottom: 175px; text-align: left; }
 @media (orientation: portrait) { body.touch #hud { bottom: 220px; } }
 @media (max-height: 450px) { body.touch #help { font-size: 11px; line-height: 1.4; top: 126px; } body.touch #speed { font-size: 30px; } }
+/* Uhrzeit in Bamlach (src/zeit.js): klein und halbtransparent über der Minimap, auf Touch rechts neben ihr */
+#uhr {
+  position: fixed; left: 18px; bottom: 246px; z-index: 1; padding: 2px 8px; border-radius: 10px; background: #0005;
+  font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; opacity: .75; pointer-events: none; white-space: nowrap;
+}
+body.touch #uhr { left: 132px; top: 54px; bottom: auto; font-size: 11px; } /* unter der Knopfleiste, neben der Minimap */
+body.editing #uhr { display: none; }
 
 /* Bestenlisten im Dorfpass (bestenliste.js) */
 #quest-panel .qrek .qtitles { margin: 6px 0; }

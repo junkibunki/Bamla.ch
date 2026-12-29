@@ -7,6 +7,7 @@
 // Sandsteinmauer und Treppe: Grabfelder mit Einfassungen, Grabsteinen, Kreuzen und Blumen, Urnenfeld, Friedhofskreuz
 // unter Blechdach, Wasserstelle mit Gießkannen, Bänke, Thujen und Bäume; Aussegnungshalle mit dunklem Satteldach.
 import * as THREE from 'three';
+import { laterne } from './nachtlicht.js';
 import { canvasTex, mat, drape, paverFill, tree, cypress, hedge } from './bauteile.js';
 import { Vehicle } from './vehicles.js';
 import { makeFrame } from './kiga-rheinweiler-site.js';
@@ -317,6 +318,7 @@ function bench(X, x, y, z, ry) {
   for (let k = 0; k < 2; k++) g(new THREE.BoxGeometry(1.7, 0.1, 0.03).rotateX(-0.2).translate(0, 0.62 + k * 0.15, 0.27 + k * 0.03));
 }
 function lantern(X, M, x, y, z, obst) {
+  laterne(x, y + 4.22, z); // leuchtet nachts (nachtlicht.js)
   X.cyl('lampPost', 0.09, 0.13, 0.5, x, y, z, 8); X.cyl('lampPost', 0.05, 0.06, 3.4, x, y + 0.5, z, 8);
   X.cyl('lampPost', 0.08, 0.16, 0.12, x, y + 3.9, z, 6); X.cyl('glow', 0.18, 0.12, 0.42, x, y + 4.02, z, 6);
   X.cyl('lampPost', 0.24, 0.17, 0.12, x, y + 4.44, z, 6); X.cyl('lampPost', 0.0, 0.24, 0.22, x, y + 4.56, z, 6);

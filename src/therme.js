@@ -8,6 +8,7 @@
 // kanal. Vorlagen: OSM, DOP20, nDOM1 und DGM1 (LGL), Fotos balinea.de, Wikimedia Commons (2023), Google (2022),
 // Photo Spheres (Juli 2024).
 import * as THREE from 'three';
+import { laterne } from './nachtlicht.js';
 import { Y_G, SITE, MAIN, MAIN_H, DRUM, DRUM_H, LANTERN, LANTERN_H, SAUNA, SAUNA_H, SAUNAHAUS, KIOSK, ENTRANCE, POOL_A, POOL_A_C, POOL_B, POOL_B_C,
   POOL_S_W, POOL_S_RAISE, poolS, DECK, DECK_B, SAUNA_PATH, SAUNA_TERRACE, FENCE, GATE, FORECOURT, PROMENADE, BUS_STOP_TB } from './therme-site.js';
 import { mat, glow, canvasTex, texMat, box, cyl, beam, panel, drape, paverFill, tree, cypress, lamp, hedge } from './bauteile.js';
@@ -261,6 +262,7 @@ export function buildTherme(scene, world, { rng = Math.random } = {}) {
       const [ax, az] = PROMENADE[k], [bx, bz] = PROMENADE[k + 1], x = ax + (bx - ax) * f, z = az + (bz - az) * f, L = Math.hypot(bx - ax, bz - az);
       const px = x - (bz - az) / L * 3.2, pz = z + (bx - ax) / L * 3.2;
       cyl(scene, 0.06, 0.08, 3.4, 0x3a3d40, px, world.heightAt(px, pz) + 1.7, pz, 8);
+      laterne(px, world.heightAt(px, pz) + 3.55, pz); // leuchtet nachts (nachtlicht.js)
       cyl(scene, 0.22, 0.18, 0.5, glow(0xf4efdc, 0x5a5648), px, world.heightAt(px, pz) + 3.6, pz, 8);
       world.addObstacle(sq([px, pz], 0, 0.25), 3.5);
       if (i % 2) { const bx2 = x + (bz - az) / L * 3, bz2 = z - (bx - ax) / L * 3; box(scene, 1.8, 0.06, 0.5, 0xf2f2ee, bx2, world.heightAt(bx2, bz2) + 0.45, bz2, Math.atan2(bx - ax, bz - az)); }

@@ -7,6 +7,7 @@
 // Baumbeet mit roter Infostele, blaue Bänke, Pflanzschalen, Thujen, Fahrradbügel, Kundenstopper; Zeichen 325.1/325.2
 // an beiden Enden, am Rathaus Pflanzkübel mit rot-weißen Baken, Straßenschilder und Wegweiser an der Wallgasse.
 import * as THREE from 'three';
+import { laterne } from './nachtlicht.js';
 import { mat, glow, canvasTex, box, cyl, panel } from './bauteile.js';
 import { Vehicle } from './vehicles.js';
 import { buildPerson } from './person.js';
@@ -173,6 +174,7 @@ function blueLamp(scene, world, x, z, ry) {
   g.position.set(x, world.heightAt(x, z), z);
   g.rotation.y = ry;
   scene.add(g);
+  for (const s of [-1, 1]) laterne(x + Math.cos(ry) * 0.64 * s, world.heightAt(x, z) + H - 0.46, z - Math.sin(ry) * 0.64 * s, { gr: 0.9, farbe: 0xffe2b0 }); // leuchten nachts (nachtlicht.js)
   ob(world, x, z, 0.15, H);
   return g;
 }

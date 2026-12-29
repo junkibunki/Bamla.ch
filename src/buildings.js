@@ -193,6 +193,48 @@ function drawBand(c, g) {
   return c;
 }
 
+// Glasflächen je Fensterart in der 256er-Kachel (x, y, Breite, Höhe): was nachts leuchtet, wenn Licht brennt.
+// Jalousien und Rollläden lassen nur den Streifen darunter durch.
+const GLAS = {
+  shutter: [[88, 72, 80, 96]], blind: [[88, 114, 80, 54]], roller: [[88, 161, 80, 7]], small: [[96, 78, 64, 76]], stone: [[96, 78, 64, 76]],
+  fachwerk: [[150, 62, 72, 84]], modern: [[86, 78, 84, 84]], band: [[0, 46, 256, 123]],
+};
+// Lichtkarte zur Wandtextur (emissiveMap, gleiche Kachelung): warmes Licht hinter den Scheiben, Sprossen dunkel.
+// Welche Fenster wann brennen, entscheidet der Shader-Zusatz in jahreszeit.js (userData.fenster).
+function lichtTexture(look) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, 256, 256);
+  for (const [x, y, w, h] of GLAS[look] ?? GLAS.shutter) {
+    const grd = g.createLinearGradient(0, y, 0, y + h);
+    grd.addColorStop(0, '#fff0c8');
+    grd.addColorStop(1, '#e6b070');
+    g.fillStyle = grd;
+    g.fillRect(x, y, w, h);
+    g.fillStyle = 'rgba(120,70,20,0.35)'; // Vorhang links und rechts
+    g.fillRect(x, y, w * 0.16, h);
+    g.fillRect(x + w * 0.84, y, w * 0.16, h);
+    g.fillStyle = '#000';
+    if (look === 'band') for (let px = 0; px < 256; px += 64) g.fillRect(px, y, 5, h);
+    else { g.fillRect(x + w / 2 - 3, y, 6, h); if (look === 'small' || look === 'stone' || look === 'fachwerk') g.fillRect(x, y + h * 0.4, w, 4); }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1 / 3, -1 / 3);
+  t.offset.set(0, 1 / 3);
+  return t;
+}
+// Wandmaterial mit Fenstern, die nachts leuchten können
+function wallMaterial(variant, map, opts = {}) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, map, emissive: 0xffffff, emissiveMap: (LICHT[variant] ??= lichtTexture(variant.split('-')[0])), ...opts });
+  m.userData.fenster = true;
+  return m;
+}
+const LICHT = {};
+
 function finishWall(c) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -709,14 +751,14 @@ export function buildBuildings(world, rng) {
     const geos = [...(wallGeos[variant] || [])];
     if (extraWalls[variant]?.pos.length) geos.push(extraWalls[variant].geometry());
     if (!geos.length && !lodWalls[variant]?.pos.length) continue;
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: wallTexture(variant) });
+    const mat = wallMaterial(variant, wallTexture(variant));
     if (geos.length) {
       const mesh = new THREE.Mesh(mergeGeometries(geos), mat);
       mesh.castShadow = mesh.receiveShadow = true;
       group.add(mesh);
     }
     if (lodWalls[variant]?.pos.length) {
-      const lm = new THREE.Mesh(lodWalls[variant].geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, map: mat.map, side: THREE.DoubleSide }));
+      const lm = new THREE.Mesh(lodWalls[variant].geometry(), wallMaterial(variant, mat.map, { side: THREE.DoubleSide }));
       lm.castShadow = lm.receiveShadow = true;
       group.add(lm);
     }

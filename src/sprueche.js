@@ -6,6 +6,7 @@
 import { buildPerson, animateWalk } from './person.js';
 import { rng } from './world.js';
 import { buildBather } from './camping.js';
+import { zeit } from './zeit.js';
 
 const SAY_SECS = 5.5, COOL = 14, TALK = 14, WALKER = 10, FASNACHT_SIEHT = 18;
 const FASNACHT = 'Des chunnt sicher an dr Fasnacht – Bamlacher Neuschti Noochrichte!';
@@ -73,6 +74,23 @@ const FRUEHLING = { sprueche: [
   'Bald goht\'s wieder an dr Rhi go bade. Ich zähl scho d\'Däg.',
 ], queue: [] }, FRUEHLING_ALLE = 35; // im Schnitt alle 35 s ein Versuch
 
+// Abends und nachts (zeit.js) fällt Fußgänger:innen die Tageszeit auf
+const ABEND = { sprueche: [
+  'Lueg emol, wie d\'Sunne hinter de Vogese abegoht. Do bruuchsch kei Fernseh.',
+  'So, Fiirobe! Jetzt no e Viertele im Storche, no isch dr Dag rund.',
+  'D\'Liechter gönn scho a. Mi Muetter het allewiil gsait: Wenn\'s dunkel wird, bisch deheim!',
+  'Z\'Obe wird\'s frisch. Hesch e Tschoope debi?',
+  'Hörsch d\'Betzitglocke? Jetzt müen d\'Chinder heim.',
+  'Am Obe isch\'s am schönschte z\'Bamlach. Am Morge au. Un zwüschedure eigentlich au.',
+], queue: [] }, NACHTS = { sprueche: [
+  'Was machsch du no uf dr Gass? Um die Zit schloft ganz Bamlach.',
+  'Lueg emol dr Mond a – so hell, do bruuchsch kei Taschelampe.',
+  'Bscht, nit so lut! D\'Hüehner schlofe scho.',
+  'I cha nit schlofe. Do lauf i halt e Rundi ums Dorf.',
+  'So viel Stern! Z\'Basel siehsch die scho lang nümme.',
+  'Wenn i jetzt heimchumm, git\'s Ärger. Wenn i nit heimchumm, au.',
+], queue: [] }, TAGESZEIT_ALLE = 50; // im Schnitt alle 50 s ein Versuch
+
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 export class Sprueche {
@@ -126,6 +144,11 @@ export class Sprueche {
     if (this.ctx.jahreszeit?.key === 'fruehling' && Math.random() < dt / FRUEHLING_ALLE) {
       const who = this.speaker(null, WALKER, 0); // nur Fußgänger:innen
       if (who) return this.speak(who, this.next(FRUEHLING));
+    }
+    const tz = zeit.nacht > 0.75 ? NACHTS : zeit.stunde > 12 && zeit.horizont < 0.8 ? ABEND : null;
+    if (tz && Math.random() < dt / TAGESZEIT_ALLE) {
+      const who = this.speaker(null, WALKER, 0); // nur Fußgänger:innen
+      if (who) return this.speak(who, this.next(tz));
     }
     if (Math.random() < dt / SIMS_ALLE) {
       const who = this.speaker(null, WALKER, 0); // nur Fußgänger:innen, keine Ortsfigur

@@ -7,6 +7,7 @@
 // Marktschirmen, Wirtschaftshof im Norden. Wände nach LoD2, Dachränder nach OSM, Höhen nach nDOM1 (LoD2-Boden liegt
 // 1,7 m unter dem Vorplatz), Fassaden nach Fotos (Wikimedia Commons 2023/2026, BZ 2025, Photo Spheres 2024).
 import * as THREE from 'three';
+import { laterne } from './nachtlicht.js';
 import { mat, glow, canvasTex, texMat, box, cyl, beam, panel, drape, paverFill, tree, lamp } from './bauteile.js';
 import { pointInPolygon } from './world.js';
 
@@ -227,7 +228,7 @@ export function buildKurhaus(scene, world) {
   for (let k = 0; k < 6; k++) { const x = 44.5 - k * 0.2, z = -1398 - k * 3.2, y = world.heightAt(x, z); cyl(scene, 0.32, 0.26, 0.5, 0xc26a45, x, y + 0.25, z, 12); const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 0), mat(k % 2 ? 0x8a9a5a : 0x3f6a2a)); b.position.set(x, y + 0.8, z); b.scale.y = k % 2 ? 1.4 : 1; scene.add(b); world.addObstacle([[x - 0.35, z - 0.35], [x + 0.35, z - 0.35], [x + 0.35, z + 0.35], [x - 0.35, z + 0.35]], 1); }
   for (let k = 0; k < 8; k++) { const x = 41.8 - k * 0.3, z = -1396 - k * 3, y = world.heightAt(x, z); cyl(scene, 0.15, 0.15, 0.4, 0x9a9a94, x, y + 0.2, z, 10); }
   lamp(scene, world, 42.5, -1393.5, 1, 1.6, 7);
-  for (const [x, z] of [[79, -1392], [100, -1393], [96, -1428]]) { const y = world.heightAt(x, z); cyl(scene, 0.06, 0.08, 4, 0x8a9096, x, y + 2, z, 8); cyl(scene, 0.15, 0.15, 0.5, glow(0xf4efdc, 0x5a5648), x, y + 4.2, z, 10); cyl(scene, 0.3, 0.3, 0.04, 0x8a9096, x, y + 4.48, z, 12); world.addObstacle([[x - 0.12, z - 0.12], [x + 0.12, z - 0.12], [x + 0.12, z + 0.12], [x - 0.12, z + 0.12]], 4); }
+  for (const [x, z] of [[79, -1392], [100, -1393], [96, -1428]]) { const y = world.heightAt(x, z); cyl(scene, 0.06, 0.08, 4, 0x8a9096, x, y + 2, z, 8); cyl(scene, 0.15, 0.15, 0.5, glow(0xf4efdc, 0x5a5648), x, y + 4.2, z, 10); laterne(x, y + 4.2, z); cyl(scene, 0.3, 0.3, 0.04, 0x8a9096, x, y + 4.48, z, 12); world.addObstacle([[x - 0.12, z - 0.12], [x + 0.12, z - 0.12], [x + 0.12, z + 0.12], [x - 0.12, z + 0.12]], 4); }
   { const yard = [[78, -1438], [93, -1431.5], [92, -1426.5], [88.8, -1427.6]]; for (let i = 0; i < 2; i++) { const a = yard[i], b = yard[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); const f = new THREE.Mesh(new THREE.PlaneGeometry(L, 2), mat(0x2e3236, { side: THREE.DoubleSide })); f.position.set((a[0] + b[0]) / 2, world.heightAt(...a) + 1, (a[1] + b[1]) / 2); f.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); scene.add(f); world.addObstacle([[a[0], a[1] - 0.05], [b[0], b[1] - 0.05], [b[0], b[1] + 0.05], [a[0], a[1] + 0.05]], 2); }
     for (let k = 0; k < 6; k++) box(scene, 0.4, 0.3, 0.3, k % 2 ? 0xe8c21a : 0xc0392b, 84 + k * 0.5, world.heightAt(84, -1433) + 0.15 + (k % 3) * 0.3, -1433 + (k % 2) * 0.4); }
   // Bäume am Haus (nDOM)

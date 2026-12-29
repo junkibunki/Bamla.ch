@@ -1,5 +1,7 @@
-// Fußgänger, die auf Gehwegen (neben Straßen) und Feldwegen umherlaufen.
+// Fußgänger, die auf Gehwegen (neben Straßen) und Feldwegen umherlaufen. Nachts (zeit.js) sind weniger unterwegs:
+// gut die Hälfte geht heim und kommt am Morgen wieder – beides nur, wenn die Spielfigur weit genug weg ist.
 import { ROAD_STYLE } from './world.js';
+import { zeit } from './zeit.js';
 import { buildPerson, animateWalk } from './person.js';
 
 const ALL = []; // alle Fußgänger:innen, damit sie sich nicht zu Grüppchen ineinanderschieben
@@ -19,10 +21,17 @@ export class Pedestrian {
     this.facing = 0;
     this.mesh = buildPerson(r);
     scene.add(this.mesh);
+    this.heim = ALL.length % 5 < 3; // geht nachts heim
+    this.weg = false;
     ALL.push(this);
   }
 
   update(dt, world, vehicles) {
+    if (this.heim) {
+      const weg = zeit.nacht > 0.8, p = window.game?.player?.pos;
+      if (weg !== this.weg && (!p || Math.hypot(p.x - this.x, p.z - this.z) > 70)) { this.weg = weg; this.mesh.visible = !weg; }
+      if (this.weg) return;
+    }
     const road = this.graph.roads[this.road];
     const target = road.pts[this.idx];
     const prev = road.pts[this.idx - this.dir] || target;
@@ -114,6 +123,7 @@ export class Pedestrian {
 
   // Für die Minimap/Kollision wie ein Fahrzeug abfragbar.
   pushOut(px, pz, margin) {
+    if (this.weg) return null;
     const dx = px - this.x, dz = pz - this.z, d = Math.hypot(dx, dz), r = 0.35 + margin;
     if (d >= r || d === 0) return null;
     return [(dx / d) * (r - d), (dz / d) * (r - d)];

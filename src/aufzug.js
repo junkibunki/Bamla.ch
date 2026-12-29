@@ -6,6 +6,7 @@
 // DGM1 und Luftbild DOP20 (LGL); 2026 saniert, kostenlos.
 // Fahren: E an der unteren Tür oder auf dem Steg vor der oberen Tür. Meldet quests.emit('aufzug', { nach: 'oben' | 'unten' }).
 import * as THREE from 'three';
+import { laterne } from './nachtlicht.js';
 import { mat, canvasTex, texMat, box, cyl, beam, panel, drape, paverFill } from './bauteile.js';
 
 const NN = (h) => h - 300.055;
@@ -102,7 +103,7 @@ export class Aufzug {
       for (const sx of [-0.75, 0.75]) box(bg, 0.06, 0.45, 0.45, 0x1f4fa8, sx, 0.22, 0);
       bg.position.set(x, world.heightAt(x, z), z); bg.rotation.y = ry + Math.PI; scene.add(bg);
     }
-    { const [x, z] = L(-3.2, -s / 2 - 3); cyl(scene, 0.06, 0.08, 4, 0x8a9096, x, world.heightAt(x, z) + 2, z, 8); cyl(scene, 0.12, 0.3, 0.45, mat(0xf4efdc, { emissive: 0x5a5648 }), x, world.heightAt(x, z) + 4.05, z, 10); }
+    { const [x, z] = L(-3.2, -s / 2 - 3); cyl(scene, 0.06, 0.08, 4, 0x8a9096, x, world.heightAt(x, z) + 2, z, 8); cyl(scene, 0.12, 0.3, 0.45, mat(0xf4efdc, { emissive: 0x5a5648 }), x, world.heightAt(x, z) + 4.05, z, 10); laterne(x, world.heightAt(x, z) + 4.05, z); }
     { const [x, z] = L(-1.6, -s / 2 - 2.9); cyl(scene, 0.25, 0.25, 0.9, 0x6d7276, x, world.heightAt(x, z) + 0.45, z, 12); }
     for (let k = 0; k < 4; k++) { const [x, z] = L(1.6 + k * 0.5, -s / 2 - 3); beam(scene, [x, world.heightAt(x, z), z], [x, world.heightAt(x, z) + 0.8, z], 0.05, 0.05, 0x2a5aa8); }
     this.lowSpot = L(0, -s / 2 - 1.2); this.highSpot = [a[0] + bx * 1.2, a[1] + bz * 1.2];

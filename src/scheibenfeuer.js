@@ -28,7 +28,6 @@ const V0 = 22, V1 = 57;                 // Abfluggeschwindigkeit bei Kraft 0 und
 const SWEEP = 1.3;                      // Sekunden von 0 auf volle Kraft
 const HEAT = 3.5;                       // so lange in der Glut, bis die Scheibe glüht
 const COOL = 75;                        // so lange glüht sie danach noch
-const NACHT = [160, 50, 0.85];          // ab so weit vom Feuer wird es Nacht, ab so nah ganz, so dunkel höchstens
 
 const SPRUCH = (wem) => `Schiibi, schiibo, wem soll die Schiibe go? Die Schiibe soll ${wem} go!`;
 const WEM = ['em Hanni', 'de Vreni', 'em Burgermeischter', 'mim Schätzli', 'de Wirtin im Storche', 'ganz Bamle',
@@ -380,7 +379,7 @@ export class Scheibenfeuer {
     this.tafel ??= this.bestenliste?.tafel(TAFEL);
     if (this.tafel) this.tafel.visible = on;
     for (const o of [this.obst, this.bockObst, this.stapelObst, this.zeltObst]) this.world.heights[o.i] = on ? o.h : -1e9;
-    if (!on) { this.drop(); for (const d of this.discs) d.mesh.removeFromParent(); this.discs = []; this.jahreszeit?.setNacht(0); }
+    if (!on) { this.drop(); for (const d of this.discs) d.mesh.removeFromParent(); this.discs = []; }
     return on;
   }
 
@@ -553,9 +552,6 @@ export class Scheibenfeuer {
   update(dt, input, player) {
     if (!this.season()) return;
     this.player = player;
-    // Scheibenfeuer ist nachts: je näher am Feuer, desto dunkler (Licht in jahreszeit.js)
-    const [far, near, max] = NACHT, k = Math.min(1, Math.max(0, (far - Math.hypot(player.pos.x - FEUER[0], player.pos.z - FEUER[1])) / (far - near)));
-    this.jahreszeit?.setNacht(max * k * k * (3 - 2 * k));
     this.updateFire(dt);
     // Glut am Stecken kühlt ab, Funken von glühenden Scheiben
     if (this.holding) {
@@ -607,7 +603,7 @@ export class Scheibenfeuer {
       f.rotation.set(Math.sin(t * 2 + i) * 0.08, t * (0.5 + i * 0.2), Math.cos(t * 1.7 + i) * 0.08);
     });
     this.glut.material.color.setRGB(0.55 + 0.25 * L + Math.sin(t * 5) * 0.04, 0.12 + 0.12 * L, 0.03);
-    const n = this.jahreszeit?.nacht ?? 0; // nachts leuchtet der Schein auf dem Schnee stärker
+    const n = this.jahreszeit?.nacht ?? 0; // nachts leuchtet der Schein auf dem Schnee stärker (Tageszeit: zeit.js)
     this.halo.material.opacity = (0.42 + Math.sin(t * 9) * 0.05 + Math.sin(t * 13.3) * 0.04) * L;
     this.shine.material.opacity = (0.3 + Math.sin(t * 7) * 0.03) * L * (1 + 1.3 * n);
     for (let i = 0; i < 2; i++) if (Math.random() < dt * 60 * L) {

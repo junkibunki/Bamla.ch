@@ -7,6 +7,7 @@
 // bwegt-Fahrkartenautomaten, Entwerter, Fahrradunterstände, P+R mit 26 Stellplätzen und Fahrgäste, die durch die
 // Unterführung zu den Bahnsteigen gehen und dort warten.
 import * as THREE from 'three';
+import { laterne } from './nachtlicht.js';
 import {
   M, mat, box, canvasTex, Tris, poly, along, makePlatform, buildWalls, platformTexture, lamp, clockTexture, shelter, furniture,
   nameSign, nameSignTexture, trackSignTexture, posterTexture, Passenger,
@@ -716,6 +717,7 @@ export function buildBahnhofBB(scene, world, railway, r = Math.random) {
       const p = pf.S[i], d = p.w - 0.45, x = p.x + p.nx * d, z = p.z + p.nz * d;
       if (busy.some((b) => Math.hypot(b[0] - x, b[1] - z) < 4.5)) continue;
       lamp(lampGroup, x, p.top, z, -p.nx, -p.nz);
+      laterne(x - p.nx * 0.62, p.top + 5.0, z - p.nz * 0.62, { farbe: 0xfff0d2 }); // leuchtet nachts (nachtlicht.js)
       if (n++ % 3 === 1) {
         const sgn = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.4, 0.05), [M.dark, M.dark, M.dark, M.dark,
           new THREE.MeshLambertMaterial({ map: trackTex }), new THREE.MeshLambertMaterial({ map: trackTex })]);

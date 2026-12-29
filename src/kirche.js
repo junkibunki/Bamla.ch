@@ -5,6 +5,7 @@
 // Die Krippe: offener Holzstall mit Schindel-Satteldach und Lattenzaun, an Weihnachten mit lebensgroßen Figuren.
 // Dazu ein Pfarrer, der seine Runde über den Friedhof zur Krippe dreht und Spieler anspricht.
 import * as THREE from 'three';
+import { laterne } from './nachtlicht.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildPerson, animateWalk } from './person.js';
 import { buildInterior } from './kirche-innen.js';
@@ -683,6 +684,7 @@ function buildEntrances(P, world) {
     P.add('lamp', new THREE.CylinderGeometry(0.05, 0.07, 3.6, 8).translate(x, y + 1.8, z));
     P.add('lamp', new THREE.BoxGeometry(0.34, 0.08, 0.34).translate(x, y + 3.66, z));
     P.add('glow', new THREE.BoxGeometry(0.26, 0.32, 0.26).translate(x, y + 3.46, z));
+    laterne(x, y + 3.46, z); // leuchtet nachts (nachtlicht.js)
     P.add('lamp', new THREE.ConeGeometry(0.26, 0.18, 4).rotateY(Math.PI / 4).translate(x, y + 3.79, z));
     world.addObstacle([[x - 0.1, z - 0.1], [x + 0.1, z - 0.1], [x + 0.1, z + 0.1], [x - 0.1, z + 0.1]], 3.8);
     // Schaukasten außen an der Putzmauer rechts der Öffnung

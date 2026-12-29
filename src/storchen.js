@@ -42,6 +42,8 @@ const C = {
 
 const mats = new Map();
 const mat = (color) => { if (!mats.has(color)) mats.set(color, new THREE.MeshLambertMaterial({ color })); return mats.get(color); };
+// im Storchen brennt abends Licht (jahreszeit.js: nachtglas; die eigene emissive-Farbe hält das Glas im StaticBatcher für sich)
+{ const glas = mat(C.GLASS); glas.userData.nachtglas = true; glas.emissive.setHex(0x000100); }
 
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);

@@ -455,6 +455,7 @@ function updateCamera(dt) {
   if (ceil !== null) camPos.y = Math.min(camPos.y, ceil);
   const tc = !riding() && tunnelCamera(camTarget, cam.yaw); // Fußgängertunnel: auf der Achse hinter der Figur
   if (tc) camPos.copy(tc);
+  zeit.innen = ceil !== null || !!tc; // Innenräume bleiben nachts hell (jahreszeit.js)
   camera.position.lerp(camPos, Math.min(1, dt * 12));
   camera.lookAt(camTarget);
   drunk.applyCamera(camera);
@@ -668,6 +669,7 @@ jahreszeit.onChange = (key) => {
   quests.toast(`${JAHRESZEITEN[key].icon} Jetzt ist ${JAHRESZEITEN[key].name} in Bamlach`);
 };
 window.game.statics = statics;
+window.game.zeit = zeit; // Tageszeit (zeit.js): in der Konsole game.zeit.fest(22.5) hält die Uhr an
 const clock = new THREE.Clock();
 
 function frame() {
@@ -743,6 +745,7 @@ function frame() {
   schlittenzug.update(dt, editing ? IDLE : input); // gezogener Schlitten folgt der Figur
   andacht.update(dt, editing ? IDLE : input, player);
   sport.update(dt, editing ? IDLE : input, player);
+  zeit.update(jahreszeit.key); // Spieluhr, vor den Bräuchen (Feste hängen an zeit.stunde)
   braeuche.update(dt, editing ? IDLE : input, player); // Fackelumzug, Fasnacht, Osterbrunnen, Lichterfest …
   kirche.innen.update(dt, player); // Portaltüren
   storchen.update(dt, editing ? IDLE : input, player); // Haustür, Stammtisch

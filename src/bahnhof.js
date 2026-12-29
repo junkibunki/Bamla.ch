@@ -6,6 +6,7 @@
 // Fahrradboxen, Fahrkartenautomaten, GSM-R-Mast. Dazu die Oberleitung (fahrleitung.js), die Bushaltestelle
 // „Rheinweiler Ort“ und Fahrgäste, die auf den Zug warten, einsteigen und aussteigen.
 import * as THREE from 'three';
+import { laterne } from './nachtlicht.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pointInPolygon } from './world.js';
 import { buildPerson, animateWalk } from './person.js';
@@ -748,6 +749,7 @@ export function buildBahnhof(scene, world, railway, r = Math.random) {
       const p = pf.S[i], d = p.w - 0.45, x = p.x + p.nx * d, z = p.z + p.nz * d;
       if (FURNITURE.some((f) => f.t === 'clock' && Math.hypot(f.at[0] - x, f.at[1] - z) < 8)) continue;
       lamp(lampGroup, x, p.top, z, -p.nx, -p.nz);
+      laterne(x - p.nx * 0.62, p.top + 5.0, z - p.nz * 0.62, { farbe: 0xfff0d2 }); // leuchtet nachts (nachtlicht.js)
       if (n++ % 3 === 1) { // Gleisschild am Lampenmast
         const sgn = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.4, 0.05), [M.dark, M.dark, M.dark, M.dark,
           new THREE.MeshLambertMaterial({ map: trackTex }), new THREE.MeshLambertMaterial({ map: trackTex })]);
