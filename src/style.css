@@ -462,3 +462,14 @@ body.editing #uhr { display: none; }
 #lauf button[hidden] { display: none; }
 body.editing #lauf { display: none; }
 @media (max-width: 600px) { #lauf { top: 150px; min-width: 190px; } }
+
+/* Hemdglunkiumzug: Trommelschlag, geweckte Häuser, Bürgermeister (braeuche/hemdglunki.js) */
+#glunki { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 20; min-width: 250px; max-width: 84vw; padding: 7px 12px; color: #fff; background: rgba(18, 28, 40, .82); border-radius: 10px; font: 14px system-ui, sans-serif; }
+#glunki[hidden] { display: none; }
+#glunki .gp { display: inline-block; width: 20px; height: 20px; margin-right: 9px; vertical-align: -5px; border-radius: 50%; background: #ffd400; }
+#glunki .gp.gut { background: #5fe06a; box-shadow: 0 0 12px #5fe06a; }
+#glunki .gp.daneben { background: #ff5a3c; }
+#glunki .gb { height: 8px; margin-top: 6px; background: #ffffff30; border-radius: 4px; overflow: hidden; }
+#glunki .gb i { display: block; height: 100%; background: #ffb03a; }
+body.editing #glunki { display: none; }
+@media (max-width: 600px) { #glunki { top: 150px; min-width: 200px; } }
