@@ -10,7 +10,8 @@ export default {
   verein: 'sport',
   text: 'Schnee! Wenn er liegt, rodeln die Kinder vom Stationenweg den Feldweg hinunter bis zur Straße. Einen ' +
     'Schlitten bringst du selbst mit – im Fuhrpark (Dorfpass, J) gibt es einen, und mit C ziehst du ihn hinter dir her. ' +
-    'Oben anschubsen, dann geht’s von allein – mit den Füßen lenken und bremsen.',
+    'Oben anschubsen, dann geht’s von allein – mit den Füßen lenken und bremsen. ' +
+    'Die schnellsten Fahrten stehen auf der Tafel oben.',
   goal: 'Mit dem Schlitten vom Stationenweg bis hinunter zur Straße fahren',
   steps: ['Mit einem Schlitten oben am Stationenweg aufsitzen', 'Hinunter bis zur Straße rodeln'],
   reward: { ansehen: 10, title: 'Schlittenflitzer:in' },

@@ -207,6 +207,7 @@ export class Tennisspiel {
     b.over = 1e-3;
     this.npc.plan = null;
     if (!this.playing) return;
+    if (this.rally > 1) this.quests.ctx?.bestenliste?.melde('tennis', this.rally); // längster Ballwechsel
     this.score[who]++;
     const { me, op } = this.score;
     this.quests.toast(`${msg} – ${me}:${op}${this.rally > 1 ? ` (${this.rally} Schläge)` : ''}`);

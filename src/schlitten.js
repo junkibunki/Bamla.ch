@@ -5,6 +5,8 @@
 // Zu Fuß zieht man ihn mit C an der Leine hinter sich her (Schlittenzug).
 // Dazu im Winter Kinder am Schlittenhang: vom Abzweig am Stationenweg den Feldweg hinunter zur Straße (gut 11 m tiefer,
 // oben flach, in der Mitte steil), danach ziehen sie den Schlitten wieder hinauf.
+// Wer dort selbst hinunterfährt, wird gestoppt: Die Uhr läuft, sobald der Schlitten oben losrutscht, bis er unten an der
+// Straße ist. Absteigen macht die Fahrt ungültig. Die besten Zeiten stehen auf der Tafel oben (bestenliste.js).
 import * as THREE from 'three';
 import { KINDS, Vehicle } from './vehicles.js';
 import { buildPerson, animateWalk } from './person.js';
@@ -16,6 +18,8 @@ import { speechBubble } from './schloss.js';
 export const HANG = [[-10.4, 579.2], [10.8, 560.7], [26.4, 543.1], [34.6, 536.8], [49, 521.1], [75.2, 504.5]];
 export const OBEN = [-3.2, 568.7], UNTEN = [72.7, 502.1];
 export const HOLZ = 0xb5793e;
+const START = 8, ZIEL = 12; // m um OBEN und UNTEN
+const TAFEL = { x: 1.7, z: 574.2, heading: -2.4, disziplin: 'schlitten', titel: 'Schlittenfahren' };
 
 const MU_SCHNEE = 0.03, MU_STRASSE = 0.3, MU_GRAS = 0.5; // Gleitreibung der Kufen
 const LUFT = 0.005;  // Luftwiderstand je (m/s)²
@@ -276,10 +280,31 @@ export function buildSchlittenhang(scene, world, rand, { carry, quests, vehicles
   };
   for (const k of kids) steh(k);
 
+  // Zeitnahme: fahrt = { v, t, x, z } ab dem Losrutschen im Startbereich
+  let fahrt = null, tafel = null, sitzt = null;
+  function stoppen(dt, liste) {
+    const v = player.car, neu = v !== sitzt; // gerade aufgesessen
+    sitzt = v;
+    if (v?.kind !== 'schlitten') { fahrt = null; return; }
+    const oben = Math.hypot(v.x - OBEN[0], v.z - OBEN[1]) < START;
+    if (oben && (neu || v.speed < 0.1)) { fahrt = { v, t: 0, x: v.x, z: v.z }; return; } // am Start
+    if (!fahrt) return;
+    if (fahrt.v !== v || Math.hypot(v.x - fahrt.x, v.z - fahrt.z) > 3) { fahrt = null; return; } // anderer Schlitten, versetzt
+    Object.assign(fahrt, { t: fahrt.t + dt, x: v.x, z: v.z });
+    if (Math.hypot(v.x - UNTEN[0], v.z - UNTEN[1]) > ZIEL) return;
+    const t = fahrt.t, best = liste.eigene('schlitten');
+    fahrt = null;
+    if (!liste.melde('schlitten', t).neu) quests.toast(`⏱ Unten nach ${liste.format('schlitten', t)}${best ? ` – deine Bestzeit: ${liste.format('schlitten', best)}` : ''}`, 5);
+  }
+
   return {
     update(dt) {
       grp.visible = jahreszeitJetzt() === 'winter';
-      if (!grp.visible) return;
+      const liste = quests.ctx?.bestenliste;
+      tafel ??= liste?.tafel(TAFEL);
+      if (tafel && tafel.visible !== grp.visible) tafel.visible = grp.visible;
+      if (!grp.visible) { fahrt = null; return; }
+      if (liste) stoppen(dt, liste);
       for (const k of kids) {
         if (k.say > 0 && (k.say -= dt) <= 0) k.bubble.sprite.visible = false;
         if (k.mode === 'beklaut') {

@@ -1,7 +1,8 @@
 // Multiplayer-Server: verteilt Name und Position aller Spieler per WebSocket (Pfad /mp).
 // Jeder Client simuliert die Welt selbst; der Server reicht nur die Spielerzustände weiter.
 // Dazu das Dorf (README, Multiplayer): Bestenliste der erledigten Aufgaben, Ehrenbürger, gemeinsamer
-// Lieferzähler mit Feuerwerk alle ZIEL Lieferungen, Hupen der Mitspieler, kurze Chat-Sätze (Sprechblase über dem Kopf).
+// Lieferzähler mit Feuerwerk alle ZIEL Lieferungen, Hupen der Mitspieler, kurze Chat-Sätze (Sprechblase über dem Kopf)
+// und Bestenlisten der Geschicklichkeitsspiele (DISZIPLINEN, src/bestenliste.js).
 // Außerdem Fehler- und Ideenmeldungen mit Standort (src/melden.js), die nur in einer Datei auf dem Server landen.
 // Im Dev-Server hängt er sich an Vite (vite.config.js), im Betrieb läuft er eigenständig:
 //   PORT=8787 node server/multiplayer.mjs   (Caddy leitet /mp dorthin weiter)
@@ -23,6 +24,19 @@ const TOP = 20;         // Plätze in der Bestenliste
 const MAX_NAMES = 500;  // gemerkte Namen (die mit den wenigsten Aufgaben fliegen zuerst)
 const CHAT_LEN = 80;    // Zeichen pro Chat-Satz
 const MELDUNG_LEN = 500; // Zeichen pro Fehler-/Ideenmeldung
+// Geschicklichkeitsspiele mit Bestenliste: dieselben Ids wie in src/bestenliste.js (dort mit Name und Einheit).
+// hoch: höher ist besser, sonst niedriger; min/max: was als Ergebnis möglich ist; genau: Schritte je Einheit
+const DISZIPLINEN = {
+  scheibe: { hoch: true, min: 0, max: 1500, genau: 10 },
+  schlitten: { hoch: false, min: 5, max: 600, genau: 100 },
+  minigolf: { hoch: false, min: 18, max: 200, genau: 1 },
+  tennis: { hoch: true, min: 2, max: 1000, genau: 1 },
+  rheinauenlauf: { hoch: false, min: 60, max: 3600, genau: 10 },
+  straussi: { hoch: true, min: 0, max: 2000, genau: 100 },
+  gugge: { hoch: true, min: 0, max: 100000, genau: 1 },
+};
+const REKORD_TOP = 10;    // Plätze je Disziplin, die alle sehen
+const REKORD_NAMEN = 300; // gemerkte Namen je Disziplin (die schlechtesten fliegen zuerst)
 const RUHE = 30000;     // ms ohne Bewegung, ab denen jemand im Anmeldeprotokoll nicht mehr als aktiv zählt
 
 const num = (v, lim) => (Number.isFinite(v) ? Math.max(-lim, Math.min(lim, v)) : 0);
@@ -38,25 +52,31 @@ const dauer = (ms) => { // Aufenthaltsdauer als h:mm:ss
 // chatLog: Datei, in die jeder Chat-Satz als Zeile „Zeitpunkt (UTC) <Tab> Name <Tab> Satz“ angehängt wird
 // meldungLog: Datei, in die jede Fehler-/Ideenmeldung als Zeile
 //   „Zeitpunkt (UTC) <Tab> Name <Tab> x <Tab> y <Tab> z <Tab> Straße <Tab> Fahrzeug <Tab> Gerät <Tab> Text“ angehängt wird
-// stateFile: kleine JSON-Datei für Bestenliste und Lieferzähler; ohne sie gehen beide beim Neustart verloren
+// stateFile: kleine JSON-Datei für Bestenlisten und Lieferzähler; ohne sie gehen sie beim Neustart verloren
 export function attachMultiplayer(httpServer, { joinLog, chatLog, meldungLog, stateFile } = {}) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 4096 }); // Meldungen: 500 Zeichen
   const players = new Map(); // ws -> { id, name, s }
   let nextId = 1;
 
   // Dorf: Name -> { n: erledigte Aufgaben, e: Dorfpass voll }, Lieferungen aller Spieler zusammen
-  const dorf = { best: {}, lief: 0 };
+  // rekorde: Disziplin -> [[Name, Wert], …], Beste zuerst
+  const dorf = { best: {}, lief: 0, rekorde: {} };
+  const neueRekorde = new Set(); // Disziplinen, deren Liste mit dem nächsten Takt an alle geht
   const lastLief = new Map(); // Name -> Zeitpunkt der letzten Lieferung (auch über Neuverbindungen hinweg)
   let dirty = false, saveTimer = null;
-  if (stateFile) readFile(stateFile, 'utf8').then((t) => Object.assign(dorf, JSON.parse(t))).catch(() => {});
-  const changed = () => {
-    dirty = true;
+  if (stateFile) readFile(stateFile, 'utf8').then((t) => {
+    Object.assign(dorf, JSON.parse(t));
+    dirty = true; // wer schon da ist, hat noch den leeren Stand
+    for (const d of Object.keys(DISZIPLINEN)) neueRekorde.add(d);
+  }).catch(() => {});
+  const sichern = () => {
     if (!stateFile || saveTimer) return;
     saveTimer = setTimeout(() => {
       saveTimer = null;
       writeFile(stateFile, JSON.stringify(dorf)).catch((e) => console.error('Dorfstand:', e.message));
     }, 5000);
   };
+  const changed = () => { dirty = true; sichern(); }; // auch an alle schicken
   const dorfMsg = () => {
     const all = Object.entries(dorf.best).sort((a, b) => b[1].n - a[1].n);
     return {
@@ -66,6 +86,29 @@ export function attachMultiplayer(httpServer, { joinLog, chatLog, meldungLog, st
       ehren: all.filter(([, b]) => b.e).map(([n]) => n),
       lief: dorf.lief, ziel: ZIEL,
     };
+  };
+
+  // Bestenlisten der Disziplinen ids für einen Namen: Top-Plätze, Zahl der Namen und der eigene Platz
+  const rekordMsg = (ids, name) => ({
+    t: 'rekorde',
+    d: Object.fromEntries([...ids].map((d) => {
+      const l = dorf.rekorde[d] || [];
+      return [d, { top: l.slice(0, REKORD_TOP), n: l.length, p: l.findIndex(([n]) => n === name) + 1 || undefined }];
+    })),
+  });
+  const rekord = (name, d, wert) => {
+    if (!Number.isFinite(wert)) return;
+    const { hoch, min, max, genau } = DISZIPLINEN[d], w = Math.round(wert * genau) / genau;
+    if (w < min || w > max) return;
+    const l = (dorf.rekorde[d] ||= []), i = l.findIndex(([n]) => n === name);
+    const besser = (a, b) => (hoch ? a > b : a < b);
+    if (i >= 0 && !besser(w, l[i][1])) return;
+    if (i >= 0) l.splice(i, 1);
+    const k = l.findIndex(([, x]) => besser(w, x)); // bei Gleichstand bleibt vorne, wer es zuerst geschafft hat
+    l.splice(k < 0 ? l.length : k, 0, [name, w]);
+    l.length = Math.min(l.length, REKORD_NAMEN);
+    neueRekorde.add(d);
+    sichern();
   };
 
   httpServer.on('upgrade', (req, socket, head) => {
@@ -92,6 +135,7 @@ export function attachMultiplayer(httpServer, { joinLog, chatLog, meldungLog, st
     ws.on('message', (raw) => {
       let m;
       try { m = JSON.parse(raw); } catch { return; }
+      if (!m) return; // „null“ ist gültiges JSON
       const p = players.get(ws);
       if (m.t === 'hello' && !p) {
         const name = cleanName(m.name);
@@ -101,6 +145,7 @@ export function attachMultiplayer(httpServer, { joinLog, chatLog, meldungLog, st
         players.set(ws, { id, name, s: null, lastHorn: 0, seit: Date.now(), aktiv: 0, bewegt: 0, zuletzt: 0 });
         send(ws, { t: 'welcome', id });
         send(ws, dorfMsg());
+        send(ws, rekordMsg(Object.keys(DISZIPLINEN), name));
         protokoll(`${name}\tan`);
       } else if (m.t === 'state' && p) {
         // Aktive Zeit: Zustände kommen nur bei sichtbarem Tab (Spielschleife); aktiv heißt bewegt, gesungen oder
@@ -142,6 +187,12 @@ export function attachMultiplayer(httpServer, { joinLog, chatLog, meldungLog, st
         dorf.lief++;
         changed();
         if (dorf.lief % ZIEL === 0) for (const ws2 of players.keys()) send(ws2, { t: 'feuerwerk', n: dorf.lief, von: p.name });
+      } else if (m.t === 'rekord' && p) {
+        // Ergebnis eines Geschicklichkeitsspiels (src/bestenliste.js); je Disziplin höchstens zwei pro Sekunde
+        const now = Date.now(), zuletzt = (p.rekord ||= new Map());
+        if (typeof m.d !== 'string' || !Object.hasOwn(DISZIPLINEN, m.d) || now - (zuletzt.get(m.d) || 0) < 500) return;
+        zuletzt.set(m.d, now);
+        rekord(p.name, m.d, m.w);
       } else if (m.t === 'hupe' && p) {
         const now = Date.now();
         if (now - p.lastHorn < 700 || typeof m.k !== 'string' || !KENNUNG.test(m.k)) return;
@@ -166,10 +217,14 @@ export function attachMultiplayer(httpServer, { joinLog, chatLog, meldungLog, st
         send(ws, { t: 'gemeldet', ok: 1 });
       } else if (m.t === 'cheat' && p) {
         // Cheatcode im Chat (src/main.js): nur ins Chatprotokoll; über 100 € ercheatet fängt der Spieler von vorne an,
-        // dann fliegt er auch aus Bestenliste und Ehrentafel
+        // dann fliegt er auch aus Bestenlisten und Ehrentafel
         const n = Number(m.n) || 0, sum = Number(m.sum) || 0;
         anhaengen(chatLog, 'Chatprotokoll', `${p.name}\t[Cheat ${cleanText(String(m.x))} +${n} €, seit Neustart ${sum} €${sum > 100 ? ' → Aufgaben zurückgesetzt' : ''}]`);
         if (sum > 100 && dorf.best[p.name]) { delete dorf.best[p.name]; changed(); }
+        if (sum > 100) for (const [d, l] of Object.entries(dorf.rekorde)) {
+          const i = l.findIndex(([n]) => n === p.name);
+          if (i >= 0) { l.splice(i, 1); neueRekorde.add(d); sichern(); }
+        }
       } else if (m.t === 'tennis' && p) {
         // Tennisschlag (src/tennisspiel.js): Ball in Platzkoordinaten [x, y, z, vx, vy, vz]
         const now = Date.now(), b = m.b;
@@ -196,6 +251,10 @@ export function attachMultiplayer(httpServer, { joinLog, chatLog, meldungLog, st
       dirty = false;
       const d = dorfMsg();
       for (const ws of players.keys()) send(ws, d);
+    }
+    if (neueRekorde.size) { // nur die geänderten Disziplinen
+      for (const [ws, me] of players) send(ws, rekordMsg(neueRekorde, me.name));
+      neueRekorde.clear();
     }
   }, TICK);
 

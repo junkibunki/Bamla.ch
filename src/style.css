@@ -396,6 +396,13 @@ body.touch #carry { left: 10px; right: auto; bottom: 175px; text-align: left; }
 @media (orientation: portrait) { body.touch #hud { bottom: 220px; } }
 @media (max-height: 450px) { body.touch #help { font-size: 11px; line-height: 1.4; top: 126px; } body.touch #speed { font-size: 30px; } }
 
+/* Bestenlisten im Dorfpass (bestenliste.js) */
+#quest-panel .qrek .qtitles { margin: 6px 0; }
+#quest-panel .qrek .qrz { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; }
+#quest-panel .qrek .qrz span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#quest-panel .qrek .qrz.me { color: #ffd400; font-weight: 700; }
+#quest-panel .qrek .qich { margin-top: 5px; padding-top: 5px; border-top: 1px solid #fff2; color: #ffd400; }
+
 /* Vereine (src/vereine.js): Blöcke im Dorfpass, Zeile auf den Karten am Aushang; --vf: Vereinsfarbe */
 #quest-panel .qverein { font-size: 12px; font-weight: 700; margin-bottom: 3px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 #quest-panel .qdienst { background: #ffd400; color: #1d2633; border-radius: 9px; padding: 1px 7px; font-size: 11.5px; }

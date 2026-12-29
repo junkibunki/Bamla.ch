@@ -91,6 +91,7 @@ import { GAIT_NAMES, gaitOf } from './pferd.js';
 import { progress, step } from './ladebalken.js';
 import { chooseSeason, Jahreszeit, JAHRESZEITEN, SONNE } from './jahreszeit.js';
 import { Braeuche } from './braeuche.js';
+import { Bestenliste } from './bestenliste.js';
 import { zeit } from './zeit.js';
 import { Fuhrpark } from './fuhrpark.js';
 
@@ -655,6 +656,7 @@ function headTop() {
 const NOJUMP = { down: (...c) => input.down(...c), hit: (c) => c !== 'Space' && input.hit(c), axis: (a, b) => input.axis(a, b) }; // Tennis: Leertaste schlägt
 
 window.game = { chat, renderer, scene, blitzer, sun, bahnhof, bahnhofBB, baracke, drunk, grillplatz, kneipp, reit, player, camera, vehicles, pedestrians, world, cam, railway, bus, ecar, camping, golf, kienzler, gaertnerei, editor, touch, multiplayer, andacht, quests, schnellreise, musikpavillon, input, kirche, storchen, tennis, schule, feuerwehr, minimap, carry, museum, sport, backofen, fusstunnel, jahreszeit, scheibenfeuer, zeit, hud, rhein, kurpark, leodegar, stationenweg, rewe, panzerplatte, schlittenzug, hemi, statics }; // zum Debuggen in der Konsole
+window.game.bestenliste = new Bestenliste(window.game); // Bestenlisten der Geschicklichkeitsspiele: Dorfpass, Ergebnistafeln
 const braeuche = new Braeuche(window.game); // Bräuche und Feste (src/braeuche/), vor den Aufgaben, damit die sie in setup finden
 quests.start(window.game);
 if (softwareGl) quests.toast('⚠️ Dein Browser rechnet die Grafik ohne Grafikkarte, deshalb ruckelt es. In den Browser-Einstellungen die Hardwarebeschleunigung einschalten', 12);

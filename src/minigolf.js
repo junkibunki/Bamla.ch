@@ -5,7 +5,9 @@
 // dann werden 8 notiert.
 // Spielen: am Kiosk E (Schläger und Ball, 7 €), an einer Abschlagsplatte E, zielen mit Maus/A/D, Leertaste halten =
 // Kraft. Meldet quests.emit('minigolf-bahn', { hole, name, strokes, par }) je Bahn und
-// quests.emit('minigolf-runde', { strokes, par, holes }) nach allen 18 Bahnen.
+// quests.emit('minigolf-runde', { strokes, par, holes }) nach allen 18 Bahnen. Für die Bestenliste (bestenliste.js, Tafel
+// am Kiosk) zählt je Bahn der erste Versuch der Runde: Wer eine Bahn wiederholt oder einen Ball liegen lässt und neu
+// auflegt, verbessert sich dort nicht.
 import * as THREE from 'three';
 import { mat, canvasTex, texMat, box, cyl, beam, panel } from './bauteile.js';
 import { club } from './golf.js';
@@ -14,6 +16,7 @@ const G = 9.81, R = 0.03, CUP = 0.07;
 const FRICTION = { turf: 0.95, wood: 0.7, stone: 1.15, water: 2.4 };
 const KIOSK = { c: [222.2, -1473], a: (15 * Math.PI) / 180, w: 7.3, d: 9 };
 export const KIOSK_SPOT = [216.8, -1468.5];      // Ausgabe der Schläger an der Westterrasse
+const TAFEL = { x: 214.4, z: -1470.6, heading: 0.75, disziplin: 'minigolf', titel: 'Abenteuer-Golf' }; // auf dem Rasen neben der Terrasse
 
 // Bahnen: Mittellinie vom Abschlag zum Loch, Breite w, Belag, Par; obst in Bahnkoordinaten (s ab Abschlag, d nach links):
 // Kreise [s, d, r] oder Wände [s0, d0, s1, d1] (guides: Wände nur für den Ball, ohne Mauer); prof: Höhe über der Grundlinie [[s, dh], …]
@@ -131,7 +134,7 @@ export class Minigolf {
     this.lanes = LANES.map((l, i) => { const lane = { ...l, n: i + 1, wallsDef: l.walls, walls: undefined }; prepare(lane, world); return lane; });
     for (const lane of this.lanes) this.buildLane(scene, lane);
     this.buildKiosk(scene);
-    this.carryClub = false; this.mode = null; this.ball = null; this.lane = null; this.strokes = 0; this.card = {};
+    this.carryClub = false; this.mode = null; this.ball = null; this.lane = null; this.strokes = 0; this.card = {}; this.wertung = {};
     this.club = club(); this.club.position.y = -0.7; this.club.rotation.x = 0.25; this.club.visible = false; this.club.scale.setScalar(0.85);
     this.ballMesh = new THREE.Mesh(new THREE.SphereGeometry(R * 1.4, 10, 8), new THREE.MeshLambertMaterial({ color: 0xf2c400 }));
     this.ballMesh.visible = false;
@@ -301,7 +304,7 @@ export class Minigolf {
     if (this.near(player, ...KIOSK_SPOT, 1.8)) {
       if (!this.carryClub) {
         if (this.carry && !this.carry.pay(7)) { this.quests?.toast('Kiosk: „Des macht 7 Euro – do langt’s nit.“'); return true; }
-        this.carryClub = true; this.card = {}; player.mesh.armR.add(this.club); this.club.visible = true;
+        this.carryClub = true; this.card = {}; this.wertung = {}; player.mesh.armR.add(this.club); this.club.visible = true;
         this.quests?.toast('⛳ Schläger und Ball geholt – Bahn 1 „Dampfbad“ liegt gleich westlich vom Kiosk. Höchstens 7 Schläge pro Bahn.');
       } else { this.carryClub = false; this.club.removeFromParent(); this.club.visible = false; this.removeBall(); }
       return true;
@@ -338,11 +341,15 @@ export class Minigolf {
   shoot() {
     const b = this.ball, aim = this.cam.yaw + Math.PI, v = 0.4 + 6.2 * this.power ** 1.3;
     b.last = [b.x, b.z]; this.strokes++;
+    const w = (this.wertung[this.lane.n] ||= { n: 0, fertig: false }); // Schläge bis zum ersten Einlochen, auch über neue Bälle hinweg
+    if (!w.fertig) w.n++;
     Object.assign(b, { vx: Math.sin(aim) * v, vz: Math.cos(aim) * v, state: 'roll' });
   }
 
   done(holed) {
     const lane = this.lane, n = holed ? this.strokes : 8;
+    const erste = this.wertung[lane.n], neu = !erste.fertig;
+    if (neu) Object.assign(erste, { n: holed ? Math.min(8, erste.n) : 8, fertig: true });
     this.card[lane.n] = n;
     const rel = n - lane.par, word = n === 1 ? 'Ass!' : rel <= -1 ? `${-rel} unter Par` : rel === 0 ? 'Par' : `${rel} über Par`;
     this.quests?.toast(holed ? `⛳ Bahn ${lane.n} „${lane.name}“: ${n} Schl${n === 1 ? 'ag' : 'äge'} (Par ${lane.par}, ${word}) · gesamt ${this.total} nach ${this.played} Bahnen`
@@ -352,6 +359,11 @@ export class Minigolf {
       const par = this.lanes.reduce((s, l) => s + l.par, 0);
       this.quests?.toast(`🏆 Runde fertig: ${this.total} Schläge auf 18 Bahnen (Par ${par}).`, 8);
       this.quests?.emit?.('minigolf-runde', { strokes: this.total, par, holes: this.lanes.length });
+      if (neu) { // nur beim ersten Mal, danach ist die Runde gewertet
+        const sum = Object.values(this.wertung).reduce((s, w) => s + w.n, 0);
+        if (sum !== this.total) this.quests?.toast(`Für die Bestenliste zählt der erste Versuch je Bahn: ${sum} Schläge.`, 7);
+        this.quests?.ctx?.bestenliste?.melde('minigolf', sum);
+      }
     }
     this.removeBall();
   }
@@ -393,6 +405,7 @@ export class Minigolf {
   }
 
   update(dt, input, player) {
+    this.tafel ??= this.quests?.ctx?.bestenliste?.tafel(TAFEL);
     if (this.wheel) this.wheel.rotation.z += dt * 0.8;
     const b = this.ball;
     if (b && b.state === 'roll') for (let i = 0; i < 6 && this.ball && this.ball.state === 'roll'; i++) this.step(dt / 6);

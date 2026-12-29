@@ -8,6 +8,7 @@
 // die Glut, E am Bock: A/D zielen, W/S Abschusswinkel, Leertaste halten (Kraft pendelt) und loslassen. Die Kamera
 // fliegt mit. Frankreich beginnt in der Mitte des Restrheins, gut 600 m westlich und 60 m tiefer
 // (Aufgabe quests/scheibenschlagen.js); Wind aus Osten trägt die Scheibe weiter, Westwind bremst sie.
+// Die Weite geht in die Bestenliste des Dorfs (bestenliste.js), die Tafel neben dem Stapel zeigt die besten.
 // Auf dem Bolzplatz nebenan steht ein Zelt mit Grillwürsten und heißem Punsch (E/R), dort bolzt im Winter niemand.
 import * as THREE from 'three';
 import { buildPerson } from './person.js';
@@ -18,6 +19,7 @@ import { BOLZ } from './grillplatz.js';
 
 export const FEUER = [-501.5, 172.0];   // Mitte des Feuers auf der kahlen Fläche
 export const STAPEL = [-504.5, 199.5];  // Scheiben und Haselstecken, am Südende der Fläche
+const TAFEL = { x: -500.8, z: 201.6, heading: -2.6, disziplin: 'scheibe' }; // Ergebnistafel neben dem Stapel
 export const BOCK = [-511.0, 205.0];    // Mitte des Scheibenbocks an der Hangkante, südlich vom Waldstück (freie Bahn)
 const AIM0 = Math.atan2(-1138 - BOCK[0], 159 - BOCK[1]); // Grundrichtung: zum Restrhein (fast genau West)
 const AIM_MAX = 0.6;                    // so weit lässt sich der Bock drehen
@@ -26,7 +28,6 @@ const V0 = 22, V1 = 57;                 // Abfluggeschwindigkeit bei Kraft 0 und
 const SWEEP = 1.3;                      // Sekunden von 0 auf volle Kraft
 const HEAT = 3.5;                       // so lange in der Glut, bis die Scheibe glüht
 const COOL = 75;                        // so lange glüht sie danach noch
-const STORE = 'bamla.scheibe';
 const NACHT = [160, 50, 0.85];          // ab so weit vom Feuer wird es Nacht, ab so nah ganz, so dunkel höchstens
 
 const SPRUCH = (wem) => `Schiibi, schiibo, wem soll die Schiibe go? Die Schiibe soll ${wem} go!`;
@@ -127,7 +128,6 @@ export class Scheibenfeuer {
     this.power = 0;
     this.newWind();
     this.discs = [];           // fliegende, rollende und liegende Scheiben
-    try { this.best = JSON.parse(localStorage.getItem(STORE))?.best ?? 0; } catch { this.best = 0; }
     this.sparks = new Sparks(this.g);
     this.buildFire();
     this.buildBock();
@@ -377,12 +377,16 @@ export class Scheibenfeuer {
     if (on === this.on) return on;
     this.on = on;
     this.g.visible = on;
+    this.tafel ??= this.bestenliste?.tafel(TAFEL);
+    if (this.tafel) this.tafel.visible = on;
     for (const o of [this.obst, this.bockObst, this.stapelObst, this.zeltObst]) this.world.heights[o.i] = on ? o.h : -1e9;
     if (!on) { this.drop(); for (const d of this.discs) d.mesh.removeFromParent(); this.discs = []; this.jahreszeit?.setNacht(0); }
     return on;
   }
 
   // ---------- Spiel ----------
+  get bestenliste() { return this.quests.ctx?.bestenliste; } // entsteht in main.js erst nach dem Feuer
+  get best() { return this.bestenliste?.eigene('scheibe') ?? 0; } // Bestweite
   get busy() { return !!this.mode; }
   near(player, [x, z], r) { return Math.hypot(player.pos.x - x, player.pos.z - z) < r; }
   nearFire(player) { return this.near(player, FEUER, 9); }
@@ -526,12 +530,8 @@ export class Scheibenfeuer {
       : `🇫🇷 Bis uff Frankriich! Die Scheibe ist nach ${m} m im Elsass gelandet!`;
     else if (wo === 'wasser') text = `💦 Zisch – nach ${m} m im Rhein, aber noch auf der deutschen Seite.`;
     else text = `🔥 ${m} m – die Scheibe liegt am Hang. Bis Frankreich fehlen noch ${Math.max(1, Math.round(this.border - dist))} m.`;
-    if (dist > this.best) {
-      this.best = dist;
-      try { localStorage.setItem(STORE, JSON.stringify({ best: dist })); } catch { /* privater Modus */ }
-      if (m > 20) text += ' Neue Bestweite!';
-    }
     this.quests.toast(text, fr ? 8 : 5);
+    this.bestenliste?.melde('scheibe', dist);
     this.quests.emit('scheibe', { weit: dist, frankreich: fr });
     if (fr) for (const p of this.people) this.say(p, 'Bis uff Frankriich! Sell het\'s no nie gä!');
     else if (dist > 250) this.say(this.people[Math.floor(Math.random() * this.people.length)], 'Schöni Schiibe!');
