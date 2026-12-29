@@ -41,7 +41,7 @@ const REKORD_NAMEN = 300; // gemerkte Namen je Disziplin (die schlechtesten flie
 const RUHE = 30000;     // ms ohne Bewegung, ab denen jemand im Anmeldeprotokoll nicht mehr als aktiv zählt
 
 const num = (v, lim) => (Number.isFinite(v) ? Math.max(-lim, Math.min(lim, v)) : 0);
-const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 20);
+const cleanName = (s, len = 20) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, len);
 const cleanText = (s, len = CHAT_LEN) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, len);
 const dauer = (ms) => { // Aufenthaltsdauer als h:mm:ss
   const s = Math.round(ms / 1000), zwei = (n) => String(n).padStart(2, '0');
@@ -160,7 +160,7 @@ export function attachMultiplayer(httpServer, { joinLog, chatLog, meldungLog, st
           x: num(m.x, 5000), y: num(m.y, 1000), z: num(m.z, 5000), h: num(m.h, 100),
           v: VEHICLES.includes(m.v) ? m.v : null,
           vi: Number.isInteger(m.vi) && m.vi >= 0 && m.vi < 2000 ? m.vi : undefined, // welches Fahrzeug der gemeinsamen Liste
-          ti: typeof m.ti === 'string' ? cleanName(m.ti) || undefined : undefined, // Titel aus dem Dorfpass
+          ti: typeof m.ti === 'string' ? cleanName(m.ti, 32) || undefined : undefined, // Titel aus dem Dorfpass (der längste hat 23 Zeichen)
           ri: Number.isInteger(m.ri) && m.ri >= 0 ? m.ri : undefined, // fährt mit: Id des Fahrers, 0 = im Zug
           o: typeof m.o === 'string' && KENNUNG.test(m.o) ? m.o : undefined,                                  // Kleidung
           lk: Number.isInteger(m.lk) && m.lk >= 0 && m.lk <= 0xffffff ? m.lk : undefined, // Lackierung

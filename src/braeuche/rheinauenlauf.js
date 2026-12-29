@@ -436,8 +436,8 @@ export default function (ctx) {
 
   // ---------- Fest ----------
   ctx.feste.melde({
-    id: 'rheinauenlauf', name: 'Rheinauenlauf', jahreszeit: 'fruehling', von: 10, bis: 12.5,
-    ort: { x: START.x, z: START.z, name: 'Startboge unterm Schloss' },
+    id: 'rheinauenlauf', name: 'Rheinauenlauf', ruf: 'De Rheinauelauf', jahreszeit: 'fruehling', von: 10, bis: 12.5,
+    ort: { x: START.x, z: START.z, name: 'Startbogen unterm Schloss Rheinweiler', ruf: 'Startboge unterm Schloss z Rhiiwiler' },
     ansage: `${umZeit(10).replace(/^a/, 'A')} goht z Rhiiwiler de Rheinauelauf los! Zweiehalb Kilometer dur d Rheinaue, `
       + `bis am ${uhrzeit(12.5)} starte d Wälle. Laufschueh a und an de Startboge unterm Schloss!`,
   });

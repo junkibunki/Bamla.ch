@@ -6,7 +6,7 @@ export default {
   id: 'scheibenschlagen', nr: 47, jahreszeit: 'winter', title: 'Schiibe uff Frankriich',
   verein: 'narren',
   // Zettel am Ende des Feldwegs, wo man vom Grillplatz her ans Feuer kommt
-  board: { id: 'scheibenfeuer', name: 'Zettel am Fasnachtsfeuer', x: -489.5, z: 171.0, heading: Math.PI / 2, style: 'zettel' },
+  board: { id: 'scheibenfeuer', name: 'Zettel am Fasnachtsfeuer', x: -484.5, z: 167.5, heading: Math.PI / 2, style: 'zettel' }, // neben dem Weg, außerhalb der Kreise ums Feuer
   text: 'Schiibi, schiibo! Am Fasnachtsfeuer über der Rheinebene werden glühende Scheiben ins Tal geschlagen – jeden '
     + 'Abend von 18:10 Uhr, wenn der Fackelumzug den Holzstoß anzündet, bis Mitternacht. '
     + 'Bis uff Frankriich het\'s no keini und keine gschafft – über 600 Meter, den ganzen Hang hinunter und über den Rhein. '

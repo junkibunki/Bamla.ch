@@ -290,7 +290,9 @@ function sameMat(m, s) {
 function matKey(m) {
   return [m.type, m.color?.getHex(), m.emissive?.getHex(), m.emissiveIntensity, m.opacity, m.map?.uuid, m.side, m.vertexColors,
     m.flatShading, m.wireframe, m.fog, m.depthWrite, m.depthTest, m.alphaTest, m.polygonOffset, m.polygonOffsetFactor,
-    m.polygonOffsetUnits, m.colorWrite, m.shininess, m.specular?.getHex(), m.roughness, m.metalness, m.toneMapped, !!m.userData.nachtglas].join('|');
+    m.polygonOffsetUnits, m.colorWrite, m.shininess, m.specular?.getHex(), m.roughness, m.metalness, m.toneMapped,
+    // was jahreszeit.js und nachtlicht.js am Material ablesen: gleiche Farbe, aber anderes Verhalten bleibt getrennt
+    m.userData.noSeason, m.userData.geraeumt, m.userData.keineBlueten, m.userData.fenster, m.userData.nachtglas].join('|');
 }
 const PLAIN_MATS = new Set(['MeshLambertMaterial', 'MeshBasicMaterial', 'MeshPhongMaterial', 'MeshStandardMaterial']);
 function neededAttrs(m) {

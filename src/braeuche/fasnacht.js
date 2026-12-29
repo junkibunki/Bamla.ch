@@ -8,8 +8,7 @@
 // Mitlaufen (Aufgabe quests/bohnewaggis.js): am Leiterwägeli am Ende des Zugs die Larve anziehen (E, auch unterwegs),
 // dann mit R Räppli werfen – wer in Wurfrichtung am Straßenrand steht, wird eingeseift und lacht oder schimpft – und
 // mit E Kindern eine Orange schenken. Räpplisack und Orangen sind irgendwann leer: am Wägeli nachfüllen.
-// Verkehr: Autos, Traktoren und Räder halten vor dem Zug und fahren hinter ihm im Schritt her (Vehicle.obstacles
-// bekommt den Zug als Hindernis), der Bus wartet an der Alten Weinstraße, der Ausrufer tritt an den Rand und schaut zu.
+// Verkehr: Autos, Traktoren und Räder halten vor dem Zug und fahren hinter ihm im Schritt her (vehicles.js: UMZUEGE), der Bus wartet an der Alten Weinstraße, der Ausrufer tritt an den Rand und schaut zu.
 // Jeder Client rechnet den Zug selbst; alle starten zur selben Spielzeit, wer später dazukommt, schätzt den Stand.
 // Schnittstelle (ctx.braeuche.get('fasnacht')): da, phase ('aufstellung' | 'zug' | 'treiben'), alsWaggis, kopf(),
 // wagen(), anziehen(), stand; Ereignisse quests.emit('raeppli' | 'orange' | 'waggis').
@@ -19,7 +18,7 @@ import { OUTFITS, dressPerson } from '../person.js';
 import { HORNS, audio } from '../hupe.js';
 import { OUTFIT_FROM, HORN_FROM } from '../belohnungen.js';
 import { ROAD_STYLE } from '../world.js';
-import { Vehicle } from '../vehicles.js';
+import { UMZUEGE } from '../vehicles.js';
 import { zeit, TAG_MS } from '../zeit.js';
 import { ziffern } from '../uhrzeit.js';
 import { Menge, Raeppli, Blasen, rng, zuschauer, waggis, waggisKopf, guggemusiker } from './_fasnacht-figuren.js';
@@ -34,7 +33,7 @@ const HIN = [[-234, -99.2], [-205, -82], [-173, -69], [-133, -59], [-123, -56], 
 const WENDE = [[-72.2, 47.6], [-73.3, 50.2], [-75.2, 48], [-74.6, 44]]; // enge Schleife auf der Kirchstraße
 const HALT = { storchen: [-81, -40.2], kirche: [-72.4, 43.5] };
 const PAUSE = { storchen: 32, kirche: 55 };
-export const TREFF = { x: -209.5, z: -86.6, name: 'Halle Bamlach' };
+export const TREFF = { x: -209.5, z: -86.6, name: 'Halle Bamlach', ruf: 'Halle z Bamlach' };
 
 const mod24 = (h) => ((h % 24) + 24) % 24;
 // echte Sekunden, seit die Spielzeit h war (zeit.dauerBis kennt den Lauf der Uhr; sonst geschätzt)
@@ -327,40 +326,8 @@ export default function (ctx) {
     update() {},
   });
 
-  // ---------- Verkehr: der Zug ist ein Hindernis ----------
-  const ZUG = { npc: {} };
-  ZUG.npc.blocker = ZUG; // steht nicht zum Überholen an
-  const hinderlich = (x, z, fx, fz, halfLen) => { // → Abstand, in dem ein stehendes Hindernis vor dem Fahrzeug liegt, oder null
-    let bd = Infinity, bx = 0, bz = 0;
-    for (const [sx, sz] of sperre) { const d = (sx - x) ** 2 + (sz - z) ** 2; if (d < bd) { bd = d; bx = sx; bz = sz; } }
-    if (bd > 30 * 30) return null;
-    const d = Math.sqrt(bd), vor = (bx - x) * fx + (bz - z) * fz;
-    if (vor < -halfLen - 1.5) return null;                       // der Zug ist hinter dem Fahrzeug: weiterfahren
-    if (d < 7.5 + halfLen) return halfLen + 1.2;                 // neben dem Zug: stehen bleiben, bis er vorbei ist
-    return vor > d * 0.25 ? Math.max(halfLen + 1.5, vor - 8.5) : null; // auf den Zug zu: davor anhalten bzw. hinterherzuckeln
-  };
-  const obstacles0 = Vehicle.prototype.obstacles;
-  Vehicle.prototype.obstacles = function (vehicles, pl) {
-    const list = obstacles0.call(this, vehicles, pl);
-    if (!sperre.length || !this.npc) return list;
-    const a = hinderlich(this.x, this.z, this.fx, this.fz, this.k.halfLen);
-    if (a != null) {
-      list.push({ o: ZUG, x: this.x + this.fx * a, z: this.z + this.fz * a, hw: 3, hl: 0.3, h: this.heading, v: 0 });
-      this.npc.wait = 0; // nicht nach 10 s „durch“ den Zug hindurch
-    }
-    return list;
-  };
-  const bus = ctx.bus, traffic0 = bus?.traffic;
-  if (traffic0) bus.traffic = function (vehicles, pl) {
-    const list = traffic0.call(this, vehicles, pl), t = this.trip;
-    if (!sperre.length || !t?.route) return list;
-    for (const [x, z] of sperre) {
-      if (Math.abs(x - this.car.x) > 80 || Math.abs(z - this.car.z) > 80) continue;
-      const q = t.route.locate(x, z, t.s - 4, t.s + 60);
-      if (q && Math.abs(q.off) < 6 && q.s - t.s > 0) { list.push({ o: ZUG, d: Math.max(5, q.s - t.s - 6), off: this.lane, hl: 1, hw: 3, v: 0, foot: true }); t.blockT = 0; }
-    }
-    return list;
-  };
+  // ---------- Verkehr: der Zug ist ein Hindernis (vehicles.js: UMZUEGE; Autos, Traktoren, Räder und der Bus) ----------
+  UMZUEGE.add(sperre);
 
   // ---------- Jeden Frame ----------
   function schluss() { // Fest vorbei oder Jahreszeit gewechselt
@@ -386,7 +353,13 @@ export default function (ctx) {
     const vor = mod24(zeit.stunde - ZEIT.abmarsch) > 12; // noch vor dem Abmarsch
     if (laeuft && vor) T = null;
     else if (T == null) T = laeuft ? Math.max(0, sekundenSeit(ZEIT.abmarsch, 600)) : DAUER + 1;
-    else T += dt;
+    else {
+      T += dt;
+      // im Takt der Uhr bleiben, damit alle denselben Zug sehen: Das Bild stand (Tab im Hintergrund) oder lief unter
+      // 20 Bildern/s (main.js rechnet dann langsamer). Ist das Fest schon vorbei, ist der Zug angekommen.
+      if (laeuft && zeit.festgehalten == null && (zeit.tempo ?? 1) === 1) { const soll = sekundenSeit(ZEIT.abmarsch, 600); if (Math.abs(soll - T) > 4) T = soll; }
+      else if (!laeuft && T < DAUER) T = DAUER;
+    }
     phase = T == null ? 'aufstellung' : T < DAUER ? 'zug' : 'treiben';
     if (!laeuft && phase === 'treiben' && (nachlauf += dt) > 25) return schluss(); // nach dem Fest: Zug kommt noch an, dann ist Schluss
     if (!on) return schluss();
@@ -499,7 +472,7 @@ export default function (ctx) {
   const rueck = new Map();
   function naechstRueck(l) { if (!rueck.has(l)) rueck.set(l, naechst(l.x, l.z, S_WENDE, LEN)); return rueck.get(l); }
 
-  feste.melde({ id: 'bohnewaggis', name: 'Umzug der Bohnewaggis', jahreszeit: 'winter', von: ZEIT.aufstellung, bis: ZEIT.zugEnde, ort: TREFF, ansage: AUSRUF.bohnewaggis });
+  feste.melde({ id: 'bohnewaggis', name: 'Umzug der Bohnewaggis', ruf: 'De Umzug vo de Bohnewaggis', jahreszeit: 'winter', von: ZEIT.aufstellung, bis: ZEIT.zugEnde, ort: TREFF, ansage: AUSRUF.bohnewaggis });
   feste.on('bohnewaggis', 'start', () => { if (da) schluss(); }); // neuer Spieltag: von vorn
 
   return {

@@ -80,9 +80,7 @@ export default function (ctx) {
   const blick = (du, dv) => Math.atan2(du * U[0] + dv * V[0], du * U[1] + dv * V[1]); // Drehung für eine Richtung im Saal
   const ZUR_BUEHNE = blick(0, -1), ZUM_SAAL = blick(0, 1);
   const mitte = P((S.u0 + S.u1) / 2, (S.v0 + S.v1) / 2);
-  // Der Saal ist ein Innenraum: Kamera bleibt unter dem Dach, nachts bleibt es drinnen hell (main.js fragt die
-  // Innenräume der Reihe nach ab, zuletzt das Backhaus – dort hängt sich der Saal an, ohne main.js zu ändern)
-  if (ctx.backofen?.ceilingAt) { const c0 = ctx.backofen.ceilingAt; ctx.backofen.ceilingAt = (x, z) => c0.call(ctx.backofen, x, z) ?? H.ceilingAt(x, z); }
+  // Der Saal ist ein Innenraum: Kamera bleibt unter dem Dach, nachts bleibt es drinnen hell (main.js: innenraeume)
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   // was die BNN über die Spieler:in wissen: eigene Merkliste, gefüllt aus Ereignissen im Spiel
@@ -715,7 +713,7 @@ export default function (ctx) {
     quests.emit('fasnachtsabend-punkt', { id: d.id, neu });
   }
 
-  feste.melde({ id: 'fasnachtsabend', name: 'Bunter Fasnachtsabend', jahreszeit: 'winter', von: ZEIT.einlass, bis: ZEIT.abendEnde, ort: { x: P(34.2, 2.6)[0], z: P(34.2, 2.6)[1], name: 'Halle Bamlach' }, ansage: AUSRUF.fasnachtsabend });
+  feste.melde({ id: 'fasnachtsabend', name: 'Bunter Fasnachtsabend', ruf: 'De Bunte Fasnachtsobe', jahreszeit: 'winter', von: ZEIT.einlass, bis: ZEIT.abendEnde, ort: { x: P(34.2, 2.6)[0], z: P(34.2, 2.6)[1], name: 'Halle Bamlach', ruf: 'Halle z Bamlach' }, ansage: AUSRUF.fasnachtsabend });
   ende(true);
 
   return {

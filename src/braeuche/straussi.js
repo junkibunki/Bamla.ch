@@ -214,8 +214,8 @@ export default function (ctx) {
     plaetze, weg: [-62.5, 90], theke: P(TH[0], TH[1] + 1.2), ofen: P(OF[0] + OV[0] * 1.5, OF[1] + OV[1] * 1.5),
   });
 
-  const fest = ctx.feste?.melde({ id: 'straussi', name: 'Männlins Straußi', jahreszeit: 'herbst', von: VON, bis: BIS,
-    ort: { x: STRAUSSI.tor[0], z: STRAUSSI.tor[1], name: 'Kirchstroß' },
+  const fest = ctx.feste?.melde({ id: 'straussi', name: 'Männlins Straußi', ruf: 'D Strüßi bi s Männlins', jahreszeit: 'herbst', von: VON, bis: BIS,
+    ort: { x: STRAUSSI.tor[0], z: STRAUSSI.tor[1], name: 'Kirchstraße 7', ruf: 'Kirchstroß' },
     ansage: `Ab de ${uhrzeit(VON)} isch d Strüßi offe – Neue Süeße un Ziibelewaie bi s Männlins in de Kirchstroß!` });
   let season = 'sommer', draussen = false, zeit = 0;
   const offen = () => season === 'herbst' && (fest ? ctx.feste.laeuft('straussi') : true);

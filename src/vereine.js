@@ -80,16 +80,20 @@ export class Vereine {
     const v = (this.st.vereine[id] ||= { p: 0, r: 0 });
     v.p = Math.max(0, v.p + n);
     if (grund) q.toast(`${icon} ${grund} (${vorn(n)} Vereinspunkte: ${name})`);
-    const r = this.stufe(id, v.p);
+    const r = this.stufe(id, v.p), vorher = v.r;
+    let plus = 0;
     while (v.r < r) { // höchste Stufe bleibt gemerkt, der Bonus kommt je Rang nur einmal
       const neu = raenge[v.r][1], alt = raenge[v.r - 1]?.[1], bonus = BONUS[v.r];
       v.r++;
-      if (v.r === 1) q.toast(`${icon} ${gruss}! Du bist jetzt dabei: ${name}, Rang „${neu}“`, 7);
-      else q.toast(`${icon} Aufgstiege! ${name}: Du bist jetzt „${neu}“ (+${bonus} Ansehen, Titel im Dorfpass)`, 7);
       if (alt && this.st.title === alt) this.st.title = neu; // wer den Rang als Titel trägt, trägt den neuen
-      if (v.r === raenge.length) { v.at = Date.now(); q.toast(`🎖️ Höher goht’s nit! Deine Urkunde vom Verein hängt im Dorfpass (J)`, 8); }
-      if (bonus) q.addAnsehen(bonus);
+      if (v.r === raenge.length) v.at = Date.now();
+      if (bonus) { plus += bonus; q.addAnsehen(bonus); }
       q.emit('vereinsrang', { id, rang: neu, stufe: v.r });
+    }
+    if (v.r > vorher) { // eine Meldung, auch wenn es gleich zwei Ränge hinaufgeht
+      const neu = raenge[v.r - 1][1], dazu = plus ? ` (+${plus} Ansehen, Titel im Dorfpass)` : '';
+      q.toast(vorher ? `${icon} Aufgstiege! ${name}: Du bist jetzt „${neu}“${dazu}` : `${icon} ${gruss}! Du bist jetzt dabei: ${name}, Rang „${neu}“${dazu}`, 7);
+      if (v.r === raenge.length) q.toast(`🎖️ Höher goht’s nit! Deine Urkunde vom Verein hängt im Dorfpass (J)`, 8);
     }
     q.save();
     if (q.open === 'pass') q.renderPass();

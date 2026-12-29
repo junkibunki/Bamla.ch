@@ -8,7 +8,7 @@ export default {
   // Aushang am Wegrand, ein paar Schritte vor dem Zielbogen
   board: { id: 'rheinauenlauf', name: 'Aushang vom TV Rheinweiler', x: -1253.5, z: 492.5, heading: -2.62, style: 'brett' },
   text: 'Der Turnverein Rheinweiler lädt zum Rheinauenlauf: zweieinhalb Kilometer durch die Rheinaue, unterm Schloss los '
-    + 'und wieder zurück. Am Vormittag (10:00 bis 12:30 Uhr Spielzeit) starten die Wellen. Teil dir die Kraft gut ein – '
+    + 'und wieder zurück. Am Vormittag (10:00 bis 12:30 Uhr) starten die Wellen. Teil dir die Kraft gut ein – '
     + 'wer nur spurtet, dem geht unterwegs die Puste aus. Üben darf man jederzeit bei Tageslicht.',
   goal: 'Beim offiziellen Lauf ins Ziel kommen',
   steps: ['Am Vormittag zum Startbogen unterm Schloss (Lauf 10:00–12:30 Uhr)', 'Am Startbogen starten (E)',

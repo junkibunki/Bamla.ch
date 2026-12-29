@@ -8,6 +8,7 @@
 // Unterführung zu den Bahnsteigen gehen und dort warten.
 import * as THREE from 'three';
 import { laterne } from './nachtlicht.js';
+import { zeit } from './zeit.js';
 import {
   M, mat, box, canvasTex, Tris, poly, along, makePlatform, buildWalls, platformTexture, lamp, clockTexture, shelter, furniture,
   nameSign, nameSignTexture, trackSignTexture, posterTexture, Passenger,
@@ -521,10 +522,10 @@ class StationBB {
       if (svc.doorsOpenAt(STOP_I) && !this.boarded.has(svc)) { this.boarded.add(svc); this.onTrain(svc); }
       if (!svc.atStationAt(STOP_I)) this.boarded.delete(svc);
     }
-    if ((this.clockT -= dt) <= 0) { this.clockT = 10; this.clockTex.draw(); }
+    if ((this.clockT -= dt) <= 0) { this.clockT = 3; this.clockTex.draw(); }
     if ((this.dsaT -= dt) <= 0) { // Anzeige: abwechselnd Uhrzeit und nächster Zug
       this.dsaT = 4; this.flip ^= 1;
-      const now = new Date(), clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} Uhr`;
+      const clock = `${zeit.text()} Uhr`; // Spielzeit (zeit.js)
       for (const d of this.dsas) {
         const eta = this.railway.services.length ? this.railway.eta(d.k, STOP_I) : Infinity;
         const dest = d.k === 0 ? 'Basel Bad Bf' : 'Freiburg Hbf';

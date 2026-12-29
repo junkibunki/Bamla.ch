@@ -7,6 +7,7 @@
 // „Rheinweiler Ort“ und Fahrgäste, die auf den Zug warten, einsteigen und aussteigen.
 import * as THREE from 'three';
 import { laterne } from './nachtlicht.js';
+import { zeit } from './zeit.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pointInPolygon } from './world.js';
 import { buildPerson, animateWalk } from './person.js';
@@ -462,7 +463,7 @@ export function clockTexture() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.draw = () => {
-    const g = c.getContext('2d'), now = new Date(), m = now.getMinutes(), h = (now.getHours() % 12) + m / 60;
+    const g = c.getContext('2d'), m = Math.floor((zeit.stunde % 1) * 60), h = (zeit.stunde % 12); // Spielzeit (zeit.js)
     g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128);
     g.fillStyle = '#111';
     for (let i = 0; i < 60; i++) {
@@ -860,7 +861,7 @@ class Station {
       if (this.waiting[k].length < 3 && (this.refill[k] -= dt) <= 0) { this.spawnWaiting(k); this.refill[k] = 12 + this.r() * 30; }
     }
     for (const p of this.people) if (p.state !== 'off') p.update(dt, this.world);
-    if ((this.clockT -= dt) <= 0) { this.clockT = 10; this.clockTex.draw(); }
+    if ((this.clockT -= dt) <= 0) { this.clockT = 3; this.clockTex.draw(); }
     if ((this.dsaT -= dt) <= 0) {
       this.dsaT = 1;
       for (const d of this.dsas) {

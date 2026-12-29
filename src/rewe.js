@@ -12,6 +12,7 @@ import { F, A, P, toUV, ABS, Y_CP, HALL, roofY, ANNEX, SOUTH, CLAD, DOOR, DOCK, 
 import { makeFrame } from './kiga-rheinweiler-site.js';
 import { mat, glow, canvasTex, texMat, box, cyl, beam, panel, meterUV, zonedWalls, lodRoof, drape, paverFill, tree, cypress, lamp, hedge } from './bauteile.js';
 import { Vehicle } from './vehicles.js';
+import { zeit } from './zeit.js';
 import { buildPerson, animateWalk } from './person.js';
 import { fenster } from './fensterlicht.js';
 
@@ -490,10 +491,10 @@ export function buildRewe(scene, world, { vehicles, carry, rng = Math.random }) 
   return {
     cars: order.length,
     update(dt) {
-      // Uhr am Anbau in Echtzeit
+      // Uhr am Anbau nach der Spielzeit
       if ((clockT -= dt) <= 0) {
         clockT = 1;
-        const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, h = (d.getHours() % 12) + m / 60;
+        const m = (zeit.stunde % 1) * 60, h = zeit.stunde % 12; // Spielzeit (zeit.js), wie die Uhr im HUD
         hands[0].rotation.z = -(h / 12) * Math.PI * 2; hands[1].rotation.z = -(m / 60) * Math.PI * 2; // im Uhrzeigersinn von Norden gesehen
       }
       const tt = performance.now() / 1000;

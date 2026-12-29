@@ -9,8 +9,8 @@
 // unterwegs ist –, mitgehen, am Holzstoß mit E anzünden, bevor es die anderen tun, oder die Fackel danach hineinwerfen.
 //
 // Alle Figuren sind reine Funktionen der Uhr (abend() = echte Sekunden seit 17:00): Alle Spieler:innen sehen denselben
-// Zug, wer dazukommt, steigt mittendrin ein, und nichts kann hängen bleiben. Verkehr hält vor dem Zug (npc.update wird
-// so lange ersetzt), um stehende Fahrzeuge gehen die Leute herum. Die Fackeln sind ein einziges Points-Objekt (Flamme
+// Zug, wer dazukommt, steigt mittendrin ein, und nichts kann hängen bleiben. Verkehr hält vor dem Zug (vehicles.js:
+// UMZUEGE), um stehende Fahrzeuge gehen die Leute herum. Die Fackeln sind ein einziges Points-Objekt (Flamme
 // und Lichthof), von weitem als Lichterkette zu sehen; echtes Licht wirft nur eine, die eigene oder die nächste.
 // Schnittstelle (ctx.braeuche.get('fackelumzug')): KISTE, t, zieht, kiste (gibt es noch Fackeln?), schluss() = Ende des
 // Zugs, abstand(x, z) zur nächsten Figur; Ereignis quests.emit('fackelfeuer', { angezuendet }).
@@ -22,6 +22,8 @@ import { mat, box, canvasTex } from '../bauteile.js';
 import { P as KIGA } from '../kindergarten-site.js';
 import { FEUER, ZUENDEN, Weg, abend, ringweg } from '../scheibenfeuer.js';
 import { zeit } from '../zeit.js';
+import { UMZUEGE } from '../vehicles.js';
+import { backen, figurBacken } from './_figur-backen.js';
 import { rng } from '../world.js';
 import { umZeit } from '../uhrzeit.js';
 
@@ -54,9 +56,11 @@ const WACHS = new THREE.CylinderGeometry(0.038, 0.03, 0.2, 7).translate(0, 0.47,
 const TELLER = new THREE.CylinderGeometry(0.075, 0.06, 0.014, 10).translate(0, 0.16, 0); // Tropfschutz
 const SPITZE = 0.6;
 const stab = mat(0x9a7a50), wachs = mat(0xb9762f), teller = mat(0xe8dfc6);
+let fackelGeo = null; // Stab, Wachs und Tropfschutz als ein Mesh für alle Fackeln
 function fackel() {
+  if (!fackelGeo) { const g = new THREE.Group(); for (const [geo, m] of [[HOLZ, stab], [WACHS, wachs], [TELLER, teller]]) g.add(new THREE.Mesh(geo, m)); fackelGeo = backen(g); }
   const g = new THREE.Group();
-  for (const [geo, m] of [[HOLZ, stab], [WACHS, wachs], [TELLER, teller]]) g.add(new THREE.Mesh(geo, m));
+  g.add(new THREE.Mesh(fackelGeo.geometry, fackelGeo.material));
   return g;
 }
 let eigene = null; // Spitze der Fackel in der Hand der Spieler:in
@@ -157,7 +161,7 @@ function figur(rand, art) {
     for (const y of [1.02, 1.36]) teil(m, streif, 0.615, 0.06, 0.365, 0, y, 0);
     for (const a of [m.armL, m.armR]) teil(a, streif, 0.19, 0.05, 0.19, 0, -0.5, 0);
     for (const l of [m.legL, m.legR]) { l.children[0].material.color.setHex(0x1a2036); teil(l, streif, 0.25, 0.05, 0.25, 0, -0.55, 0); }
-    return m;
+    return figurBacken(m); // 21 Leute im Zug: je fünf Meshes statt zwölf und mehr
   }
   const m = buildPerson(rand), c = mat(MUETZEN[Math.floor(rand() * MUETZEN.length)]), s = mat(MUETZEN[Math.floor(rand() * MUETZEN.length)]);
   m.hair.visible = false;
@@ -166,7 +170,7 @@ function figur(rand, art) {
   teil(m, s, 0, 0, 0, 0, 2.2, 0, KUGEL);
   teil(m, s, 0.44, 0.13, 0.4, 0, 1.63, 0);                      // Schal
   if (art === 'kind') { m.head.scale.setScalar(1.2); m.scale.setScalar(0.62 + rand() * 0.12); }
-  return m;
+  return figurBacken(m);
 }
 
 export default function (ctx) {
@@ -264,14 +268,14 @@ export default function (ctx) {
 
   // ---------- Feste ----------
   const T1730 = 17.5, T1810 = 18 + 10 / 60;
-  feste.melde({ id: 'fackelumzug', name: 'Fackelumzug', jahreszeit: 'winter', von: 17, bis: 18.25, ort: { x: KISTE[0], z: KISTE[1], name: 'Halle Bamlach' },
+  feste.melde({ id: 'fackelumzug', name: 'Fackelumzug', ruf: 'De Fackelumzug', jahreszeit: 'winter', von: 17, bis: 18.25, ort: { x: KISTE[0], z: KISTE[1], name: 'Halle Bamlach', ruf: 'Halle z Bamlach' },
     ansage: `Hüt Obe goht de Fackelumzug zum Schibefüür! ${umZeit(17)[0].toUpperCase()}${umZeit(17).slice(1)} trifft mer sich an de Halle, ${umZeit(T1730)} laufe mir los. Fackle git\'s bi de Füürwehr, d Chinder laufe vorne mit!` });
-  feste.melde({ id: 'fasnachtsfeuer', name: 'Fasnachtsfeuer mit Scheibenschlagen', jahreszeit: 'winter', von: T1810, bis: 24, ort: { x: FEUER[0], z: FEUER[1], name: 'Schibefüür-Platz' },
+  feste.melde({ id: 'fasnachtsfeuer', name: 'Fasnachtsfeuer', ruf: 'S Schibefüür', jahreszeit: 'winter', von: T1810, bis: 24, ort: { x: FEUER[0], z: FEUER[1], name: 'Schibefüür-Platz' },
     ansage: `S Schibefüür wird azündet, ${umZeit(T1810)} uff em Schibefüür-Platz hinterm Grillplatz! Bis Mitternacht fliege d Schiibe ins Tal, un am Zelt git\'s Würscht un heiße Punsch!` });
 
   // ---------- Ablauf ----------
   let on = jahreszeit?.key === 'winter', T = abend(), Tvor = T, redeT = 2, gezaehlt = -1;
-  const p1 = [0, 0], p2 = [0, 0], gehalten = new Set(), o3 = new THREE.Object3D(), v3 = new THREE.Vector3(), hoch = new THREE.Vector3(0, 1, 0), nah = [];
+  const p1 = [0, 0], p2 = [0, 0], o3 = new THREE.Object3D(), v3 = new THREE.Vector3(), hoch = new THREE.Vector3(0, 1, 0), nah = [];
   const kisteOffen = () => on && T >= KISTE_VON && T < KISTE_BIS;
   const zieht = () => on && T >= ABMARSCH && T < ANKUNFT;
   const hatFackel = () => carry.has('fackel');
@@ -362,17 +366,10 @@ export default function (ctx) {
     return (p.ab += (soll - p.ab) * Math.min(1, dt * 4));
   }
 
-  // Verkehr: Wer auf den Zug zufährt, hält an und wartet, bis er vorbei ist
-  const halt = (v) => (dt) => { // eigene Steuerung, solange der Zug vorbeigeht (vehicles.js: npc.update)
-    v.speed = Math.max(0, v.speed - 9 * dt);
-    v.steer *= 0.9;
-    v.x += v.fx * v.speed * dt;
-    v.z += v.fz * v.speed * dt;
-  };
-  function frei(v) {
-    if (v.npc?.haltFackel) { delete v.npc.update; delete v.npc.haltFackel; }
-    gehalten.delete(v);
-  }
+  // Verkehr: Wer auf den Zug zufährt, hält an und wartet, bis er vorbei ist; dahinter zuckelt man hinterher. Die
+  // Leute des Zugs sind Stützpunkte für die Verkehrs-KI und den Bus (vehicles.js: UMZUEGE)
+  const strasse = [];
+  UMZUEGE.add(strasse);
   // Solange Leute am Feuer stehen (und schon, bevor sie kommen), drehen Traktoren und Räder auf den Feldwegen vorher um
   function sperre() {
     if (!on || T < 230 || T > 3100) return;
@@ -390,24 +387,15 @@ export default function (ctx) {
   function verkehr() {
     sperre();
     const aktiv = on && T > AUFSTELLEN && T < ANKUNFT + 10;
-    nah.length = 0;
-    if (!aktiv) { for (const v of gehalten) frei(v); return; }
-    for (const v of vehicles) {
-      let vor = false, dicht = false;
+    nah.length = strasse.length = 0;
+    if (!aktiv) return;
+    for (const p of leute) if (p.hier) { const q = (p.pt ||= [0, 0]); q[0] = p.x; q[1] = p.z; strasse.push(q); }
+    for (const v of vehicles) { // Fahrzeuge in der Nähe: Die Leute gehen um sie herum (ausweichen)
       for (const p of leute) {
         if (!p.hier) continue;
-        const dx = p.x - v.x, dz = p.z - v.z, d2 = dx * dx + dz * dz;
-        if (d2 > 400) continue;
-        dicht = true;
-        if (d2 < 256 && dx * v.fx + dz * v.fz > -1.5) { vor = true; break; }
+        const dx = p.x - v.x, dz = p.z - v.z;
+        if (dx * dx + dz * dz < 400) { nah.push(v); break; }
       }
-      if (dicht) nah.push(v);
-      const n = v.npc;
-      if (vor && n?.graph && !n.update && !v.remote) {
-        n.haltFackel = true;
-        n.update = halt(v);
-        gehalten.add(v);
-      } else if (gehalten.has(v) && (!vor || !n?.haltFackel)) frei(v);
     }
   }
 

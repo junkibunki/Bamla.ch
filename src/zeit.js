@@ -23,9 +23,11 @@
 //
 // Zum Testen: ?zeit=22.5 in der Adresse hält die Uhr auf 22:30 fest; in der Konsole zeit.fest(22.5) bzw.
 // game.zeit.fest(22.5), zeit.fest(null) lässt sie wieder laufen. zeit.tempo = 60 lässt die Uhr 60-mal so schnell
-// laufen (ein Tag in 3 Minuten, nur bei einem selbst).
+// laufen (ein Tag in 3 Minuten, nur bei einem selbst), zeit.ab(13.5) stellt die Uhr auf 13:30 und lässt sie von dort
+// weiterlaufen (auch der Spieltag zählt dann mit).
 export const TAG_MS = 3 * 60 * 60 * 1000;
-export const spieltag = (now = Date.now()) => Math.floor(now / TAG_MS);
+let lief = 0; // Millisekunden, die der Zeitraffer der echten Uhr voraus ist
+export const spieltag = (now = Date.now() + lief) => Math.floor(now / TAG_MS); // lief: Zeitraffer (zeit.tempo), sonst 0
 
 export const SONNENLAUF = { fruehling: [6.75, 19.25], sommer: [5.5, 21.5], herbst: [6.75, 19.25], winter: [8, 17] };
 export const DAEMMERUNG = 1;            // Spielstunden nach Untergang / vor Aufgang, bis es ganz dunkel bzw. hell ist
@@ -60,7 +62,7 @@ function horizont(h, key) {
 const nachtBei = (hz) => { const k = Math.min(1, Math.max(0, (0.25 - hz) / (0.25 + DAEMMERUNG))); return k * k * (3 - 2 * k); };
 
 const wuensche = new Map();
-let festH = null, versatz = 0, zuletzt = 0, lief = 0, hud = null, hudText = '';
+let festH = null, versatz = 0, zuletzt = 0, hud = null, hudText = '';
 {
   const q = typeof location !== 'undefined' ? parseFloat(new URLSearchParams(location.search).get('zeit')) : NaN;
   if (Number.isFinite(q)) festH = mod24(q);
@@ -87,6 +89,16 @@ export const zeit = {
     return this.text();
   },
   get festgehalten() { return festH; },
+
+  // Uhr auf eine Spielstunde stellen und von dort weiterlaufen lassen (nur bei einem selbst, zum Ausprobieren)
+  ab(stunde) {
+    festH = null;
+    this.update(this.jahreszeit);
+    lief += this.dauer(this.echt, mod24(+stunde));
+    this.update(this.jahreszeit);
+    this.sofort();
+    return this.text();
+  },
 
   // Wünsche ohne Übergang gelten lassen (Tests, jahreszeit.setNacht)
   sofort() {

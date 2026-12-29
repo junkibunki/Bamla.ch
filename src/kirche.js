@@ -6,6 +6,7 @@
 // Dazu ein Pfarrer, der seine Runde über den Friedhof zur Krippe dreht und Spieler anspricht.
 import * as THREE from 'three';
 import { laterne } from './nachtlicht.js';
+import { zeit } from './zeit.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildPerson, animateWalk } from './person.js';
 import { buildInterior } from './kirche-innen.js';
@@ -247,7 +248,7 @@ function roundArch(w, h) {
   return new THREE.ShapeGeometry(s, 12);
 }
 
-// ---------- Turmuhr (zeigt die echte Uhrzeit) ----------
+// ---------- Turmuhr (zeigt die Spielzeit, zeit.js) ----------
 const clocks = [];
 function buildClock(parent, x, y, z, nx, nz) {
   const g = new THREE.Group();
@@ -276,7 +277,7 @@ function buildClock(parent, x, y, z, nx, nz) {
   clocks.push({ hour, minute });
 }
 function tickClocks() {
-  const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, h = (d.getHours() % 12) + m / 60;
+  const m = (zeit.stunde % 1) * 60, h = zeit.stunde % 12; // Spielzeit (zeit.js), wie die Uhr im HUD
   for (const c of clocks) {
     c.hour.rotation.z = (-h / 12) * Math.PI * 2;
     c.minute.rotation.z = (-m / 60) * Math.PI * 2;
@@ -1014,6 +1015,6 @@ export function buildKirche(scene, world, player) {
   buildCemetery(scene, world, mats);
   buildKrippe(scene, world, mats);
   tickClocks();
-  setInterval(tickClocks, 10000);
+  setInterval(tickClocks, 2000); // nachts läuft die Spieluhr schnell
   return { pfarrer: new Pfarrer(scene, player), innen };
 }

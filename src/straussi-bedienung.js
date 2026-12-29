@@ -250,6 +250,7 @@ export class Bedienung {
     this.pool = [];
     this.run = null;
     this.hud = document.createElement('div');
+    this.hud.id = 'schicht-hud'; // Lage mit Touch-Knöpfen: style.css
     this.hud.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:150px;background:#1d2633d0;border-radius:8px;padding:8px 14px;font-size:14px;text-align:center;pointer-events:none;text-shadow:0 1px 2px #000a;min-width:min(320px,calc(100% - 32px))';
     this.hud.hidden = true;
     document.body.append(this.hud);

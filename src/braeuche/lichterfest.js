@@ -669,8 +669,8 @@ export default function (ctx) {
   }
 
   // ================= Kalender =================
-  ctx.feste.melde({ id: 'lichterfest', name: 'Lichterfest im Kurpark', jahreszeit: 'sommer', von: VON, bis: BIS,
-    ort: { x: 203.5, z: -1481, name: 'Liechterusgab im Kurpark' },
+  ctx.feste.melde({ id: 'lichterfest', name: 'Lichterfest', ruf: 'S Liechterfescht', jahreszeit: 'sommer', von: VON, bis: BIS,
+    ort: { x: 203.5, z: -1481, name: 'Lichter-Ausgabe im Kurpark', ruf: 'Liechterusgab im Kurpark z Bellinge' },
     ansage: `Hüt Obe isch Liechterfescht im Kurpark z Bellinge! ${umZeit(VON).replace(/^a/, 'A')} goht s los mit Musik, Wurscht un Schorle, `
       + `un wer hilft, darf Liechtli ufstelle un azünde. ${umZeit(22.5).replace(/^a/, 'A')} un nomol am ${uhrzeit(23.5)} git s e großes Füürwerk!` });
 

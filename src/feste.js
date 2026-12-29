@@ -3,10 +3,11 @@
 // am Abend; der Ausrufer (braeuche/ausrufer.js) läuft durchs Dorf und kündigt an, was als Nächstes kommt.
 //
 // Ein Brauch meldet sein Fest beim Einrichten an: ctx.feste.melde({
-//   id, name,                       // 'fackelumzug', 'Fackelumzug'
+//   id, name, ruf?,                 // 'fackelumzug', 'Fackelumzug'; ruf: wie der Ausrufer das Fest nennt („De Fackelumzug“)
 //   jahreszeit,                     // 'winter' | ['winter', 'fruehling'] | ohne Angabe: das ganze Jahr
 //   von, bis,                       // Spielstunden 0 … 24, z. B. 17.5 und 18.5; bis < von geht über Mitternacht
-//   ort: { x, z, name },            // Treffpunkt (Minimap, Ausrufer: „an de Halle“)
+//   ort: { x, z, name, ruf? },      // Treffpunkt (Minimap); name: kurz, Hochdeutsch (Meldungen, Dorfpass), ruf: wie der
+//                                   // Ausrufer den Ort nennt (Alemannisch, ohne Angabe name)
 //   ansage,                         // was der Ausrufer ruft, Alemannisch, mit Uhrzeit in Worten
 // })
 // und fragt dann jeden Frame oder per Ereignis:

@@ -287,6 +287,23 @@ function forkliftMesh(color) {
   return g;
 }
 
+// Umzüge und Menschenmengen auf der Fahrbahn (braeuche/: Bohnewaggis, Fackelumzug): Jeder Brauch trägt einmal eine Liste
+// von Stützpunkten [x, z] ein und pflegt sie jeden Frame (leer = niemand unterwegs). Die Verkehrs-KI hält davor an und
+// zuckelt hinter dem Zug her (obstacles unten), der Linienbus ebenso (bus.js: traffic).
+export const UMZUEGE = new Set();
+export const UMZUG = { npc: {} }; // Platzhalter als Hindernis
+UMZUG.npc.blocker = UMZUG;        // steht nicht zum Überholen an
+// → Abstand, in dem ein stehendes Hindernis vor dem Fahrzeug liegt, oder null
+function umzugVor(x, z, fx, fz, halfLen) {
+  let bd = 900, bx = 0, bz = 0;
+  for (const liste of UMZUEGE) for (const [sx, sz] of liste) { const d = (sx - x) ** 2 + (sz - z) ** 2; if (d < bd) { bd = d; bx = sx; bz = sz; } }
+  if (bd >= 900) return null;
+  const d = Math.sqrt(bd), vor = (bx - x) * fx + (bz - z) * fz;
+  if (vor < -halfLen - 1.5) return null;                       // der Zug ist hinter dem Fahrzeug: weiterfahren
+  if (d < 7.5 + halfLen) return halfLen + 1.2;                 // neben dem Zug: stehen bleiben, bis er vorbei ist
+  return vor > d * 0.25 ? Math.max(halfLen + 1.5, vor - 8.5) : null; // auf den Zug zu: davor anhalten bzw. hinterherzuckeln
+}
+
 export const KINDS = {
   car:     { halfLen: 2.2, halfW: 1.0, wheelbase: 2.6, maxSpeed: 48, accel: 11, brake: 22, rev: 10, circles: [1.3, -1.3], r: 1.0, npcSpeed: 14, camDist: 8.5, mesh: carMesh },
   tractor: { halfLen: 1.9, halfW: 1.1, wheelbase: 2.1, maxSpeed: 11, accel: 3.5, brake: 10, rev: 4, circles: [0.8, -0.9], r: 1.1, npcSpeed: 7, camDist: 9, mesh: tractorMesh },
@@ -561,6 +578,11 @@ export class Vehicle {
       if (o.trailer) list.push({ o, x: o.trailer.x, z: o.trailer.z, hw: 1.05, hl: TRAILER_HALF, h: o.trailer.heading, v: o.speed });
     }
     if (player && !player.car) list.push({ o: player, x: player.pos.x, z: player.pos.z, hw: 0.4, hl: 0.4, h: this.heading, v: 0 });
+    const a = this.npc && UMZUEGE.size ? umzugVor(this.x, this.z, this.fx, this.fz, this.k.halfLen) : null;
+    if (a != null) {
+      list.push({ o: UMZUG, x: this.x + this.fx * a, z: this.z + this.fz * a, hw: 3, hl: 0.3, h: this.heading, v: 0 });
+      this.npc.wait = 0; // nicht nach 10 s „durch“ den Zug hindurch
+    }
     return list;
   }
 

@@ -98,6 +98,7 @@ export default function (ctx) {
 
   // ---------- Anzeige ----------
   const hud = document.createElement('div');
+  hud.id = 'platz-hud'; // Lage mit Touch-Knöpfen: style.css
   hud.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:150px;background:#1d2633d0;border-radius:8px;padding:8px 14px;font-size:14px;text-align:center;pointer-events:none;text-shadow:0 1px 2px #000a;min-width:min(320px,calc(100% - 32px));box-sizing:border-box;max-width:calc(100% - 32px)';
   hud.hidden = true;
   document.body.append(hud);

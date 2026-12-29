@@ -2,7 +2,7 @@
 // Außen nach den Fotos von Wikimedia Commons („Bad Bellingen – St. Leodegar 1–13“) und LoD2: hellgelber Putz mit
 // lachsroten Lisenen, Rahmenfeldern, Gesimsen und Fenstergewänden; Westturm vor dem Giebel in drei Geschossen –
 // Rundbogenportal mit Oberlicht, Glasvordach und Laternen, Ochsenaugen; Nische mit der Immaculata; Glockengeschoss
-// mit Schallläden und drei Zifferblättern (gehen nach der echten Uhr); grüne Kupferhaube mit Gaupen, Zwiebel, Kugel,
+// mit Schallläden und drei Zifferblättern (gehen nach der Spielzeit); grüne Kupferhaube mit Gaupen, Zwiebel, Kugel,
 // Kreuz, Stern und Mond. Schiff mit Rundbogenfenstern (Wabenverglasung), Biberschwanzdach, Dachluken, Rinnen;
 // Chor mit 3/8-Schluss, Spitzbogenfenstern, Blendbogen und niedrigen Strebepfeilern; Sakristei unter Schleppdach.
 // Innen nach den Commons-Innenaufnahmen: weißer Saal mit Stuckdecke und Voute, rote Läufer, helle Eichenbänke,
@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvasTex } from './bauteile.js';
+import { zeit } from './zeit.js';
 import { F, FL, FC, EAVE, RIDGE, PITCH, EAVE_C, TOWER, NAVE, CHOIR, SACRISTY, insideRing } from './leodegar-site.js';
 import { fenster } from './fensterlicht.js';
 
@@ -672,9 +673,9 @@ function statue(X, a, y, b, h, robe, stars) {
   if (stars) for (let i = 0; i < 12; i++) { const t = (i / 12) * Math.PI * 2; X.add('gold', new THREE.OctahedronGeometry(0.04 * k).translate(a, y + 2.0 * k + Math.cos(t) * 0.26 * k, b + Math.sin(t) * 0.26 * k)); }
 }
 
-// Uhrzeiger nach der echten Uhrzeit
+// Uhrzeiger nach der Spielzeit (zeit.js)
 function setClocks(hands) {
-  const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60, h = (d.getHours() % 12) + m / 60;
+  const m = (zeit.stunde % 1) * 60, h = zeit.stunde % 12; // Spielzeit (zeit.js), wie die Uhr im HUD
   for (const { hour, minute } of hands) { hour.rotation.z = -(h / 12) * Math.PI * 2; minute.rotation.z = -(m / 60) * Math.PI * 2; }
 }
 

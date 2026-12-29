@@ -7,7 +7,7 @@ export default {
   verein: 'narren',
   board: { id: 'narrenbrunnen', name: 'Aushang am Narrenbrunnen', x: 351.8, z: -1455.2, heading: -1.25, style: 'brett' },
   text: 'Schmutzige Dunschdig! Die Narrenzunft Bogdemolli zieht im Nachthemd vom Narrenbrunnen zum Rathaus. Ab 18:30 Uhr '
-    + '(Spielzeit) gibt es am Brunnen Nachthemd, Zipfelmütze und Lärmgerät, um 18:45 Uhr geht es los. Mach Lärm im Takt der '
+    + 'gibt es am Brunnen Nachthemd, Zipfelmütze und Lärmgerät, um 18:45 Uhr geht es los. Mach Lärm im Takt der '
     + 'Trommeln, bis in den Häusern die Lichter angehen, und hol mit den Narren den Bürgermeister aus dem Bett: Er soll den '
     + 'Rathausschlüssel herausgeben! Wer spät dran ist, stößt einfach unterwegs oder am Rathaus dazu (bis etwa 19:40 Uhr).',
   goal: 'Mit den Hemdglunki das Rathaus besetzen',

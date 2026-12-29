@@ -473,3 +473,38 @@ body.editing #lauf { display: none; }
 #glunki .gb i { display: block; height: 100%; background: #ffb03a; }
 body.editing #glunki { display: none; }
 @media (max-width: 600px) { #glunki { top: 150px; min-width: 200px; } }
+
+/* Meldungen (quests.js): mehrere Zeilen in einer Meldung, die erste führt */
+#quest-toast div b, #quest-toast div span, #quest-toast div small { display: block; }
+#quest-toast div small { font-size: 13px; line-height: 1.35; opacity: .88; margin-top: 3px; }
+@media (max-width: 600px) { #quest-toast div { font-size: 13.5px; padding: 6px 9px; } #quest-toast div small { font-size: 12px; } }
+
+/* Dorfpass: einklappbare Abschnitte (quests.js: ordnePass) */
+#quest-panel .qklappe { background: #0004; color: #fff; border-radius: 6px; margin-bottom: 6px; overflow: hidden; }
+#quest-panel .qkkopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; background: none; color: inherit; text-align: left; font-size: 13px; border-radius: 0; }
+#quest-panel .qkkopf:hover { background: #fff1; }
+#quest-panel .qkkopf span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#quest-panel .qkkopf i { font-style: normal; flex: none; }
+#quest-panel .qklappe > :not(.qkkopf) { margin: 2px 8px 8px; }
+#quest-panel .qklappe .qdorf { background: none; padding: 0; }
+#quest-panel [hidden] { display: none; }
+#quest-panel .qfest span:not(:empty)::before { content: ' – '; }
+@media (max-width: 600px) { #quest-panel .qfest span { display: block; } #quest-panel .qfest span:not(:empty)::before { content: none; } #quest-panel .qfest time { width: 74px; } }
+
+/* Lauf- und Umzugsanzeige (#lauf, #glunki) stehen oben in der Mitte: die Aufgabenliste rückt darunter */
+body:not(.touch):has(#lauf:not([hidden])) #quest-track, body:not(.touch):has(#glunki:not([hidden])) #quest-track { top: 100px; }
+#lauf, #glunki { z-index: 9; } /* unter Dorfpass, Aushang und Vollbildkarte */
+/* Mit Touch-Knöpfen: Lauf- und Umzugsanzeige rechts unter die Knopfleiste (links liegen Karte und „Steuerung“), die
+   Aufgabenliste darunter; die Anzeigen unten (Fasnacht, Bunter Abend, Straußi-Schicht, Platzwart:in, Gärtner:in) über Stick und Knöpfe */
+@media (orientation: portrait) {
+  body.touch #lauf, body.touch #glunki { top: 132px; left: auto; right: 8px; transform: none; min-width: 0; max-width: min(250px, 62vw); }
+  body.touch:has(#lauf:not([hidden])) #quest-track { top: 262px; }
+  body.touch:has(#glunki:not([hidden])) #quest-track { top: 206px; }
+  body.touch #fasnacht-hud, body.touch #abend-hud, body.touch #schicht-hud, body.touch #platz-hud, body.touch #gaertner-hud { bottom: 300px !important; width: auto !important; min-width: 0 !important; max-width: 92vw; box-sizing: border-box; white-space: normal !important; font-size: 13px !important; }
+}
+@media (orientation: landscape) {
+  body.touch #fasnacht-hud, body.touch #abend-hud, body.touch #schicht-hud, body.touch #platz-hud, body.touch #gaertner-hud { bottom: auto !important; top: 56px; width: auto !important; min-width: 0 !important; max-width: 46vw; box-sizing: border-box; white-space: normal !important; font-size: 12.5px !important; padding: 5px 10px !important; }
+}
+/* Aufgabenliste mit Touch-Knöpfen: je Aufgabe höchstens zwei Zeilen, damit das Bild frei bleibt */
+body.touch #quest-track div { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (orientation: landscape) { body.touch #quest-toast { width: min(430px, calc(100% - 430px)); } body.touch #quest-toast div { font-size: 13px; padding: 5px 9px; } body.touch #quest-toast div small { font-size: 11.5px; } }

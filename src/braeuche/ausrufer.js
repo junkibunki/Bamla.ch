@@ -121,14 +121,15 @@ function schellen(v) {
 }
 
 // ---------- Texte ----------
-const ortName = (f) => f.ort?.name || 'z\'Bamlach';
+const ortName = (f) => f.ort?.ruf || f.ort?.name || 'z\'Bamlach'; // gesprochen: Alemannisch (ort.ruf), Meldungen und Dorfpass: ort.name
+const rufName = (f, mitten) => (f.ruf ? (mitten ? f.ruf.replace(/^./, (c) => c.toLowerCase()) : f.ruf) : f.name); // gesprochen: mit Artikel, Alemannisch
 const minuten = (m) => (m < 1.5 ? 'gliich' : m < 90 ? `in öbbe ${Math.round(m)} Minute` : `in öbbe ${Math.round(m / 60)} Stund`);
 // nennt die Ansage den Ort schon (z. B. „Halle“)? Ortsnamen allein zählen nicht
-const nenntOrt = (a, ort) => a.includes(ort) || ort.split(/[^\p{L}]+/u).some((w) => w.length > 4 && !['Bamlach', 'Bellingen', 'Rheinweiler'].includes(w) && a.includes(w));
+const nenntOrt = (a, ort) => !ort || a.includes(ort) || ort.split(/[^\p{L}]+/u).some((w) => w.length > 4 && !['Bamlach', 'Bellingen', 'Rheinweiler'].includes(w) && a.includes(w));
 const ansageText = (f, laeuft) => {
-  if (laeuft) return `Bekanntmachung! ${f.name} isch grad im Gang! Treffpunkt: ${ortName(f)}. Chömmet alli!`;
+  if (laeuft) return `Bekanntmachung! ${rufName(f)} isch grad im Gang! Treffpunkt: ${ortName(f)}. Chömmet alli!`;
   const a = f.ansage || `${umZeit(f.von).replace(/^./, (c) => c.toUpperCase())}: ${f.name}!`;
-  return `Bekanntmachung! ${a}${f.ort?.name && !nenntOrt(a, f.ort.name) ? ` Treffpunkt: ${f.ort.name}.` : ''}`;
+  return `Bekanntmachung! ${a}${f.ort?.name && !nenntOrt(a, f.ort.name) && !nenntOrt(a, f.ort.ruf) ? ` Treffpunkt: ${ortName(f)}.` : ''}`;
 };
 function stundenruf(ort, n) {
   const m = Math.round(zeit.stunde * 60) % 60, voll = m <= 5 || m >= 55, h = zeit.stunde;
@@ -261,8 +262,8 @@ class Ausrufer {
   auskunft() {
     const { feste } = this.ctx, bald = feste.heute().sort((a, b) => feste.stundenBis(a.id) - feste.stundenBis(b.id)).slice(0, 3);
     this.schellt = false; this.ruft = null; this.t = SCHELLEN;
-    this.rede = bald.map((f, i) => [feste.laeuft(f.id) ? `${f.name} isch grad im Gang: ${ortName(f)}! Gang gli ane!`
-      : `${i ? 'Un denno' : 'Solli! As Nächschts chunnt'}: ${f.name}, ${umZeit(f.von)}, ${minuten(feste.minutenBis(f.id))}. Treffpunkt: ${ortName(f)}.`, i ? 5 : 5.5]);
+    this.rede = bald.map((f, i) => [feste.laeuft(f.id) ? `${rufName(f)} isch grad im Gang, Treffpunkt: ${ortName(f)}! Gang gli ane!`
+      : `${i ? 'Un denno' : 'Solli! As Nächschts chunnt'}: ${rufName(f, true)}, ${umZeit(f.von)}, ${minuten(feste.minutenBis(f.id))}. Treffpunkt: ${ortName(f)}.`, i ? 5 : 5.5]);
     if (!bald.length) this.rede = [[`Solli! ${stundenruf(this.ort, 0)} Feschte stöhn grad keini aa.`, 5]];
     this.ruht = this.rede.reduce((s, r) => s + r[1], 0.5);
     this.redet = 0;
@@ -330,7 +331,7 @@ export default function (ctx) {
     if (!f?.ort) return;
     wahl = id;
     karte();
-    quests.toast(`📯 Auf der Karte: ${f.name}, ${ortName(f)} (${feste.laeuft(id) ? 'läuft gerade' : `${ziffern(f.von)} Uhr, ${dauer(feste.minutenBis(id))}`})`, 6);
+    quests.toast(`📯 Auf der Karte: ${f.name}, ${f.ort.name} (${feste.laeuft(id) ? 'läuft gerade' : `${ziffern(f.von)} Uhr, ${dauer(feste.minutenBis(id))}`})`, 6);
   };
   const figuren = RUNDEN.map((r) => { const a = new Ausrufer(ctx, r); a.ziel = ziel; return a; });
 
@@ -360,8 +361,8 @@ export default function (ctx) {
     for (const id of lief) if (!feste.laeuft(id)) lief.delete(id); // Jahreszeit gewechselt
     if (!bald.length && !jetzt.length) return;
     try { localStorage.setItem(STORE, JSON.stringify(gemeldet)); } catch { /* voll oder gesperrt */ }
-    const name = (f) => `${f.name}${f.ort?.name ? `, Treffpunkt ${f.ort.name}` : ''}`;
-    if (jetzt.length) quests.toast(`📯 Jetzt: ${jetzt.map(name).join(' · ')}`, 6);
+    const name = (f) => `${f.name}${f.ort?.name ? ` – Treffpunkt: ${f.ort.name}` : ''}`;
+    for (const f of jetzt) quests.toast(`📯 Jetzt: ${name(f)}`, 6); // mehrere stehen zusammen in einer Meldung (quests.toast)
     for (const f of bald) { const m = Math.round(feste.minutenBis(f.id)); quests.toast(`📯 ${m > 1 ? `In ${m} Minuten` : 'Gleich'}: ${name(f)}`, 6); }
   }
 
@@ -371,7 +372,7 @@ export default function (ctx) {
     if (!heute.length) box.append(el('div', 'qsmall', 'In dieser Jahreszeit steht gerade kein Fest im Kalender.'));
     for (const f of heute) {
       const an = feste.laeuft(f.id), row = el('div', 'qfest' + (an ? ' an' : '')), info = el('div');
-      info.append(el('b', null, f.name), el('span', null, f.ort?.name ? ` – ${f.ort.name}` : ''));
+      info.append(el('b', null, f.name), el('span', null, f.ort?.name ?? ''));
       row.append(el('time', null, `${ziffern(f.von)}–${ziffern(f.bis)}`), info, el('em', null, an ? 'läuft gerade' : dauer(feste.minutenBis(f.id))));
       box.append(row);
     }

@@ -6,7 +6,7 @@
 // Türen Pause und fährt dann um die Schleife als Linie nach Rheinweiler zurück.
 // Mitfahren: E bei offenen Türen (einsteigen/aussteigen), während der Fahrt E = Haltewunsch.
 import * as THREE from 'three';
-import { Vehicle } from './vehicles.js';
+import { Vehicle, UMZUEGE, UMZUG } from './vehicles.js';
 import { buildPerson } from './person.js';
 import { BUS_STOP } from './museum.js';
 import { BUS_STOP_RW } from './bahnhof-site.js';
@@ -335,6 +335,11 @@ export class BusLine {
     for (const o of vehicles) {
       add(o, o.x, o.z, o.k.halfLen, o.k.halfW, o.heading, o.speed);
       if (o.trailer) add(o.trailer, o.trailer.x, o.trailer.z, 2, 1.05, o.trailer.heading, o.speed);
+    }
+    for (const liste of UMZUEGE) for (const [x, z] of liste) { // Umzug auf der Strecke: davor halten, hinterherzuckeln
+      if (Math.abs(x - this.car.x) > 80 || Math.abs(z - this.car.z) > 80) continue;
+      const q = t.route.locate(x, z, t.s - 4, t.s + 60);
+      if (q && Math.abs(q.off) < 6 && q.s - t.s > 0) { list.push({ o: UMZUG, d: Math.max(5, q.s - t.s - 6), off: this.lane, hl: 1, hw: 3, v: 0, foot: true }); t.blockT = 0; }
     }
     return list;
   }

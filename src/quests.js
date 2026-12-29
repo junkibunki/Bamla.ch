@@ -174,7 +174,10 @@ export class Quests {
     this.unlockFns = new Map();
     this.open = null; // geöffneter Aushang oder 'pass'
     this.toasts = [];
+    this.bild = 0;
     this.passSections = []; // weitere Abschnitte im Dorfpass (Kleidung, Postkarten, Bestenliste …)
+    this.passOffen = new Set(); // aufgeklappte Abschnitte im Dorfpass (ordnePass), bleibt gemerkt
+    try { this.passOffen = new Set(JSON.parse(localStorage.getItem(STORE + '.pass')) || []); } catch { /* leer */ }
     this.extraMarkers = []; // weitere Ziele auf der Minimap (z. B. Dorffest)
 
     // Aushänge: feste und von Aufgaben mitgebrachte, nur wenn eine Aufgabe dort hängt
@@ -300,7 +303,7 @@ export class Quests {
       a.n = (a.n || 0) + 1;
       delete a.run;
       this.handle(d).targetPos = null;
-      this.toast(`✔ Auftrag „${d.title}“ erledigt (${a.n + 1}. Mal) · +${v.punkte} Vereinspunkte${v.dienst ? ' (⭐ Dienst des Tages)' : ''} – am Aushang gibt’s den nächsten`, 6);
+      this.toast(`✔ Auftrag „${d.title}“ erledigt (${a.n + 1}. Mal) · +${v.punkte} Vereinspunkte${v.dienst ? ' (⭐ Dienst des Tages)' : ''} – am Aushang gibt’s den nächsten`, 6, true);
       if (d.repeat.lohn) this.ctx.carry.earn(d.repeat.lohn, `Lohn: ${d.title}`);
       if (v.lohn) this.ctx.carry.earn(v.lohn, 'Doppelter Lohn am Dienst des Tages');
       this.save();
@@ -325,7 +328,9 @@ export class Quests {
     if (r.unlock) { this.unlock(r.unlock.id); parts.push(r.unlock.text); }
     if (r.text) parts.push(r.text);
     this.handle(d).targetPos = null;
-    this.toast(`✔ ${d.title} ${nebenbei ? 'nebenbei ' : ''}erledigt! ${parts.join(' · ')}`, 7);
+    this.toastOhne(`${d.title}: `); // der letzte Schritt im selben Bild ist mit dem Abschluss überholt
+    this.toast(`✔ ${d.title} ${nebenbei ? 'nebenbei ' : ''}erledigt!`, 7, true); // eine Meldung für alles, was es dafür gibt
+    this.toast(parts.join(' · '), 7);
     if (this.level() !== before) this.toast(`Dein Ansehen im Dorf: ${this.level()}`, 6);
     if (defs.length && defs.every((x) => this.state.quests[x.id]?.status === 'done')) {
       this.unlock('dorfpass-voll');
@@ -570,33 +575,109 @@ export class Quests {
       p.append(row);
     }
     for (const fn of this.passSections) fn(p, el);
+    this.ordnePass(p);
     p.append(el('div', 'qfoot', 'J / Esc: schließen'));
+  }
+
+  // Dorfpass übersichtlich halten: Die langen Abschnitte der Module (Titel, Kleidung, Hupe, Lack, Postkarten, Fuhrpark)
+  // klappen ein und zeigen im Kopf nur, was gewählt ist; die Wahl bleibt gemerkt. Reihenfolge: Feste, Vereine,
+  // Auswahlzeilen, Bestenlisten und Dorfziel, Postkarten, Fuhrpark, Jahreszeit.
+  ordnePass(p) {
+    const offen = this.passOffen;
+    const klappe = (key, kopf, els, innen = els) => {
+      const auf = offen.has(key), box = el('div', 'qklappe' + (auf ? ' offen' : '')), btn = el('button', 'qkkopf');
+      btn.append(el('span', null, kopf), el('i', null, auf ? '▾' : '▸'));
+      btn.setAttribute('aria-expanded', auf);
+      btn.addEventListener('click', () => {
+        if (!offen.delete(key)) offen.add(key);
+        try { localStorage.setItem(STORE + '.pass', JSON.stringify([...offen])); } catch { /* privater Modus */ }
+        this.renderPass();
+      });
+      for (const e of els) e.remove();
+      box.append(btn);
+      if (auf) box.append(...innen);
+      return box;
+    };
+    const kinder = [...p.children], hat = (e, c) => e.classList.contains(c), neu = [];
+    for (const e of kinder.filter((e) => hat(e, 'qtitles'))) { // „Kleidung: “ + Knöpfe → Kopf „Kleidung: Waggis-Larve“
+      const label = e.firstChild.textContent.replace(/:\s*$/, ''), an = e.querySelector('button.on')?.textContent;
+      e.firstChild.hidden = true;
+      neu.push(klappe(label, `${label}: ${an ?? '–'} (${e.querySelectorAll('button:not(:disabled)').length - 1} zur Wahl)`, [e]));
+    }
+    neu.push(...kinder.filter((e) => hat(e, 'qrek')), ...kinder.filter((e) => hat(e, 'qdorf') && e.classList.length === 1));
+    const karten = kinder.find((e) => hat(e, 'qcards')), kopf = karten?.previousElementSibling;
+    if (karten && kopf) neu.push(klappe('Postkarten', kopf.textContent, [kopf, karten], [karten]));
+    const fuhr = kinder.find((e) => hat(e, 'qfuhr'));
+    if (fuhr) { const b = fuhr.querySelector('b'); neu.push(klappe('Fuhrpark', b.textContent, [fuhr])); b.hidden = true; }
+    neu.push(...kinder.filter((e) => hat(e, 'qjz')));
+    p.append(...neu); // alles Übrige (Kopf, Feste, Vereine, Unbekanntes) bleibt davor stehen
   }
 
   renderTrack() {
     const t = this.track;
     t.replaceChildren();
     const active = defs.filter((d) => this.running(d) && this.inSeason(d));
-    for (const d of active.slice(0, 4)) { // höchstens vier, der Rest steht im Dorfpass
+    const max = document.body.classList.contains('touch') ? 2 : 4; // höchstens vier (mit Touch-Knöpfen zwei), der Rest steht im Dorfpass
+    for (const d of active.slice(0, max)) {
       const s = this.runde(d) ?? this.state.quests[d.id];
       const row = el('div');
       row.append(el('b', null, d.title), document.createTextNode(' – ' + (d.steps?.[s.step] ?? d.goal ?? d.text)));
       t.append(row);
     }
-    if (active.length > 4) t.append(el('div', null, `+ ${active.length - 4} weitere (J: Dorfpass)`));
+    if (active.length > max) t.append(el('div', null, `+ ${active.length - max} weitere (${max < 4 ? '📜' : 'J:'} Dorfpass)`));
   }
 
-  toast(text, secs = 4) {
-    const e = el('div', null, text);
-    this.toastBox.append(e);
-    this.toasts.push({ e, left: secs });
+  // Meldungen: Was im selben Bild gemeldet wird (und kurz nach einem Abschluss: Verein, Rang, Kleidung, Bestenliste …),
+  // steht als weitere Zeile in derselben Meldung. Höchstens drei Meldungen sind zu sehen (schmal oder flach: zwei), der
+  // Rest rückt nach; dieselbe Meldung kommt nicht doppelt. kopf: Zeile nach oben, Meldung bleibt 0,6 s offen für Weiteres.
+  toast(text, secs = 4, kopf = false) {
+    const now = performance.now(), zeile = (tag) => { const z = el(tag, null, text); z.dataset.text = text; return z; };
+    const gleich = this.toasts.find((t) => t.left > 0.6 && t.texte.includes(text));
+    if (gleich) { // dieselbe Meldung noch einmal: zählen statt stapeln
+      const n = (gleich.mal ||= {}), z = [...gleich.e.children].find((c) => c.dataset.text === text);
+      n[text] = (n[text] || 1) + 1;
+      if (z) z.textContent = `${text} (×${n[text]})`;
+      if (gleich.da) gleich.left = Math.max(gleich.left, Math.min(secs, 3));
+      return;
+    }
+    let t = this.toasts.at(-1);
+    if (t && t.texte.length < 6 && t.left > 0.6 && (t.bild === this.bild || now < t.offenBis)) {
+      if (kopf) { const alt = t.e.firstChild, z = el('small', null, alt.textContent); z.dataset.text = alt.dataset.text; alt.replaceWith(z); t.e.prepend(zeile('b')); } else t.e.append(zeile('small'));
+      t.left = Math.min(14, Math.max(t.left, secs) + 1.5);
+    } else {
+      t = { e: el('div'), left: secs, texte: [], bild: this.bild, offenBis: 0, da: false };
+      t.e.append(zeile(kopf ? 'b' : 'span'));
+      this.toasts.push(t);
+    }
+    t.texte.push(text);
+    if (kopf) t.offenBis = now + 600;
+  }
+  // Zeilen, die mit `anfang` beginnen, aus der Meldung dieses Bilds nehmen
+  toastOhne(anfang) {
+    const t = this.toasts.at(-1);
+    if (!t || t.bild !== this.bild) return;
+    [...t.e.children].forEach((z) => { if (z.dataset.text.startsWith(anfang)) { t.texte.splice(t.texte.indexOf(z.dataset.text), 1); z.remove(); } });
+    if (!t.texte.length) { t.e.remove(); this.toasts.pop(); }
+  }
+  // Meldungen stehen oben, gleich unter der Aufgabenliste und den Anzeigen dort (Lauf, Umzug, Zeit, Chat) – in der
+  // Bildmitte verdecken sie die Sprechblasen. Mit Touch-Knöpfen (Karte und Leiste oben) beginnen sie bei 22 % der Höhe.
+  toastLage() {
+    let unten = 0;
+    for (const id of ['quest-track', 'lauf', 'glunki', 'quest-timer', 'chat']) { const e = document.getElementById(id); if (e && !e.hidden && e.offsetHeight) unten = Math.max(unten, e.getBoundingClientRect().bottom); }
+    const frei = document.body.classList.contains('touch') ? innerHeight * 0.22 : 44, top = `${Math.round(Math.max(frei, unten + 8))}px`;
+    if (this.toastBox.style.top !== top) this.toastBox.style.top = top;
   }
   updateToasts(dt) {
-    for (const t of this.toasts) {
-      t.left -= dt;
+    this.bild = (this.bild || 0) + 1;
+    if (this.toasts.length && this.bild % 20 === 0) this.toastLage(); // die Aufgabenliste kann inzwischen gewachsen sein
+    const max = innerWidth < 600 || innerHeight < 500 ? 2 : 3, eilig = this.toasts.length > max + 1 ? 1.6 : 1; // Stau: schneller durch
+    this.toasts.forEach((t, i) => {
+      if (i >= max) return;
+      if (!t.da) { t.da = true; this.toastLage(); this.toastBox.append(t.e); }
+      t.left -= dt * eilig;
       if (t.left < 0.6) t.e.style.opacity = Math.max(0, t.left / 0.6);
       if (t.left <= 0) t.e.remove();
-    }
+    });
     this.toasts = this.toasts.filter((t) => t.left > 0);
   }
 }

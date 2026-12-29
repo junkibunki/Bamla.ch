@@ -9,7 +9,7 @@ const ZIEL = 150; // Lichter: drei bis vier Stellen aufstellen, oder später ein
 export default {
   id: 'lichterfest', nr: 53, title: 'Lichterfest', board: BOARD_KURPARK,
   verein: 'musik',
-  text: 'Heute Abend ist Lichterfest im Kurpark! Ab 19 Uhr (Spielzeit) werden Hunderte Lichterbecher aufgestellt: an den Wegen, um den '
+  text: 'Heute Abend ist Lichterfest im Kurpark! Ab 19 Uhr werden Hunderte Lichterbecher aufgestellt: an den Wegen, um den '
     + 'Weiher und auf der Wiese. Hol dir an der Lichter-Ausgabe eine Kiste und hilf mit. In der Dämmerung, ab etwa 21:15 Uhr, werden sie '
     + 'angezündet, und auf dem Weiher schwimmen Lichter. Um 22:30 und noch einmal um 23:30 Uhr ist Feuerwerk. Auch wer später kommt, kann '
     + 'helfen: Der Wind bläst immer wieder Lichter aus.',

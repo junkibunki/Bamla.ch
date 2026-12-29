@@ -20,8 +20,8 @@
 // 'heim'), geraet, geweckt (Anzahl), mitgemacht, kopf, meister, naechstesHaus(), BRUNNEN, TUER.
 // Ereignis quests.emit('hemdglunki', { was: 'hemd' | 'geweckt' | 'uebergabe', mitgemacht }).
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildPerson, animateWalk, dressPerson, OUTFITS } from '../person.js';
+import { backen, figurBacken } from './_figur-backen.js';
 import { canvasTex, texMat, box, cyl, drape, paverFill } from '../bauteile.js';
 import { rng } from '../world.js';
 import { audio, HORNS } from '../hupe.js';
@@ -247,41 +247,6 @@ function schluesselBauen() { // großer Rathausschlüssel, Griff im Ursprung
   return g;
 }
 
-// Figur aus vielen Klötzen zu fünf Meshes zusammenbacken (Rumpf, Beine, Arme), Farben je Ecke: ein Material für alle
-const BUNT = new THREE.MeshLambertMaterial({ vertexColors: true });
-function backen(wurzel, ausser = []) {
-  const geos = [], c = new THREE.Color();
-  wurzel.updateMatrixWorld(true);
-  const inv = wurzel.matrixWorld.clone().invert(), M = new THREE.Matrix4();
-  (function sammeln(o) {
-    if (ausser.includes(o) || !o.visible) return;
-    if (o.isMesh) {
-      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
-      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
-      g.applyMatrix4(M.multiplyMatrices(inv, o.matrixWorld));
-      c.copy(o.material.color);
-      const f = new Float32Array(g.attributes.position.count * 3);
-      for (let i = 0; i < f.length; i += 3) c.toArray(f, i);
-      g.setAttribute('color', new THREE.BufferAttribute(f, 3));
-      geos.push(g);
-    }
-    o.children.forEach(sammeln);
-  })(wurzel);
-  return new THREE.Mesh(mergeGeometries(geos), BUNT);
-}
-function figurBacken(p) {
-  const g = new THREE.Group(), glieder = ['legL', 'legR', 'armL', 'armR'];
-  const rumpf = backen(p, glieder.map((k) => p[k]));
-  rumpf.castShadow = true;
-  g.add(rumpf);
-  for (const k of glieder) {
-    const a = p[k], n = g[k] = new THREE.Group();
-    n.add(backen(a));
-    n.position.copy(a.position);
-    g.add(n);
-  }
-  return g;
-}
 function hemdglunki(r, extra) {
   const p = buildPerson(r, 0xf6f4ee), haut = p.head.material.color.getHex();
   for (const l of [p.legL, p.legR]) { l.children[0].material.color.setHex(haut); teil(l, BOX(0.26, 0.12, 0.32), wahlR(r, [0x8a3a2a, 0x3a4a6a, 0x5a4a3a, 0x2a2a2a]), 0, -0.8, 0.04); } // Hausschuhe
@@ -786,6 +751,7 @@ export default function (ctx) {
   const laengs = (h) => { let b = 1e9, bs = 0; for (let s = 0; s < STRECKE; s += 3) { const [x, z] = ort(s), d = Math.hypot(x - h.x, z - h.z); if (d < b) { b = d; bs = s; } } return bs; };
   function aufraeumen() {
     stand = '';
+    Object.assign(imKalender, TREFF); // im Festkalender wieder der Narrenbrunnen (unterwegs wandert der Ort mit dem Zug)
     for (const l of leute) l.an = l.mesh.visible = false;
     burgi.mesh.visible = false;
     welt.visible = lichtR.visible = tuerLicht.visible = false;
@@ -800,9 +766,9 @@ export default function (ctx) {
   fahneHoch(st.fahne ? 1 : 0);
 
   // ---------- Festkalender ----------
-  const TREFF = { x: 348.5, z: -1449.5, name: 'Narrebrunne z Bellinge' }, imKalender = { ...TREFF };
+  const TREFF = { x: 348.5, z: -1449.5, name: 'Narrenbrunnen Bad Bellingen', ruf: 'Narrebrunne z Bellinge' }, imKalender = { ...TREFF };
   ctx.feste.melde({
-    id: 'hemdglunki', name: 'Hemdglunkiumzug', jahreszeit: 'winter', von: VON, bis: BIS, ort: imKalender,
+    id: 'hemdglunki', name: 'Hemdglunkiumzug', ruf: 'De Hemdglunkiumzug', jahreszeit: 'winter', von: VON, bis: BIS, ort: imKalender,
     ansage: `Hüt isch Schmutzige Dunschdig! ${umZeit(VON).replace(/^a/, 'A')} träffe sich d Hemdglunki am Narrebrunne z Bellinge, ${umZeit(AB)} goht s ab zum Rathus, de Burgermeischter wecke. Nachthemd aa un ebbis zum Klöpfe mitbringe!`,
   });
 
@@ -854,7 +820,7 @@ export default function (ctx) {
       const m = leute[10], d = nah(m.x, m.z);
       sicht = d < 220;
       // Ort im Kalender: unterwegs der Zug, damit Nachzügler:innen ihn auf der Karte finden
-      const wo = stand === 'sammeln' ? TREFF : stand === 'marsch' ? { x: m.x, z: m.z, name: 'Rhiistroß Bellinge' } : { x: TUER.x + 5, z: TUER.z, name: 'Rathus Bellinge' };
+      const wo = stand === 'sammeln' ? TREFF : stand === 'marsch' ? { x: m.x, z: m.z, name: 'Rheinstraße Bad Bellingen', ruf: 'Rhiistroß z Bellinge' } : { x: TUER.x + 5, z: TUER.z, name: 'Rathaus Bad Bellingen', ruf: 'Rathus z Bellinge' };
       Object.assign(imKalender, wo);
 
       verkehr(dt);

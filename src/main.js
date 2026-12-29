@@ -52,6 +52,7 @@ import { Chat } from './chat.js';
 import { Melden } from './melden.js';
 import { Bohnesack } from './bohnesack.js';
 import { buildBaracke, ROOF_LAYER } from './baracke.js';
+import { HALLE_INNEN } from './halle-innen.js';
 import { Drunk } from './drunk.js';
 import { tileInstances, pruneSmallShadows, StaticBatcher } from './tiles.js';
 import { ElectricCar } from './ecar.js';
@@ -396,6 +397,7 @@ buildRheinstrasse(scene, world, { vehicles, rng: rng(1604) }); // verkehrsberuhi
 const leodegar = buildLeodegar(scene, world); // Kirche St. Leodegar Bad Bellingen: außen und innen, Turmuhr, Portaltüren
 buildLeodegarUmfeld(scene, world, { vehicles, rng: rng(1797) }); // Freitreppe, Vorplatz, Hanggarten, Parkplatz, Friedhof, Aussegnungshalle
 const camPos = new THREE.Vector3();
+const innenraeume = [kirche.innen, storchen.innen, leodegar, museum, backofen, HALLE_INNEN].filter((r) => r.ceilingAt); // Kameradecke und zeit.innen
 
 function updateCamera(dt) {
   if (cam.free) { // Debug: game.cam.free = { pos: [x, y, z], look: [x, y, z] }
@@ -451,11 +453,14 @@ function updateCamera(dt) {
   const px = camTarget.x + (cx - camTarget.x) * k, pz = camTarget.z + (cz - camTarget.z) * k;
   // nicht unter das Gelände (z. B. wenn hinter der Figur der Hang ansteigt), in der Kirche nicht durch die Decke
   camPos.set(px, Math.max(world.heightAt(px, pz) + 0.8, (world.rhein.levelAt(px, pz) ?? -Infinity) + 0.4, camTarget.y + (cy - camTarget.y) * k), pz);
-  const ceil = kirche.innen.ceilingAt(px, pz) ?? storchen.innen.ceilingAt(px, pz) ?? leodegar.ceilingAt(px, pz) ?? museum.ceilingAt(px, pz) ?? backofen.ceilingAt(px, pz) ?? backofen.ceilingAt(camTarget.x, camTarget.z);
+  let ceil = null; // Innenräume mit Decke: an der Kamera, sonst über der Figur (Backhaus, Hallensaal: Kamera steht oft schon draußen)
+  for (const r of innenraeume) if ((ceil = r.ceilingAt(px, pz) ?? null) !== null) break;
+  if (ceil === null) ceil = backofen.ceilingAt(camTarget.x, camTarget.z) ?? HALLE_INNEN.ceilingAt?.(camTarget.x, camTarget.z) ?? null;
   if (ceil !== null) camPos.y = Math.min(camPos.y, ceil);
   const tc = !riding() && tunnelCamera(camTarget, cam.yaw); // Fußgängertunnel: auf der Achse hinter der Figur
   if (tc) camPos.copy(tc);
-  zeit.innen = ceil !== null || !!tc; // Innenräume bleiben nachts hell (jahreszeit.js)
+  // Innenräume bleiben nachts hell (jahreszeit.js); Baracke und Reithalle haben keine Kameradecke (ihr Dach wird ausgeblendet)
+  zeit.innen = ceil !== null || !!tc || (!player.car && baracke.inside(player.pos)) || reit.inside(player.pos);
   camera.position.lerp(camPos, Math.min(1, dt * 12));
   camera.lookAt(camTarget);
   drunk.applyCamera(camera);
@@ -611,7 +616,6 @@ function mapKeys() {
 await step(0.97, 'Letzter Schliff …', 1);
 tileInstances(scene); // Reben, Bäume, Büsche in 200-m-Kacheln, damit Culling greift
 pruneSmallShadows(scene); // Kleinteile werfen keinen Schatten mehr
-const statics = new StaticBatcher(scene); // Unbewegtes nach ~1,5 s je Kachel zu wenigen Meshes zusammenfassen
 
 // ---------- Hauptschleife ----------
 document.getElementById('loading').remove();
@@ -656,7 +660,7 @@ function headTop() {
 }
 const NOJUMP = { down: (...c) => input.down(...c), hit: (c) => c !== 'Space' && input.hit(c), axis: (a, b) => input.axis(a, b) }; // Tennis: Leertaste schlägt
 
-window.game = { chat, renderer, scene, blitzer, sun, bahnhof, bahnhofBB, baracke, drunk, grillplatz, kneipp, reit, player, camera, vehicles, pedestrians, world, cam, railway, bus, ecar, camping, golf, kienzler, gaertnerei, editor, touch, multiplayer, andacht, quests, schnellreise, musikpavillon, input, kirche, storchen, tennis, schule, feuerwehr, minimap, carry, museum, sport, backofen, fusstunnel, jahreszeit, scheibenfeuer, zeit, hud, rhein, kurpark, leodegar, stationenweg, rewe, panzerplatte, schlittenzug, hemi, statics }; // zum Debuggen in der Konsole
+window.game = { chat, renderer, scene, blitzer, sun, bahnhof, bahnhofBB, baracke, drunk, grillplatz, kneipp, reit, player, camera, vehicles, pedestrians, world, cam, railway, bus, ecar, camping, golf, kienzler, gaertnerei, editor, touch, multiplayer, andacht, quests, schnellreise, musikpavillon, input, kirche, storchen, tennis, schule, feuerwehr, minimap, carry, museum, sport, backofen, fusstunnel, jahreszeit, scheibenfeuer, zeit, hud, rhein, kurpark, leodegar, stationenweg, rewe, panzerplatte, schlittenzug, hemi }; // zum Debuggen in der Konsole
 window.game.bestenliste = new Bestenliste(window.game); // Bestenlisten der Geschicklichkeitsspiele: Dorfpass, Ergebnistafeln
 const braeuche = new Braeuche(window.game); // Bräuche und Feste (src/braeuche/), vor den Aufgaben, damit die sie in setup finden
 quests.start(window.game);
@@ -668,7 +672,10 @@ jahreszeit.onChange = (key) => {
   quests.setSeason(key);
   quests.toast(`${JAHRESZEITEN[key].icon} Jetzt ist ${JAHRESZEITEN[key].name} in Bamlach`);
 };
-window.game.statics = statics;
+// Erst jetzt, wenn auch Bräuche, Aufgaben, Tafeln und Fuhrpark ihre Welt gebaut haben: Was sich in den ersten ~1,5 s
+// nicht bewegt, je Kachel zu wenigen Meshes zusammenfassen (Höfe, Buden, Wimpelketten, Aushänge … sonst je ein Draw-Call)
+pruneSmallShadows(scene);
+const statics = window.game.statics = new StaticBatcher(scene);
 window.game.zeit = zeit; // Tageszeit (zeit.js): in der Konsole game.zeit.fest(22.5) hält die Uhr an
 const clock = new THREE.Clock();
 

@@ -221,7 +221,7 @@ export function buildHalleInnen(scene, world, hAt) {
     gebaut: true, g, FH,
     toWorld: (u, v) => P(u, v),
     inside(x, z, rand = 0) { const [u, v] = toUV(x, z); return (u > HALLE.u0 - rand && u < HALLE.u1 + rand && v > HALLE.vN - rand && v < HALLE.vS + rand) || (u > d0 - rand && u < d1 + rand && v >= HALLE.vS && v < PORCH.vDoor + rand); },
-    // Deckenhöhe für die Kamera (main.js fragt die Innenräume ab; der Brauch hängt den Saal dort ein): null = draußen
+    // Deckenhöhe für die Kamera (main.js fragt die Innenräume ab): null = draußen
     ceilingAt(x, z) {
       const [u, v] = toUV(x, z);
       if (u > S.u0 && u < S.u1 && v > S.v0 && v < S.v1) return FH + decke(v) - 0.4;
