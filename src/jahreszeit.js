@@ -25,9 +25,9 @@ const STORE = 'bamla.jahreszeit';
 
 // sky: Himmel und Nebel, hemi: [Himmel, Boden, Stärke], sun: [Farbe, Stärke], sonne: Versatz der Sonne zur Kamera
 // (Höhe = Sonnenstand), wetter: Niederschlag ('regen' | 'schnee'), trueb: Himmel bei Niederschlag,
-// aus: nicht wählbar (Frühling, bis es Aufgaben dafür gibt; gemerkte Wahl und ?jahreszeit= fallen auf Sommer zurück)
+// aus: true macht eine Jahreszeit nicht wählbar (gemerkte Wahl und ?jahreszeit= fallen dann auf Sommer zurück)
 export const JAHRESZEITEN = {
-  fruehling: { name: 'Frühling', icon: '🌸', code: 1, aus: true, sky: 0xa6d3f4, fogNear: 100, hemi: [0xe8f5ff, 0x7d9a52, 1.15], sun: [0xfff8ea, 2.05], sonne: [80, 150, 50] },
+  fruehling: { name: 'Frühling', icon: '🌸', code: 1, sky: 0xa6d3f4, fogNear: 100, hemi: [0xe8f5ff, 0x7d9a52, 1.15], sun: [0xfff8ea, 2.05], sonne: [80, 150, 50] },
   sommer: { name: 'Sommer', icon: '☀️', code: 0, sky: 0x9cc7e8, fogNear: 90, hemi: [0xdfefff, 0x6b7a4a, 1.1], sun: [0xfff2dd, 2.0], sonne: [80, 150, 50] },
   herbst: { name: 'Herbst', icon: '🍂', code: 2, sky: 0xc9d3d8, fogNear: 70, hemi: [0xf2e2c6, 0x6e5a36, 1.0], sun: [0xffc47a, 2.15], sonne: [120, 95, 60],
     wetter: 'regen', trueb: 0x8e98a0 },
