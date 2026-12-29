@@ -4,6 +4,7 @@ export const BAHNHOF_BOARD = { id: 'bahnhof', name: 'Aushang am Bahnhof Rheinwei
 
 export default {
   id: 'bahnfahrer', nr: 22, title: 'Bahnfahrer:in', board: BAHNHOF_BOARD,
+  verein: 'dorf',
   text: 'Die Regionalbahn auf der Rheintalbahn hält hier in Rheinweiler. Geh an den Bahnsteig, warte auf den Zug ' +
     'und steig ein, wenn die Türen offen sind.',
   goal: 'In Rheinweiler in den Zug steigen',

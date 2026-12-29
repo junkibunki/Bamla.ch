@@ -15,6 +15,7 @@ const COOK = 12; // Sekunden auf dem Rost
 
 export default {
   id: 'grillmeister', nr: 19, title: 'Grillmeister:in',
+  verein: 'dorf',
   board: { id: 'grillhuette', name: 'Zettel an der Grillhütte', x: bx, z: bz, heading: Math.atan2(-SHELTER.U[0], -SHELTER.U[1]), style: 'zettel' },
   text: 'Grillfest! Wer bringt die Würste? Beim Metzger Dosenbach in Rheinweiler gibt es frische Bratwürste – ab damit auf den Schwenkgrill.',
   goal: 'Wurst am Grillplatz grillen',

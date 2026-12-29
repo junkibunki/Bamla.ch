@@ -12,14 +12,16 @@ const board = {
 
 export default {
   id: 'hole-in-one', nr: 17, title: 'Hole-in-One', board,
+  verein: 'sport',
   text: 'Schnuppergolf im Drei Thermen Golfresort! Leihschläger stehen gleich hier am Ständer. Üb auf dem Grün neben dem Clubhaus oder geh an einen Abschlag – und loch einen Ball ein.',
   goal: 'Auf dem Golfplatz einen Ball einlochen',
   steps: ['Golfschläger am Ständer vor dem Pro-Shop nehmen', 'Einen Ball einlochen (E: ansprechen, Leertaste: Schlagkraft)'],
   reward: { ansehen: 15, title: 'Golfer:in' },
+  repeat: { text: 'noch eine Runde Training', dorfziel: false },
   setup({ quests, sport }, q) {
     quests.on('golf-eingelocht', ({ strokes }) => {
       if (!q.active) return;
-      if (strokes === 1) quests.addAnsehen(10, 'Ein echtes Hole-in-One');
+      if (strokes === 1 && !q.runde) quests.addAnsehen(10, 'Ein echtes Hole-in-One');
       q.complete();
     });
     const [gx, gz] = PRACTICE_GREENS[1];

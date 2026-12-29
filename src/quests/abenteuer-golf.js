@@ -5,6 +5,7 @@ import { KIOSK_SPOT, LANES } from '../minigolf.js';
 
 export default {
   id: 'abenteuer-golf', nr: 38, title: 'Abenteuer-Golf', board: BOARD_KURPARK,
+  verein: 'sport',
   text: '18 Bahnen voller Abenteuer: Wasserfall, Looping, Tunnel und mehr! Hol dir am Kiosk Schläger und Ball und spiel eine ganze Runde. Wer unter Par bleibt, ist hier im Kurpark eine Legende.',
   goal: 'Alle 18 Bahnen spielen',
   steps: ['Schläger und Ball am Kiosk holen (7 €)', 'Alle 18 Bahnen spielen'],

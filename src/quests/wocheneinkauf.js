@@ -6,6 +6,7 @@ const HOF = [-133.5, 115.5]; // gepflasterter Hof vor dem Eingang des Marienheim
 
 export default {
   id: 'wocheneinkauf', nr: 29, title: 'Wocheneinkauf', board: BOARD_REWE,
+  verein: 'kolping',
   text: 'Die Senior:innen im Marienheim in Bamlach schaffen den Weg nach Bad Bellingen nicht mehr. Hol im Rewe eine Einkaufstüte und bring sie ihnen in den Hof am Probsteiweg. Das Geld gibt’s zurück!',
   goal: 'Einkaufstüte vom Rewe im Marienheim abgeben',
   steps: ['Im Rewe eine Einkaufstüte kaufen (8 €)', 'Die Tüte ins Marienheim nach Bamlach bringen (Hof am Probsteiweg)'],

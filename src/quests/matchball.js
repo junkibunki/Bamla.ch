@@ -6,11 +6,13 @@ const [bx, bz] = W(39.6, 38.9);
 
 export default {
   id: 'matchball', nr: 18, title: 'Matchball',
+  verein: 'sport',
   board: { id: 'tennis', name: 'Aushang am Tennisclub', x: bx, z: bz, heading: Math.atan2(V[0], V[1]), style: 'zettel' },
   text: 'Schnupperstunde beim Tennisclub: Platz 3 ist heute frei, Schläger und Bälle liegen auf der Bank. Schlag einen Ball übers Netz ins gegnerische Feld!',
   goal: 'Einen Ball übers Netz ins gegnerische Einzelfeld schlagen',
   steps: ['Tennisschläger von der Bank am freien Platz nehmen', 'Aufstellung nehmen (E), Ball hochwerfen und schlagen (Leertaste)'],
   reward: { ansehen: 10, title: 'Tennis-Ass' },
+  repeat: { text: 'noch eine Trainingsstunde', punkte: 2, dorfziel: false },
   setup({ quests, sport }, q) {
     quests.on('tennis-treffer', () => { if (q.active) q.complete(); });
     const t = sport.tennis;

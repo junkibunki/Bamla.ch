@@ -5,6 +5,7 @@ const KMH = 100;
 
 export default {
   id: 'blitzlicht', nr: 45, title: 'Blitzlicht',
+  verein: 'dorf',
   board: 'ortstafel', // Zettel an der Ortstafel Bamlach Nord: hier beginnt die Strecke nach Bad Bellingen
   text: `Auf der Kreisstraße nach Bad Bellingen steht kurz vor der Abzweigung zu Rewe und Rossmann ein neuer Blitzer. ` +
     `Erlaubt sind ${LIMIT} km/h. Im Dorf erzählt man sich, das schönste Foto bekommt, wer mit mindestens ${KMH} km/h vorbeirauscht.`,

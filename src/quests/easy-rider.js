@@ -34,6 +34,7 @@ function special(scene, x, z, h) {
 
 export default {
   id: 'easy-rider', nr: 7, title: 'Easy Rider', board: BOARD,
+  verein: 'dorf',
   text: 'Die Alte Weinstraße hinunter Richtung Rheinweiler – die schönste Motorradstrecke im Ort! Die Maschine ' +
     'hier am Ortseingang darfst du ausleihen. Dreh eine Runde.',
   goal: `${DIST} m Motorrad fahren`,

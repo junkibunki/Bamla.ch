@@ -13,6 +13,7 @@ const AREAS = [
 
 export default {
   id: 'bb-kenner', nr: 42, title: 'Bad-Bellingen-Kenner:in', board: BOARD_THERMALBAD,
+  verein: 'kur',
   text: 'Bamlach kennst du – aber kennst du auch Bad Bellingen? Schau dir den Kurpark, die Balinea Thermen, den Rewe, die Wendeschleife am Thermalbad, die Rheinstraße und das Rathaus an.',
   steps: Array.from({ length: AREAS.length + 1 }, (_, n) => `Bad Bellingen erkunden (${n}/${AREAS.length})`),
   reward: { ansehen: 15, title: 'Bad-Bellingen-Kenner:in' },

@@ -17,6 +17,7 @@ function rhineDist(world, x, z) {
 
 export default {
   id: 'camper', nr: 20, title: 'Camper:in',
+  verein: 'dorf',
   board: { id: 'camping-rezeption', name: 'Zettel an der Rezeption', x: -310.6, z: 526.53, heading: 0.99, style: 'zettel' },
   text: 'Sommer, Sonne, Rhein! Hol dir an der Eistruhe vor dem Kiosk ein Eis oder eine Weinschorle to go und genieß sie unten am Rheinufer. Aber beeil dich – Eis schmilzt!',
   goal: 'Kiosk-Ware am Rheinufer verzehren',

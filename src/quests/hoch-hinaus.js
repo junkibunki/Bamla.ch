@@ -7,6 +7,7 @@ const RATHAUS = [383.57, -1685.22]; // Mitte Altbau (rathaus-bb.js)
 
 export default {
   id: 'hoch-hinaus', nr: 44, title: 'Hoch hinaus', board: BOARD_KURPARK,
+  verein: 'kur',
   text: 'Dreizehn Meter ohne eine Stufe: Fahr mit dem Aufzug an der Rheintreppe vom Kurpark hinauf und geh über den gläsernen Steg zum Rathaus.',
   goal: 'Mit dem Aufzug hoch und über den Steg zum Rathaus',
   steps: ['Im Kurpark mit dem Aufzug nach oben fahren', 'Über den Steg zum Rathaus gehen'],

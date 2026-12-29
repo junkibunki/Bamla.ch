@@ -395,3 +395,31 @@ body.touch #quest-track { top: 136px; left: auto; right: 8px; transform: none; m
 body.touch #carry { left: 10px; right: auto; bottom: 175px; text-align: left; }
 @media (orientation: portrait) { body.touch #hud { bottom: 220px; } }
 @media (max-height: 450px) { body.touch #help { font-size: 11px; line-height: 1.4; top: 126px; } body.touch #speed { font-size: 30px; } }
+
+/* Vereine (src/vereine.js): Blöcke im Dorfpass, Zeile auf den Karten am Aushang; --vf: Vereinsfarbe */
+#quest-panel .qverein { font-size: 12px; font-weight: 700; margin-bottom: 3px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+#quest-panel .qdienst { background: #ffd400; color: #1d2633; border-radius: 9px; padding: 1px 7px; font-size: 11.5px; }
+#quest-panel .qv { background: #0004; color: #fff; border-left: 5px solid var(--vf); border-radius: 6px; margin-bottom: 6px; overflow: hidden; }
+#quest-panel .qv.voll { box-shadow: inset 0 0 0 2px #d9b55a; }
+#quest-panel .qvkopf { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 8px; background: none; color: inherit; text-align: left; border-radius: 0; }
+#quest-panel .qvkopf:hover { background: #fff1; }
+#quest-panel .qvicon { font-style: normal; font-size: 22px; width: 28px; text-align: center; }
+#quest-panel .qvmitte { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.35; }
+#quest-panel .qvzeile { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+#quest-panel .qvzeile span { opacity: .8; font-size: 12px; white-space: nowrap; }
+#quest-panel .qvrang { opacity: .9; }
+#quest-panel .qv .qbar { height: 6px; margin: 3px 0; }
+#quest-panel .qv .qbar i { background: var(--vf); filter: brightness(1.35); }
+#quest-panel .qvdienst { color: #ffd400; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#quest-panel .qvinnen { padding: 2px 8px; }
+#quest-panel .qvinnen .qstamps { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); }
+#quest-panel .qvraenge { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; font-size: 11.5px; }
+#quest-panel .qvraenge span { border: 1px solid #fff5; border-radius: 9px; padding: 1px 7px; opacity: .65; }
+#quest-panel .qvraenge span.da { background: #fff; color: #1d2633; opacity: 1; }
+#quest-panel .qstamp { color: #1d2633; }
+#quest-panel .qnote.done.wieder { opacity: 1; }
+#quest-panel .qstamp small { display: block; font-size: 10px; opacity: .7; }
+#quest-panel .qstamp.dienst { box-shadow: 0 0 0 2px #ffd400; background: #fff7b0; }
+#quest-panel .qurkunde { background: linear-gradient(135deg, #fbf3d8, #f1e2b0); color: #3d2a08; border: 3px double #8a6414; border-radius: 4px; padding: 8px; margin: 4px 0 8px; text-align: center; font-family: Georgia, serif; }
+#quest-panel .qurkunde > * { display: block; }
+#quest-panel .qurkunde b { font-size: 18px; }

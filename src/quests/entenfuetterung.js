@@ -8,10 +8,12 @@ const NEAR = 2.6; // so nah am Ufer (oder auf dem Steg)
 
 export default {
   id: 'entenfuetterung', nr: 39, title: 'Entenfütterung', board: BOARD_KURPARK,
+  verein: 'kur',
   text: 'Die Enten im Kurparkweiher haben Hunger! Kauf bei der Bäckerei Armbruster im Rewe eine Brezel und füttere sie am Ufer oder vom Holzsteg aus.',
   goal: 'Die Enten am Kurparkweiher füttern',
   steps: ['Eine Brezel bei Armbruster kaufen (R an der Rewe-Tür)', 'Am Ufer des Kurparkweihers die Enten füttern (E)'],
   reward: { ansehen: 10, text: 'Hupe Enten-Quaken im Dorfpass (J)' },
+  repeat: { text: 'die Enten haben immer Hunger', dorfziel: false },
   setup({ carry, quests, player }, q) {
     carry.spot({
       x: BRIDGE.a[0], z: BRIDGE.a[1], r: NEAR,

@@ -8,6 +8,7 @@ const THEKE = { storchen: P(13.75, 7.35), baracke: BP(4, 2.4) }; // Storchen: vo
 
 export default {
   id: 'stammgast', nr: 26, title: 'Stammgast',
+  verein: 'winzer',
   board: { id: 'storchen-stammtisch', name: 'Zettel am Storchen', x: bx, z: bz, heading: Math.atan2(-V[0], -V[1]), style: 'zettel' },
   text: 'Stammtisch sucht Verstärkung! Wer hier mitreden will, trinkt ein Bier im Storchen und eins in der Baracke in Rheinweiler. Prost!',
   goal: 'Im Storchen und in der Baracke je ein Bier trinken',

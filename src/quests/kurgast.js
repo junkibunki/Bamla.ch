@@ -5,10 +5,12 @@ import { BUS_STOP } from '../museum.js';
 
 export default {
   id: 'kurgast', nr: 33, title: 'Kurgast', board: 'bushaltestelle',
+  verein: 'kur',
   text: 'Bad Bellingen ist staatlich anerkanntes Heilbad! Fahr stilecht mit dem Bus bis zur Endhaltestelle „Thermalbad“ und gönn dir dann das warme Thermalwasser im Badegarten (Eingang durchs Tor im Südwesten).',
   goal: 'Mit dem Bus zum Thermalbad fahren und ins Becken steigen',
   steps: ['Mit dem Bus bis zur Endhaltestelle „Thermalbad“ fahren', 'In ein Becken der Balinea Thermen steigen'],
   reward: { ansehen: 10, title: 'Kurgast', text: 'Bademantel im Dorfpass (J)' },
+  repeat: { text: 'noch ein Kurtag', punkte: 4, dorfziel: false },
   setup({ bus, player }, q) {
     return () => {
       if (!q.data.bus && bus.rider === player && bus.trip?.L?.terminus && bus.trip.at === 'end') { q.data.bus = true; q.save(); }

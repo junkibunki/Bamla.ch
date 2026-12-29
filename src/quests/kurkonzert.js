@@ -7,13 +7,15 @@ const BADNER = PIECES.indexOf('Badnerlied');
 
 export default {
   id: 'kurkonzert', nr: 43, title: 'Kurkonzert', board: BOARD_KURPARK,
+  verein: 'musik',
   text: 'Der Musikverein Bad Bellingen spielt im Musikpavillon! Hör dir das Badnerlied vom ersten bis zum letzten Ton an und klatsch danach mit – die Musikant:innen freuen sich.',
   goal: 'Das Badnerlied ganz anhören und mitklatschen',
   steps: ['Das Badnerlied im Kurpark von Anfang bis Ende anhören', 'Nach dem Badnerlied mitklatschen (E)'],
   reward: { ansehen: 10, title: 'Badner:in', text: 'Musikverein-Uniform im Dorfpass (J)' },
+  repeat: { text: 'Der Musikverein freut sich', punkte: 4, dorfziel: false },
   setup({ musikpavillon: mp, player, quests }, q) {
     let listening = false, heard = false, check = 0;
-    quests.on('klatschen', ({ piece }) => { if (q.active && heard && piece === 'Badnerlied') q.complete(); });
+    quests.on('klatschen', ({ piece }) => { if (q.active && heard && piece === 'Badnerlied') { heard = false; q.complete(); } });
     return (dt) => {
       const ph = mp.phase, near = mp.near(player), song = ph?.piece === BADNER;
       if (song && !ph.clap) {

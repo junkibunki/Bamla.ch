@@ -1,7 +1,8 @@
 // Aufgaben (IDEEN.md): Aushänge in der Welt, Lesen und Annehmen, Fortschritt, Belohnungen, Dorfpass (Taste J).
 //
 // Jede Aufgabe ist eine eigene Datei in src/quests/ (wird automatisch gefunden) mit `export default {
-//   id, nr, title, text, goal, board, jahreszeit?, steps?, reward?, nurAngenommen?, setup?(ctx, q) }`:
+//   id, nr, title, text, goal, board, verein?, punkte?, jahreszeit?, steps?, reward?, nurAngenommen?, setup?(ctx, q) }`:
+// - verein: Dorfverein (Ids in vereine.js), ohne Angabe 'dorf'; punkte: Vereinspunkte beim Abschluss (Standard 10)
 // - jahreszeit: 'fruehling' | 'sommer' | 'herbst' | 'winter' (jahreszeit.js), ohne Angabe Sommer. Aufgaben anderer
 //   Jahreszeiten hängen nicht aus, laufen nicht und stehen im Dorfpass ausgegraut.
 // - board: Id eines Aushangs aus BOARDS unten oder ein eigener { id, name, x, z, heading, style: 'brett' | 'zettel' }
@@ -11,8 +12,10 @@
 //   Zeitläufe, eigene E-Aktionen) – die zählen nur angenommen.
 // - steps: Teilschritte als Text (z. B. ['Fleisch beim Metzger kaufen', 'Ins Altersheim bringen'])
 // - reward: { ansehen = 10, title, unlock: { id, text }, text }
-// - repeat: { lohn, text? }: nach dem Abschluss als Auftrag wiederholbar (am Aushang „Nochmal“). Jede weitere Runde
-//   zahlt lohn € (text: was es insgesamt gibt, wenn die Aufgabe selbst noch Geld gibt) und zählt fürs Dorfziel.
+// - repeat: { lohn?, text?, punkte?, dienstLohn?, dorfziel? }: nach dem Abschluss als Auftrag wiederholbar (am Aushang
+//   „Nochmal“). Jede weitere Runde zahlt lohn € (text: was es insgesamt gibt, wenn die Aufgabe selbst noch Geld gibt),
+//   bringt punkte Vereinspunkte (Standard 3) und zählt fürs Dorfziel (dorfziel: false = nicht). Als Dienst des Tages
+//   (vereine.js) gibt es doppelte Punkte und den Lohn zweimal (dienstLohn: zahlt die Aufgabe den Lohn selbst aus).
 //   Eine Runde hat eigenes step/data; q.runde zählt hoch (0 = erstes Mal), damit Aufgaben ihre Welt zurücksetzen können.
 // - setup(ctx, q): einmal beim Start; ctx = Spielobjekte (wie window.game) plus quests.
 //   Gibt optional update(dt) zurück, das jeden Frame läuft, solange die Aufgabe angenommen und offen ist.
@@ -33,6 +36,7 @@ import { Ansehen } from './ansehen.js';
 import { Sprueche } from './sprueche.js';
 import { Postkarten } from './postkarten.js';
 import { JAHRESZEITEN } from './jahreszeit.js';
+import { Vereine, RANGTITEL, vereinVon } from './vereine.js';
 
 const STORE = 'bamla.quests';
 const READ_DIST = 2.4;
@@ -69,7 +73,7 @@ function loadState() {
     return s;
   } catch { return { quests: {}, nebenbei: {}, auftraege: {}, unlocks: [], ansehen: 0, title: '' }; }
 }
-const titleExists = (t) => ['Ehrenbürger:in', 'Urgestein', 'Heimatkundler', 'echter Bohnesack'].includes(t) || defs.some((d) => d.reward?.title === t);
+const titleExists = (t) => ['Ehrenbürger:in', 'Urgestein', 'Heimatkundler', 'echter Bohnesack'].includes(t) || RANGTITEL.includes(t) || defs.some((d) => d.reward?.title === t);
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -187,10 +191,12 @@ export class Quests {
     scene.add(this.targetMarker);
 
     this.buildDom();
+    this.vereine = new Vereine(this); // Punkte, Ränge, Dienst des Tages
   }
 
   // Nach dem Aufbau der Welt: Aufgaben einrichten (ctx wie window.game)
   start(ctx) {
+    ctx.vereine = this.vereine; // window.game.vereine
     this.ctx = { ...ctx, quests: this };
     this.eingerichtet = new Set();
     this.setSeason(ctx.jahreszeit?.key ?? 'sommer');
@@ -201,6 +207,7 @@ export class Quests {
     this.sprueche = new Sprueche(this.ctx, this.ansehen); // Sprüche uff Alemannisch an besonderen Orten
     this.postkarten = new Postkarten(this.ctx);
     this.renderTrack();
+    this.vereine.melde();
     if (this.state.strafeHinweis) { // nach cheatStrafe
       delete this.state.strafeHinweis;
       this.save();
@@ -268,7 +275,7 @@ export class Quests {
 
   accept(d) {
     if (this.canRepeat(d)) {
-      (this.state.auftraege[d.id] ||= { n: 0 }).run = { step: 0, data: {} };
+      (this.state.auftraege[d.id] ||= { n: 0 }).run = { step: 0, data: {}, ...(this.vereine.istDienst(d) && { dienst: true }) };
       this.save();
       this.toast(`Neuer Auftrag: ${d.title}`);
       this.renderTrack();
@@ -278,7 +285,7 @@ export class Quests {
     if (this.state.quests[d.id]) return;
     const n = this.state.nebenbei[d.id]; // schon nebenbei Erreichtes geht mit
     delete this.state.nebenbei[d.id];
-    this.state.quests[d.id] = { status: 'active', step: n?.step ?? 0, data: n?.data ?? {} };
+    this.state.quests[d.id] = { status: 'active', step: n?.step ?? 0, data: n?.data ?? {}, ...(this.vereine.istDienst(d) && { dienst: true }) };
     this.save();
     this.toast(`Neue Aufgabe: ${d.title}`);
     this.renderTrack();
@@ -287,27 +294,31 @@ export class Quests {
 
   complete(d) {
     if (this.runde(d)) {
-      const a = this.state.auftraege[d.id];
+      const a = this.state.auftraege[d.id], v = this.vereine.verdienst(d, a.run, true);
       a.n = (a.n || 0) + 1;
       delete a.run;
       this.handle(d).targetPos = null;
-      this.toast(`✔ Auftrag „${d.title}“ erledigt (${a.n + 1}. Mal) – am Aushang gibt’s den nächsten`, 6);
+      this.toast(`✔ Auftrag „${d.title}“ erledigt (${a.n + 1}. Mal) · +${v.punkte} Vereinspunkte${v.dienst ? ' (⭐ Dienst des Tages)' : ''} – am Aushang gibt’s den nächsten`, 6);
       if (d.repeat.lohn) this.ctx.carry.earn(d.repeat.lohn, `Lohn: ${d.title}`);
+      if (v.lohn) this.ctx.carry.earn(v.lohn, 'Doppelter Lohn am Dienst des Tages');
       this.save();
       this.renderTrack();
-      this.emit('lieferung'); // jede Wiederholung zählt fürs Dorfziel
+      this.vereine.punkte(vereinVon(d), v.punkte);
+      if (d.repeat.dorfziel !== false) this.emit('lieferung'); // die Wiederholung zählt fürs Dorfziel
       return;
     }
     let s = this.state.quests[d.id];
     const nebenbei = !s && !d.nurAngenommen;
     if (nebenbei) { s = this.state.quests[d.id] = { data: this.state.nebenbei[d.id]?.data ?? {} }; delete this.state.nebenbei[d.id]; }
     if (!s || s.status === 'done') return;
+    const v = this.vereine.verdienst(d, s, false);
+    delete s.dienst;
     s.status = 'done';
     s.at = Date.now();
     const r = d.reward || {};
     const before = this.level();
     this.state.ansehen = Math.max(-100, this.state.ansehen + (r.ansehen ?? 10));
-    const parts = ['Stempel im Dorfpass', `+${r.ansehen ?? 10} Ansehen`];
+    const parts = ['Stempel im Dorfpass', `+${r.ansehen ?? 10} Ansehen`, `+${v.punkte} Vereinspunkte${v.dienst ? ' (⭐ Dienst des Tages)' : ''}`];
     if (r.title) parts.push(`Titel „${r.title}“`);
     if (r.unlock) { this.unlock(r.unlock.id); parts.push(r.unlock.text); }
     if (r.text) parts.push(r.text);
@@ -320,6 +331,7 @@ export class Quests {
     }
     this.save();
     this.renderTrack();
+    this.vereine.punkte(vereinVon(d), v.punkte);
     this.emit('complete', d);
   }
 
@@ -336,7 +348,7 @@ export class Quests {
   // Cheat-Zähler beginnt bei 0, das Spiel lädt neu. Geld, Gutscheine, Geldschein-Anzug und Bohnesack bleiben.
   cheatStrafe() {
     const s = this.state;
-    Object.assign(s, { quests: {}, nebenbei: {}, auftraege: {}, ansehen: 0, title: '', cheat: 0, strafen: (s.strafen || 0) + 1, strafeHinweis: true });
+    Object.assign(s, { quests: {}, nebenbei: {}, auftraege: {}, vereine: {}, ansehen: 0, title: '', cheat: 0, strafen: (s.strafen || 0) + 1, strafeHinweis: true });
     s.unlocks = s.unlocks.filter((u) => u === 'cheater' || u === 'bohnesack');
     this.save();
     this.toast('🚨 Mehr als 100 € ercheatet! Alle Aufgaben sind weg – du fängst von vorne an', 6);
@@ -349,13 +361,14 @@ export class Quests {
   }
   fireUnlock(id) { for (const fn of this.unlockFns.get(id) || []) fn(); }
 
-  // Wählbare Titel: aus erledigten Aufgaben, Ansehen-Stufe und vollem Dorfpass
+  // Wählbare Titel: aus erledigten Aufgaben, Vereinsrängen, Ansehen-Stufe und vollem Dorfpass
   titles() {
     const t = defs.filter((d) => this.state.quests[d.id]?.status === 'done' && d.reward?.title).map((d) => d.reward.title);
     if (this.unlocked('dorfpass-voll')) t.push('Ehrenbürger:in');
     if (this.state.ansehen >= URGESTEIN) t.push('Urgestein');
     if (this.postkarten?.complete) t.push('Heimatkundler');
     if (this.unlocked('bohnesack')) t.push('echter Bohnesack'); // versteckt: in echt in Bamlach (bohnesack.js)
+    t.push(...this.vereine.titel());
     return [...new Set(t)];
   }
   get title() { return this.titles().includes(this.state.title) ? this.state.title : ''; }
@@ -430,6 +443,7 @@ export class Quests {
     this.ansehen?.update(dt);
     this.sprueche?.update(dt);
     this.postkarten?.update(dt);
+    this.vereine.update();
 
     // Marker: wippen, nur in der Nähe sichtbar (von weitem zeigt sie die Minimap)
     const t = performance.now() / 1000;
@@ -497,12 +511,12 @@ export class Quests {
     let n = 0;
     for (const d of b.quests) {
       const s = this.state.quests[d.id];
-      const card = el('div', 'qnote' + (s ? ' ' + s.status : ''));
-      card.append(el('div', 'qtitle', `${d.title}`), el('div', 'qtext', d.text));
+      const card = el('div', 'qnote' + (s ? ' ' + s.status : '') + (this.canRepeat(d) ? ' wieder' : ''));
+      card.append(this.vereine.karte(d, el), el('div', 'qtitle', `${d.title}`), el('div', 'qtext', d.text));
       if (d.reward?.title || d.reward?.unlock) {
         card.append(el('div', 'qreward', 'Belohnung: ' + [d.reward.title && `Titel „${d.reward.title}“`, d.reward.unlock?.text].filter(Boolean).join(' · ')));
       }
-      if (d.repeat) card.append(el('div', 'qreward', `Wiederholbar: ${d.repeat.text ?? d.repeat.lohn + ' € Lohn'} pro Auftrag`));
+      if (d.repeat) card.append(el('div', 'qreward', `Wiederholbar: ${[d.repeat.text ?? (d.repeat.lohn && d.repeat.lohn + ' € Lohn'), `${d.repeat.punkte ?? 3} Vereinspunkte`].filter(Boolean).join(', ')} pro Auftrag`));
       const wdh = this.state.auftraege[d.id]?.n;
       if (s) card.append(el('div', 'qstatus', this.runde(d) ? '📜 Auftrag läuft'
         : s.status === 'done' ? `✔ Erledigt${wdh ? ` · ${wdh}× wiederholt` : ''}` : '📜 Angenommen'));
@@ -516,6 +530,20 @@ export class Quests {
     p.append(el('div', 'qfoot', 'Zahl / Enter: annehmen · E / Esc: schließen · J: Dorfpass'));
   }
 
+  brettName(d) { return (typeof d.board === 'object' ? d.board : BOARDS.find((b) => b.id === d.board))?.name ?? 'Aushang suchen'; }
+
+  // Stempel einer Aufgabe im Dorfpass (vereine.js ordnet sie nach Vereinen)
+  stempel(d, dienst) {
+    const s = this.state.quests[d.id], wdh = this.state.auftraege[d.id]?.n;
+    const c = el('div', 'qstamp ' + (this.runde(d) ? 'active' : s?.status ?? 'neu') + (this.inSeason(d) ? '' : ' aus') + (dienst ? ' dienst' : ''));
+    c.append(el('i', null, s?.status === 'done' ? '✔' : String(d.nr)), el('span', null, s ? d.title : '???'));
+    if (wdh || (d.repeat && s?.status === 'done')) c.append(el('small', null, wdh ? `${wdh}× wiederholt` : 'wiederholbar'));
+    c.title = s ? `${d.title}: ${d.goal || d.text}${wdh ? ` (${wdh}× wiederholt)` : ''}` : 'Noch nicht gefunden – halte Ausschau nach Aushängen';
+    if (!this.inSeason(d)) c.title += ` · nur im ${JAHRESZEITEN[d.jahreszeit ?? 'sommer'].name}`;
+    if (dienst) c.title += ` · Dienst des Tages ×2: ${this.brettName(d)}`;
+    return c;
+  }
+
   renderPass() {
     if (this.open !== 'pass') return;
     const p = this.panel, scroll = p.scrollTop;
@@ -526,17 +554,7 @@ export class Quests {
     head.lastChild.dataset.close = '';
     const done = defs.filter((d) => this.state.quests[d.id]?.status === 'done').length;
     p.append(head, el('div', 'qlevel', `Ansehen: ${this.state.ansehen} – ${this.level()} · Stempel: ${done} / ${defs.length}`));
-    const grid = el('div', 'qstamps');
-    for (const d of defs) {
-      const s = this.state.quests[d.id];
-      const c = el('div', 'qstamp ' + (s?.status ?? 'neu') + (this.inSeason(d) ? '' : ' aus'));
-      c.append(el('i', null, s?.status === 'done' ? '✔' : String(d.nr)), el('span', null, s ? d.title : '???'));
-      const wdh = this.state.auftraege[d.id]?.n;
-      c.title = s ? `${d.title}: ${d.goal || d.text}${wdh ? ` (${wdh}× wiederholt)` : ''}` : 'Noch nicht gefunden – halte Ausschau nach Aushängen';
-      if (!this.inSeason(d)) c.title += ` · nur im ${JAHRESZEITEN[d.jahreszeit ?? 'sommer'].name}`;
-      grid.append(c);
-    }
-    p.append(grid);
+    this.vereine.renderPass(p, el, (d, dienst) => this.stempel(d, dienst), (d) => this.brettName(d));
     const titles = this.titles();
     if (titles.length) {
       const row = el('div', 'qtitles');

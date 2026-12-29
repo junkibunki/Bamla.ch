@@ -16,6 +16,7 @@ const behindDock = ([u, v]) => Math.abs(u - DOCK.u) < DOCK.w / 2 + 1.5 && v > SO
 
 export default {
   id: 'kuehlkette', nr: 32, title: 'Kühlkette', board: BOARD_REWE,
+  verein: 'dorf',
   nurAngenommen: true, // Stapler und Palette kommen erst mit dem Annehmen
   text: 'Die Anlieferung hinterm Markt braucht Hilfe! Neben dem Sattelauflieger steht eine Palette Leergutkisten. Nimm den roten Stapler (E, Gabel mit R/Q) und stell sie vor das Rolltor „Leergut“ an der Südseite.',
   goal: 'Palette vor das Rolltor „Leergut“ bringen',

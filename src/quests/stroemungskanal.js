@@ -20,10 +20,12 @@ function channel(x, z) {
 
 export default {
   id: 'stroemungskanal', nr: 35, title: 'Strömungskanal', board: BOARD_THERMALBAD,
+  verein: 'kur',
   text: 'In Becken B kreist das Wasser im Strömungskanal um die Insel. Lass dich einmal ganz herumtreiben – einfach reinsteigen und mitschwimmen!',
   goal: 'Einmal ganz um die Insel treiben',
   steps: ['Im Strömungskanal einmal um die Insel treiben'],
   reward: { ansehen: 10, title: 'Wasserratte', unlock: { id: 'thermalbad-express', text: 'Schnellreise zum Thermalbad an jeder Haltestelle (G)' } },
+  repeat: { text: 'noch eine Runde Wassertreiben', punkte: 2, dorfziel: false },
   setup({ carry, player }, q) {
     carry.every((dt, p) => {                         // Strömung
       if (p.car) return;
@@ -38,7 +40,7 @@ export default {
       out = 0;
       if (last != null) { let d = c.th - last; d = Math.atan2(Math.sin(d), Math.cos(d)); sum += d; }
       last = c.th;
-      if (Math.abs(sum) >= Math.PI * 2) q.complete();
+      if (Math.abs(sum) >= Math.PI * 2) { sum = 0; last = null; q.complete(); }
     };
   },
 };

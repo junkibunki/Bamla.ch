@@ -11,6 +11,7 @@ const [bx, bz] = [ENTRANCE.door[0] - EU[0] * 4 + EN[0] * 1.5, ENTRANCE.door[1] -
 
 export default {
   id: 'sonnenschutz', nr: 34, title: 'Sonnenschutz',
+  verein: 'kur',
   board: { id: 'therme-eingang', name: 'Zettel am Eingang der Thermen', x: bx, z: bz, heading: Math.atan2(EN[0], EN[1]), style: 'zettel' },
   text: 'Auf der Liegewiese brennt die Sonne! Hol dir beim Rossmann gegenüber vom Rewe eine Sonnencreme und creme dich auf einer der Liegen im Badegarten ordentlich ein.',
   goal: 'Mit Sonnencreme vom Rossmann auf einer Liege eincremen',

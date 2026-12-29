@@ -6,6 +6,7 @@ import { pointInPolygon } from '../world.js';
 
 export default {
   id: 'brezel-fruehstueck', nr: 31, title: 'Brezel-Frühstück', board: BOARD_REWE,
+  verein: 'dorf',
   text: 'Was gibt’s Schöneres als eine frische Butterbrezel am Morgen? Hol dir eine bei der Bäckerei Armbruster im Rewe und iss sie draußen auf der Café-Terrasse unter den gelben Schirmen.',
   goal: 'Butterbrezel auf der Café-Terrasse essen',
   steps: ['Butterbrezel bei Armbruster kaufen (R an der Rewe-Tür)', 'Auf der Café-Terrasse essen (G)'],

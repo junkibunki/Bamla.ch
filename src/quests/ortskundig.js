@@ -8,6 +8,7 @@ const NAMES = AREAS.map((a) => a.name);
 
 export default {
   id: 'ortskundig', nr: 23, title: 'Ortskundig',
+  verein: 'dorf',
   // Zettel neben der Ortstafel Bamlach an der Alten Weinstraße (Ortseingang aus Richtung Bad Bellingen)
   board: { id: 'ortstafel', name: 'Zettel an der Ortstafel', x: -195.0, z: -248.8, heading: 1.081, style: 'zettel' },
   text: 'Wer hier mitreden will, muss sich auskennen: Besuche alle Ortsteile – Bamlach, Rheinweiler und Bad Bellingen.',

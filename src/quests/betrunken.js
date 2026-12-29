@@ -8,6 +8,7 @@ const PARKED = [-58.5, -43.2, 1.66]; // an der Rathausstraße, Ecke Storchengass
 
 export default {
   id: 'betrunken', nr: 1, title: "Don't drink and drive",
+  verein: 'dorf',
   // Zettel neben dem Restauranteingang des Storchen (Ostanbau, Rathausstraße 3)
   board: { id: 'storchen', name: 'Zettel am Storchen', x: -65.1, z: -42.2, heading: -0.19, style: 'zettel' },
   text: 'Stammtisch-Wette am Storchen: Wer traut sich, nach einem Bier oder einer Weinschorle noch selbst heimzufahren? ' +

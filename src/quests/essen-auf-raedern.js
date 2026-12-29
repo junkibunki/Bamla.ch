@@ -62,6 +62,7 @@ function seniors(ctx) {
 
 export default {
   id: 'essen-auf-raedern', nr: 4, title: 'Essen auf Rädern',
+  verein: 'kolping',
   board: { id: 'schlosstor', name: 'Zettel am Schlosstor', x: bx, z: bz, heading: Math.atan2(-RN[0], -RN[1]), style: 'zettel' },
   text: 'Das Pflegeheim im Schloss sucht Hilfe: Bitte beim Metzger Dosenbach an der Burgunderstraße ein Fleischpaket für den Sonntagsbraten holen und hier abgeben. Das Geld gibt es zurück!',
   goal: 'Fleisch vom Metzger im Pflegeheim abgeben',

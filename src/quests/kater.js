@@ -7,6 +7,7 @@ const SLEEP = 4; // Sekunden schwarz
 
 export default {
   id: 'kater', nr: 25, title: 'Kater',
+  verein: 'dorf',
   board: { id: 'baracke-hof', name: 'Zettel an der Baracke', x: bx, z: bz, heading: Math.atan2(-Math.cos(A), -Math.sin(A)), style: 'zettel' },
   text: 'Zu tief ins Glas geschaut? Lass das Auto stehen und schlaf deinen Rausch aus – am Kiosk vom Campingplatz „Lug ins Land“ gibt’s Bier, und gleich dahinter Zelte und Schlaffässer. Der Rausch hält nur eine halbe Minute, also nicht trödeln!',
   goal: 'Betrunken schlafen und nüchtern aufwachen',

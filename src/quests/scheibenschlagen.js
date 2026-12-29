@@ -4,6 +4,7 @@ import { FEUER, STAPEL, BOCK } from '../scheibenfeuer.js';
 
 export default {
   id: 'scheibenschlagen', nr: 47, jahreszeit: 'winter', title: 'Schiibe uff Frankriich',
+  verein: 'narren',
   // Zettel am Ende des Feldwegs, wo man vom Grillplatz her ans Feuer kommt
   board: { id: 'scheibenfeuer', name: 'Zettel am Fasnachtsfeuer', x: -489.5, z: 171.0, heading: Math.PI / 2, style: 'zettel' },
   text: 'Schiibi, schiibo! Am Fasnachtsfeuer über der Rheinebene werden glühende Scheiben ins Tal geschlagen. '
@@ -13,6 +14,7 @@ export default {
   steps: ['Haselstecken mit Scheibe am Stapel nehmen (E)', 'Die Scheibe im Feuer zum Glühen bringen (E)',
     'Am Scheibenbock schlagen (E, W/S: Winkel, Leertaste halten und loslassen)', 'Die Scheibe fliegt …'],
   reward: { ansehen: 20, title: 'Scheibenschläger:in' },
+  repeat: { text: 'Ruhm und Ehre in der Zunft', punkte: 5, dorfziel: false },
   setup({ quests, scheibenfeuer: sf }, q) {
     quests.on('scheibe', ({ frankreich }) => {
       if (!q.active) return;

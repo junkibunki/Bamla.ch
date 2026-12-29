@@ -7,12 +7,14 @@ const BOARD = { id: 'schlittenhang', name: 'Zettel am Stationenweg', x: -5.2, z:
 
 export default {
   id: 'schlittenfahren', nr: 46, title: 'Am Stationenweg Schlittenfahren', board: BOARD, jahreszeit: 'winter',
+  verein: 'sport',
   text: 'Schnee! Wenn er liegt, rodeln die Kinder vom Stationenweg den Feldweg hinunter bis zur Straße. Einen ' +
     'Schlitten bringst du selbst mit – im Fuhrpark (Dorfpass, J) gibt es einen, und mit C ziehst du ihn hinter dir her. ' +
     'Oben anschubsen, dann geht’s von allein – mit den Füßen lenken und bremsen.',
   goal: 'Mit dem Schlitten vom Stationenweg bis hinunter zur Straße fahren',
   steps: ['Mit einem Schlitten oben am Stationenweg aufsitzen', 'Hinunter bis zur Straße rodeln'],
   reward: { ansehen: 10, title: 'Schlittenflitzer:in' },
+  repeat: { text: 'noch eine Abfahrt', dorfziel: false },
   setup({ player }, q) {
     return () => {
       const v = player.car;

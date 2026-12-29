@@ -6,6 +6,7 @@ import { ridingSwing } from '../swing.js';
 
 export default {
   id: 'grosser-spielplatz', nr: 40, title: 'Großer Spielplatz', board: BOARD_KURPARK,
+  verein: 'dorf',
   text: 'Der neue Spielplatz „Wilde Wasser“ ist eröffnet! Auch Große dürfen: einmal rutschen und einmal schaukeln.',
   goal: 'Auf dem neuen Spielplatz rutschen und schaukeln',
   steps: ['Rutschen und schaukeln (0/2)', 'Rutschen und schaukeln (1/2)'],

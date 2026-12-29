@@ -3,6 +3,7 @@ import { ridingSwing } from '../swing.js';
 
 export default {
   id: 'kindskopf', nr: 11, title: 'Kindskopf',
+  verein: 'dorf',
   // Zettel am Kiesweg zwischen Sandkasten und Nestschaukel am Grillplatz
   board: { id: 'spielplatz', name: 'Zettel am Spielplatz', x: -459.0, z: 195.8, heading: 0, style: 'zettel' },
   text: 'Man ist nie zu alt zum Schaukeln! Setz dich auf eine Schaukel – die Nestschaukel hier am Grillplatz, im Kindergarten oder auf dem Campingplatz – und hol ordentlich Schwung.',

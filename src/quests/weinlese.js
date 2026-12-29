@@ -39,13 +39,14 @@ function bunch(scene, world, [x, z]) {
 
 export default {
   id: 'weinlese', nr: 15, title: 'Weinlese',
+  verein: 'winzer',
   nurAngenommen: true, // Trauben hängen nur mit der Aufgabe
   board: { id: 'rebberg', name: 'Zettel am Rebberg', x: bx, z: bz, heading: 2.4, style: 'zettel' },
   text: 'Herbschte! Die Gutedel-Trauben sind reif. Wer hilft beim Lesen? Schneid die Trauben ab und bring die volle Kiste zum Gasthof Storchen – der Wirt zahlt gut und zeigt dir seinen Weinkeller.',
   goal: 'Trauben im Storchen abgeben',
   steps: ['Trauben in den Rebzeilen lesen (E)', 'Die volle Kiste zum Storchen bringen (E)'],
   reward: { ansehen: 15, title: 'Winzer:in', unlock: { id: 'weinkeller', text: 'Der Weinkeller am Storchen ist offen' } },
-  repeat: { text: '10 € Lesegeld' }, // zahlt der Wirt beim Abgeben
+  repeat: { text: '10 € Lesegeld', dienstLohn: 10 }, // zahlt der Wirt beim Abgeben, am Dienst des Tages quests.js noch einmal
   setup(ctx, q) {
     const { scene, world, carry, quests } = ctx;
     const keller = buildWeinkeller(ctx);

@@ -22,6 +22,7 @@ function buildHole(scene, world, x, z, r) {
 
 export default {
   id: 'platzpflege', nr: 6, title: 'Platzpflege',
+  verein: 'sport',
   // Aushang am Weg vom Parkplatz zum Clubhaus des Golfresorts
   board: { id: 'golf', name: 'Aushang am Golf-Clubhaus', x: 404, z: -95, heading: -Math.PI / 2, style: 'zettel' },
   text: 'Greenkeeping sucht Hilfe: Neben dem Übungsgrün kommt ein neuer Schacht für die Beregnung hin. Die Gärtnerei '

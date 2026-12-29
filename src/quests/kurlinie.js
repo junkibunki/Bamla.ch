@@ -7,6 +7,7 @@ const RW_H = Math.PI * 0.94;                                // wie der Mast (bah
 
 export default {
   id: 'kurlinie', nr: 41, title: 'Kurlinie',
+  verein: 'kur',
   // Zettel 1,8 m östlich neben dem Mast
   board: { id: 'rheinweiler-ort', name: 'Zettel an der Haltestelle „Rheinweiler Ort“', x: RW[0] - Math.cos(RW_H) * 1.8, z: RW[1] + Math.sin(RW_H) * 1.8, heading: RW_H, style: 'zettel' },
   text: 'Für echte Bus-Fans: Steig hier an der Haltestelle „Rheinweiler Ort“ in den Bus Richtung Thermalbad und bleib bis zur Endhaltestelle sitzen – quer durch Bamlach, ohne Aussteigen!',
