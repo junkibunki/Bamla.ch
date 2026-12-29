@@ -90,6 +90,8 @@ import { prepareLeodegar } from './leodegar-site.js';
 import { GAIT_NAMES, gaitOf } from './pferd.js';
 import { progress, step } from './ladebalken.js';
 import { chooseSeason, Jahreszeit, JAHRESZEITEN, SONNE } from './jahreszeit.js';
+import { Braeuche } from './braeuche.js';
+import { zeit } from './zeit.js';
 import { Fuhrpark } from './fuhrpark.js';
 
 const playerName = askName(); // Namensdialog läuft, während die Welt lädt
@@ -648,11 +650,13 @@ function headTop() {
 }
 const NOJUMP = { down: (...c) => input.down(...c), hit: (c) => c !== 'Space' && input.hit(c), axis: (a, b) => input.axis(a, b) }; // Tennis: Leertaste schlägt
 
-window.game = { chat, renderer, scene, blitzer, sun, bahnhof, bahnhofBB, baracke, drunk, grillplatz, kneipp, reit, player, camera, vehicles, pedestrians, world, cam, railway, bus, ecar, camping, golf, kienzler, gaertnerei, editor, touch, multiplayer, andacht, quests, schnellreise, musikpavillon, input, kirche, storchen, tennis, schule, feuerwehr, minimap, carry, museum, sport, backofen, fusstunnel, jahreszeit, scheibenfeuer }; // zum Debuggen in der Konsole
+window.game = { chat, renderer, scene, blitzer, sun, bahnhof, bahnhofBB, baracke, drunk, grillplatz, kneipp, reit, player, camera, vehicles, pedestrians, world, cam, railway, bus, ecar, camping, golf, kienzler, gaertnerei, editor, touch, multiplayer, andacht, quests, schnellreise, musikpavillon, input, kirche, storchen, tennis, schule, feuerwehr, minimap, carry, museum, sport, backofen, fusstunnel, jahreszeit, scheibenfeuer, zeit, hud, rhein, kurpark, leodegar, stationenweg, rewe, panzerplatte, schlittenzug, hemi, statics }; // zum Debuggen in der Konsole
+const braeuche = new Braeuche(window.game); // Bräuche und Feste (src/braeuche/), vor den Aufgaben, damit die sie in setup finden
 quests.start(window.game);
 const fuhrpark = window.game.fuhrpark = new Fuhrpark({ scene, world, player, vehicles, carry, quests }); // gekaufte Fahrzeuge (Dorfpass, J)
 quests.passSections.push((p, el) => jahreszeit.renderPass(p, el)); // Jahreszeit ohne Neuladen wechseln
 jahreszeit.onChange = (key) => {
+  braeuche.setSeason(key);
   quests.setSeason(key);
   quests.toast(`${JAHRESZEITEN[key].icon} Jetzt ist ${JAHRESZEITEN[key].name} in Bamlach`);
 };
@@ -732,6 +736,7 @@ function frame() {
   schlittenzug.update(dt, editing ? IDLE : input); // gezogener Schlitten folgt der Figur
   andacht.update(dt, editing ? IDLE : input, player);
   sport.update(dt, editing ? IDLE : input, player);
+  braeuche.update(dt, editing ? IDLE : input, player); // Fackelumzug, Fasnacht, Osterbrunnen, Lichterfest …
   kirche.innen.update(dt, player); // Portaltüren
   storchen.update(dt, editing ? IDLE : input, player); // Haustür, Stammtisch
   if (!editing) bohnesack.update(dt, player);

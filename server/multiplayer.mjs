@@ -17,8 +17,7 @@ const PATH = '/mp';
 const TICK = 100; // ms zwischen zwei Rundsendungen
 const MAX_PLAYERS = 64;
 const VEHICLES = ['car', 'ecar', 'tractor', 'bike', 'moto', 'quad', 'golfcart', 'forklift', 'excavator', 'truck', 'van', 'firetruck', 'horse', 'trike', 'sportwagen', 'fendt', 'maehdrescher', 'bagger', 'roller', 'schlitten'];
-const OUTFITS = ['helm', 'schuerze', 'golfmuetze', 'motorradjacke', 'schaerpe', 'bademantel', 'kappe', 'sonnenbrille', 'saunatuch', 'schiebermuetze', 'uniform', 'geldscheine', 'sack']; // Kleidung (src/person.js)
-const HORNS = ['hupe', 'storch', 'glocke', 'martinshorn', 'piepser', 'aufguss', 'quak']; // Hupen (src/belohnungen.js)
+const KENNUNG = /^[a-z0-9-]{1,24}$/; // Kleidung (src/person.js) und Hupen (src/hupe.js): jede Id in dieser Form, unbekannte ignorieren die Clients
 const ZIEL = 50;        // Lieferungen aller Spieler bis zum Feuerwerk über dem Rhein
 const TOP = 20;         // Plätze in der Bestenliste
 const MAX_NAMES = 500;  // gemerkte Namen (die mit den wenigsten Aufgaben fliegen zuerst)
@@ -117,7 +116,7 @@ export function attachMultiplayer(httpServer, { joinLog, chatLog, meldungLog, st
           vi: Number.isInteger(m.vi) && m.vi >= 0 && m.vi < 2000 ? m.vi : undefined, // welches Fahrzeug der gemeinsamen Liste
           ti: typeof m.ti === 'string' ? cleanName(m.ti) || undefined : undefined, // Titel aus dem Dorfpass
           ri: Number.isInteger(m.ri) && m.ri >= 0 ? m.ri : undefined, // fährt mit: Id des Fahrers, 0 = im Zug
-          o: OUTFITS.includes(m.o) ? m.o : undefined,                                  // Kleidung
+          o: typeof m.o === 'string' && KENNUNG.test(m.o) ? m.o : undefined,                                  // Kleidung
           lk: Number.isInteger(m.lk) && m.lk >= 0 && m.lk <= 0xffffff ? m.lk : undefined, // Lackierung
           c: Number.isInteger(m.c) && m.c >= 0 && m.c <= 0xffffff ? m.c : undefined,     // Farbe eigener Fahrzeuge (Fuhrpark)
           tr: m.tr === 1 ? 1 : undefined,                                               // Tennisschläger
@@ -145,7 +144,7 @@ export function attachMultiplayer(httpServer, { joinLog, chatLog, meldungLog, st
         if (dorf.lief % ZIEL === 0) for (const ws2 of players.keys()) send(ws2, { t: 'feuerwerk', n: dorf.lief, von: p.name });
       } else if (m.t === 'hupe' && p) {
         const now = Date.now();
-        if (now - p.lastHorn < 700 || !HORNS.includes(m.k)) return;
+        if (now - p.lastHorn < 700 || typeof m.k !== 'string' || !KENNUNG.test(m.k)) return;
         p.lastHorn = now;
         for (const [ws2, o] of players) if (o !== p) send(ws2, { t: 'hupe', id: p.id, k: m.k });
       } else if (m.t === 'chat' && p) {

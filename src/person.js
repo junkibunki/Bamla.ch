@@ -283,5 +283,5 @@ export function dressPerson(g, id) {
   g.outfit = new THREE.Group();
   o.build(g.outfit);
   g.add(g.outfit);
-  g.hair.visible = !['helm', 'golfmuetze', 'kappe', 'schiebermuetze'].includes(id);
+  g.hair.visible = !(o.noHair || ['helm', 'golfmuetze', 'kappe', 'schiebermuetze'].includes(id)); // noHair: Kopfbedeckung verdeckt die Haare
 }

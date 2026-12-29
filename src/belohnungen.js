@@ -6,14 +6,15 @@ import { OUTFITS, dressPerson } from './person.js';
 import { HORNS, honk } from './hupe.js';
 import { Feuerwerk } from './feuerwerk.js';
 
-// Freischaltung: erledigte Aufgabe (quest) oder Freischalt-Id (unlock)
-const OUTFIT_FROM = { helm: { quest: 'ehrenamt' }, schuerze: { quest: 'essen-auf-raedern' }, golfmuetze: { quest: 'hole-in-one' },
+// Freischaltung: erledigte Aufgabe (quest) oder Freischalt-Id (unlock). Bräuche (src/braeuche/) tragen ihre
+// Kleidung und Hupen beim Laden selbst ein: OUTFIT_FROM.waggis = { quest: 'bohnewaggis' }
+export const OUTFIT_FROM = { helm: { quest: 'ehrenamt' }, schuerze: { quest: 'essen-auf-raedern' }, golfmuetze: { quest: 'hole-in-one' },
   motorradjacke: { quest: 'easy-rider' }, schaerpe: { unlock: 'dorfpass-voll' },
   bademantel: { quest: 'kurgast' }, kappe: { quest: 'einkaufswagen' }, sonnenbrille: { quest: 'sonnenschutz' },
   saunatuch: { quest: 'saunagang' }, schiebermuetze: { quest: 'abenteuer-golf' }, uniform: { quest: 'kurkonzert' },
   geldscheine: { unlock: 'cheater', hidden: true }, // hidden: erst nach der Freischaltung im Dorfpass (Cheatcode im Chat)
   sack: { unlock: 'bohnesack', hidden: true } };     // in echt in Bamlach (bohnesack.js)
-const HORN_FROM = { hupe: {}, glocke: { quest: 'andacht' }, storch: { quest: 'stammgast' }, martinshorn: { quest: 'ehrenamt' },
+export const HORN_FROM = { hupe: {}, glocke: { quest: 'andacht' }, storch: { quest: 'stammgast' }, martinshorn: { quest: 'ehrenamt' },
   piepser: { quest: 'kuehlkette' }, aufguss: { quest: 'saunagang' }, quak: { quest: 'entenfuetterung' } };
 const LACKE = {
   gelb: { name: 'Öffi-Gelb', hex: 0xf2c200, quest: 'oeffis' },
