@@ -10,12 +10,20 @@
 // (Aufgabe quests/scheibenschlagen.js); Wind aus Osten trägt die Scheibe weiter, Westwind bremst sie.
 // Die Weite geht in die Bestenliste des Dorfs (bestenliste.js), die Tafel neben dem Stapel zeigt die besten.
 // Auf dem Bolzplatz nebenan steht ein Zelt mit Grillwürsten und heißem Punsch (E/R), dort bolzt im Winter niemand.
+//
+// Ablauf nach der Spielzeit (zeit.js), alles rechnet sich aus abend() – wer später dazukommt, sieht denselben Stand:
+// tagsüber steht der Holzstoß frisch aufgeschichtet und kalt da (Reisig und Christbäume zwischen den Scheitern), zwei
+// Helfer:innen passen auf. Um 18:10 zünden ihn die Leute vom Fackelumzug an (braeuche/fackelumzug.js, die Spieler:in
+// darf mit der Fackel ein paar Sekunden früher: anzuenden()); er brennt bis Mitternacht und sinkt dabei zusammen,
+// danach glüht nur noch der Haufen, und am Morgen ist neu aufgeschichtet. Zuschauer:innen, Jonas und das
+// Scheibenschlagen gibt es nur, solange es brennt; das Zelt hat ab 16:30 offen.
 import * as THREE from 'three';
-import { buildPerson } from './person.js';
+import { buildPerson, animateWalk } from './person.js';
 import { speechBubble } from './schloss.js';
 import { canvasTex, mat, box } from './bauteile.js';
 import { wetAt } from './wasser.js';
 import { BOLZ } from './grillplatz.js';
+import { zeit } from './zeit.js';
 
 export const FEUER = [-501.5, 172.0];   // Mitte des Feuers auf der kahlen Fläche
 export const STAPEL = [-504.5, 199.5];  // Scheiben und Haselstecken, am Südende der Fläche
@@ -23,6 +31,15 @@ const TAFEL = { x: -500.8, z: 201.6, heading: -2.6, disziplin: 'scheibe' }; // E
 export const BOCK = [-511.0, 205.0];    // Mitte des Scheibenbocks an der Hangkante, südlich vom Waldstück (freie Bahn)
 const AIM0 = Math.atan2(-1138 - BOCK[0], 159 - BOCK[1]); // Grundrichtung: zum Restrhein (fast genau West)
 const AIM_MAX = 0.6;                    // so weit lässt sich der Bock drehen
+
+// Echte Sekunden seit 17:00 Uhr Spielzeit (Sonnenuntergang im Winter), tagsüber negativ (10:00 = etwa −5370). Der Abend
+// läuft gleichmäßig mit 429 s je Spielstunde: 17:30 = 214, 18:10 = 500, Mitternacht = 3000, 6:30 = 3731.
+export const abend = (h = zeit.stunde) => { const t = zeit.dauer(17, h, 'winter') / 1000; return t > 5400 ? t - 10800 : t; };
+export const ZUENDEN = 500;    // 18:10: hier wird angezündet
+const VORHER = 45;              // so viele Sekunden früher darf es die Spieler:in tun
+const AUS = 3000, KALT = 3731;          // Mitternacht: Flammen aus, Glut bis zum Morgen
+const ZELT_AUF = -383, ZELT_ZU = AUS + 60; // 16:30 bis kurz nach Mitternacht
+const NOCH_NICHT = 'Der Holzstoß wird um 18:10 Uhr angezündet, vorher gibt’s keine Glut für die Scheiben';
 const G = 9.81;
 const V0 = 22, V1 = 57;                 // Abfluggeschwindigkeit bei Kraft 0 und 1 (m/s): V0 + V1 · Kraft
 const SWEEP = 1.3;                      // Sekunden von 0 auf volle Kraft
@@ -42,6 +59,14 @@ const SAGEN = [
   'Bi Oschtwind goht\'s wiiter, bi Weschtwind bliibt si am Hang.',
   'D Scheibe vorher richtig in d Glut hebe, sunscht glüeht si nit.',
 ];
+const SAGEN_TAG = [
+  'So, der Holzstoß isch parat. Hüt Obe brennt er!',
+  'Am zeh ab sechsi wird azündet, wenn de Fackelzug chunnt.',
+  'De Umzug goht am halber sechsi an de Halle los.',
+  'Mir hen de ganz Morge Holz gschichtet, mini Händ!',
+  'Nit z noch ane, sunscht rutscht d Bieg!',
+  'D Chrischtbäum vo de Lüt sin au alli drin.',
+];
 const NAMEN = ['Hanni', 'Sepp', 'Vreni', 'Lukas', 'Gertrud', 'Mia', 'Fritz'];
 
 // lokale Richtung → Welt: Bock-Gruppe mit rotation.y = rotFor(a) hat die lokale x-Achse in Zielrichtung (sin a, cos a)
@@ -53,6 +78,32 @@ const dotTex = () => canvasTex(64, 64, (g, w) => {
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, w, w);
 });
+// Linienzug mit Länge: at(s) liefert [x, z] nach s Metern, am Anfang und Ende begrenzt
+export class Weg {
+  constructor(pts) {
+    this.pts = pts;
+    this.sum = [0];
+    for (let i = 1; i < pts.length; i++) this.sum.push(this.sum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    this.len = this.sum[pts.length - 1];
+  }
+  at(s, out = [0, 0]) {
+    const { pts, sum } = this, n = pts.length;
+    let i = 1;
+    while (i < n - 1 && sum[i] < s) i++;
+    const k = Math.min(1, Math.max(0, (s - sum[i - 1]) / (sum[i] - sum[i - 1] || 1)));
+    out[0] = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k;
+    out[1] = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k;
+    return out;
+  }
+}
+// Weg zu einem Platz im Kreis ums Feuer: über die Punkte pts, dann im Abstand r außen herum bis zum Winkel a
+// (0 = Osten, positiv über Süden, negativ über Norden)
+export function ringweg(pts, r, a) {
+  const [x, z] = pts[pts.length - 1], a0 = Math.atan2(z - FEUER[1], x - FEUER[0]), n = Math.max(1, Math.ceil(Math.abs(a - a0) / 0.15));
+  const out = [...pts];
+  for (let i = 0; i <= n; i++) { const w = a0 + ((a - a0) * i) / n; out.push([FEUER[0] + Math.cos(w) * r, FEUER[1] + Math.sin(w) * r]); }
+  return new Weg(out);
+}
 const noSeason = (m) => { m.userData.noSeason = true; return m; };
 const additive = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false });
 
@@ -128,6 +179,8 @@ export class Scheibenfeuer {
     this.newWind();
     this.discs = [];           // fliegende, rollende und liegende Scheiben
     this.sparks = new Sparks(this.g);
+    this.frueh = null;         // von der Spieler:in vor der Zeit angezündet (Sekunden wie abend())
+    this.t = abend();
     this.buildFire();
     this.buildBock();
     this.buildStapel();
@@ -148,40 +201,69 @@ export class Scheibenfeuer {
     const f = this.fire = new THREE.Group();
     f.position.set(fx, y, fz);
     this.g.add(f);
-    // Asche und geschmolzener Schnee rund ums Feuer
-    const ash = new THREE.Mesh(new THREE.CircleGeometry(8.5, 32).rotateX(-Math.PI / 2),
+    // Asche, geschmolzener Schnee und Schein liegen auf dem Gelände (die Fläche ist leicht geneigt)
+    const flach = (r0, r1, hoch) => {
+      const geo = new THREE.RingGeometry(r0, r1, 40, Math.ceil((r1 - r0) / 1.2)).rotateX(-Math.PI / 2), p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) p.setY(i, this.H(fx + p.getX(i), fz + p.getZ(i)) - y + hoch);
+      geo.computeVertexNormals();
+      return geo;
+    };
+    const ash = this.ash = new THREE.Mesh(flach(0.01, 8.5, 0.05),
       noSeason(new THREE.MeshLambertMaterial({ color: 0x3b3430, polygonOffset: true, polygonOffsetFactor: -2 })));
-    ash.position.y = 0.04;
-    const wet = new THREE.Mesh(new THREE.RingGeometry(8.4, 13, 36).rotateX(-Math.PI / 2),
+    const wet = this.wet = new THREE.Mesh(flach(8.4, 13, 0.04),
       noSeason(new THREE.MeshLambertMaterial({ color: 0x6a5f50, transparent: true, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -1, depthWrite: false })));
-    wet.position.y = 0.03;
     f.add(ash, wet);
     // Holzstoß gut 10 m breit und 4–5 m hoch: innen ein Kegel aus langen Scheitern, außen ein Ring aus schräg
-    // angelehnten Stämmen und Reisig, unten ein Haufen Reisig und Glut; außen schon angekohlt
-    const char = noSeason(new THREE.MeshLambertMaterial({ color: 0x241a14, emissive: 0x3a1004 }));
-    const wood = noSeason(new THREE.MeshLambertMaterial({ color: 0x5a4532, emissive: 0x1a0800 }));
-    const logGeo = new THREE.CylinderGeometry(0.1, 0.15, 1, 6).translate(0, 0.5, 0);
+    // angelehnten Stämmen, unten ein Haufen Reisig und dazwischen alte Christbäume; frisches Holz verkohlt beim Brennen
+    const pile = this.pile = new THREE.Group();
+    f.add(pile);
+    const lam = (c) => noSeason(new THREE.MeshLambertMaterial({ color: c }));
+    this.holz = [ // [Material, frisch, verkohlt, Glühen]
+      [lam(0), 0x6e573f, 0x241a14, 0x3a1004], [lam(0), 0x8f7350, 0x3a2c20, 0x1a0800], [lam(0), 0x3c4a2a, 0x1a1410, 0x3a1004],
+    ].map(([m, frisch, kohle, glut]) => ({ m, frisch: new THREE.Color(frisch), kohle: new THREE.Color(kohle), glut: new THREE.Color(glut) }));
+    const [dark, wood, gruen] = this.holz.map((h) => h.m);
     const r = (i) => (Math.sin(i * 127.1) * 43758.5453) % 1;
+    const logs = [[], []], o = new THREE.Object3D();
     const lean = (i, ring, len, top) => { // Stamm bei ring, oben in Richtung Mitte geneigt, Spitze auf Höhe top
-      const a = i * 2.39996 + r(i) * 0.3, log = new THREE.Mesh(logGeo, i % 3 ? char : wood), s = 1 + Math.abs(r(i + 9)) * 0.8;
-      log.scale.set(s, len, s);
-      log.position.set(Math.cos(a) * ring, 0, Math.sin(a) * ring);
-      log.rotation.set(0, -a, 0);
-      log.rotateZ(Math.acos(Math.min(1, top / len))); // oben zur Mitte geneigt
-      f.add(log);
+      const a = i * 2.39996 + r(i) * 0.3, s = 1 + Math.abs(r(i + 9)) * 0.8;
+      o.scale.set(s, len, s);
+      o.position.set(Math.cos(a) * ring, 0, Math.sin(a) * ring);
+      o.rotation.set(0, -a, 0);
+      o.rotateZ(Math.acos(Math.min(1, top / len))); // oben zur Mitte geneigt
+      o.updateMatrix();
+      logs[i % 3 ? 0 : 1].push(o.matrix.clone());
     };
     for (let i = 0; i < 70; i++) lean(i, 1.2 + Math.abs(r(i + 7)) * 1.8, 4.6 + Math.abs(r(i + 3)) * 1.2, 4 + Math.abs(r(i + 5)) * 0.8);
     for (let i = 70; i < 160; i++) lean(i, 3.2 + Math.abs(r(i + 7)) * 1.8, 3.2 + Math.abs(r(i + 3)) * 1.6, 1.6 + Math.abs(r(i + 5)) * 1.4);
-    const reisig = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), char);
-    reisig.scale.set(4.6, 1.5, 4.6);
-    f.add(reisig);
     for (let i = 0; i < 22; i++) { // umgefallene Scheiter am Rand
-      const a = i * 0.29 + 0.2, log = new THREE.Mesh(logGeo, char);
-      log.scale.set(1.4, 2 + Math.abs(r(i + 20)) * 1.6, 1.4);
-      log.position.set(Math.cos(a) * (5.2 + Math.abs(r(i + 30))), 0.14, Math.sin(a) * (5.2 + Math.abs(r(i + 30))));
-      log.rotation.set(0, -a + 1.2, Math.PI / 2);
-      f.add(log);
+      const a = i * 0.29 + 0.2;
+      o.scale.set(1.4, 2 + Math.abs(r(i + 20)) * 1.6, 1.4);
+      o.position.set(Math.cos(a) * (5.2 + Math.abs(r(i + 30))), 0.14, Math.sin(a) * (5.2 + Math.abs(r(i + 30))));
+      o.rotation.set(0, -a + 1.2, Math.PI / 2);
+      o.updateMatrix();
+      logs[0].push(o.matrix.clone());
     }
+    const inst = (geo, m, list) => {
+      const im = new THREE.InstancedMesh(geo, m, list.length);
+      list.forEach((x, i) => im.setMatrixAt(i, x));
+      im.castShadow = im.receiveShadow = true;
+      pile.add(im);
+    };
+    const logGeo = new THREE.CylinderGeometry(0.1, 0.15, 1, 6).translate(0, 0.5, 0);
+    inst(logGeo, dark, logs[0]);
+    inst(logGeo, wood, logs[1]);
+    const reisig = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), gruen);
+    reisig.scale.set(4.6, 1.5, 4.6);
+    pile.add(reisig);
+    inst(new THREE.ConeGeometry(0.55, 1.9, 7).translate(0, 0.95, 0), gruen, Array.from({ length: 13 }, (_, i) => { // Christbäume
+      const a = i * 0.483 + r(i + 40) * 0.2;
+      o.scale.setScalar(0.85 + Math.abs(r(i + 50)) * 0.5);
+      o.position.set(Math.cos(a) * 4.7, 0.1, Math.sin(a) * 4.7);
+      o.rotation.set(0, -a, 0);
+      o.rotateZ(0.5 + r(i + 60) * 0.25);
+      o.updateMatrix();
+      return o.matrix.clone();
+    }));
     const glut = new THREE.Mesh(new THREE.ConeGeometry(5.3, 1.3, 20, 1), noSeason(new THREE.MeshBasicMaterial({ color: 0xc8400c })));
     glut.position.y = 0.55;
     f.add(glut);
@@ -201,9 +283,8 @@ export class Scheibenfeuer {
     this.halo.scale.set(26, 20, 1);
     this.halo.position.y = 4.5;
     // Schein auf dem Schnee
-    this.shine = new THREE.Mesh(new THREE.CircleGeometry(22, 32).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ map: dot, color: 0xff6a20, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
-    this.shine.position.y = 0.08;
+    this.shine = new THREE.Mesh(flach(0.01, 22, 0.25),
+      new THREE.MeshBasicMaterial({ map: dot, color: 0xff6a20, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
     f.add(this.halo, this.shine);
     this.smoke = Array.from({ length: 16 }, (_, i) => {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0x707070, transparent: true, opacity: 0, depthWrite: false }));
@@ -260,24 +341,28 @@ export class Scheibenfeuer {
     this.stapelObst = this.obstacle(sx, sz, 0.4, 0.6);
   }
 
-  // Zuschauer:innen im Kreis ums Feuer (nicht auf der Seite zum Bock) und ein Scheibenschläger
+  // Zuschauer:innen im Kreis ums Feuer (nicht auf der Seite zum Bock) und ein Scheibenschläger. Die ersten beiden
+  // passen schon tagsüber auf den Holzstoß auf, die anderen kommen kurz vor dem Umzug vom Zelt herüber und gehen nach
+  // Mitternacht wieder dorthin zurück.
   buildPeople() {
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     this.people = [];
-    const angs = [0.4, 1.0, 1.6, 2.3, 4.0, 4.7, 5.4];
+    const zelt = [[-6, 1.8], [-8.4, 2], [-8.4, 6]].map(([u, v]) => BOLZ.P(u, v)); // hinterm Zelt hervor
+    const angs = [0.55, -0.88, 1.0, 1.6, 2.3, -2.28, -1.58];
     angs.forEach((a, i) => {
       const m = buildPerson(rnd), r = 10 + rnd() * 1.5;
-      const x = FEUER[0] + Math.cos(a) * r, z = FEUER[1] + Math.sin(a) * r;
-      m.position.set(x, this.H(x, z), z);
-      m.rotation.y = Math.atan2(FEUER[0] - x, FEUER[1] - z);
-      m.armL.rotation.x = m.armR.rotation.x = -0.5; // Hände zum Feuer
+      m.visible = false;
       this.g.add(m);
-      this.people.push({ m, bubble: speechBubble(m, NAMEN[i]), phase: rnd() * 6, t: 0 });
+      const tag = i < 2;
+      this.people.push({ m, bubble: speechBubble(m, NAMEN[i]), phase: rnd() * 6, t: 0, tag, weg: ringweg(zelt, r, a),
+        von: tag ? -5300 + i * 20 : 370 + i * 9, bis: AUS + 30 + (tag ? 60 : i * 7) });
     });
     const t = buildPerson(rnd, 0x8a2a2a);
     this.thrower = { m: t, stick: stick(), bubble: speechBubble(t, 'Jonas'), state: 'warte', t: 4, at: 0 };
     t.armR.add(this.thrower.stick);
+    t.visible = false;
+    this.thrower.weg = new Weg([...zelt, local(AIM0, STAPEL, -0.8, 0.6)]);
     this.g.add(t);
     this.talkT = 3;
   }
@@ -305,23 +390,26 @@ export class Scheibenfeuer {
     box(g, 2.7, 0.05, 0.6, mat(0xa58560), 0, 1.02, 1.1);
     // Grill mit Glut und Würsten, Punschtopf mit Dampf
     box(g, 0.8, 0.8, 0.45, mat(0x2a2a2a), -0.75, 0.4, 0.3);
-    box(g, 0.74, 0.04, 0.4, noSeason(new THREE.MeshBasicMaterial({ color: 0xd8501a })), -0.75, 0.81, 0.3);
+    box(g, 0.74, 0.04, 0.4, this.grillGlut = noSeason(new THREE.MeshBasicMaterial({ color: 0xd8501a })), -0.75, 0.81, 0.3);
+    const ware = this.ware = new THREE.Group(); // nur wenn offen ist: Würste, Topf, Tassen, Lichterkette
+    g.add(ware);
+    this.plane = box(g, 2.94, 2.1, 0.03, mat(0xd8d8d2), 0, 1.07, 1.5); // sonst ist vorne die Plane unten
     for (let i = 0; i < 6; i++) {
       const w = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, 0.16, 3, 6), mat(0x8a3a1c));
       w.rotation.z = Math.PI / 2;
       w.position.set(-0.75 + (i % 3 - 1) * 0.22, 0.86, 0.3 + (i < 3 ? -0.08 : 0.08));
-      g.add(w);
+      ware.add(w);
     }
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.36, 12), metal);
     pot.position.set(0.75, 1.23, 1.05);
-    g.add(pot);
-    for (let i = 0; i < 4; i++) box(g, 0.08, 0.1, 0.08, mat(0xf2ecd8), 0.25 + i * 0.12, 1.1, 1.2); // Tassen
+    ware.add(pot);
+    for (let i = 0; i < 4; i++) box(ware, 0.08, 0.1, 0.08, mat(0xf2ecd8), 0.25 + i * 0.12, 1.1, 1.2); // Tassen
     const dot = dotTex();
     this.dampf = Array.from({ length: 5 }, (_, i) => {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xf2f2f2, transparent: true, opacity: 0, depthWrite: false }));
       s.age = i / 5;
       s.base = new THREE.Vector3(i % 2 ? 0.75 : -0.75, i % 2 ? 1.45 : 0.95, i % 2 ? 1.05 : 0.3);
-      g.add(s);
+      ware.add(s);
       return s;
     });
     // Lichterkette vorne
@@ -329,7 +417,7 @@ export class Scheibenfeuer {
     for (let i = 0; i <= 12; i++) {
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), bulb);
       b.position.set(-1.5 + (i * 3) / 12, 2.1 - Math.sin((i / 12) * Math.PI) * 0.12, 1.56);
-      g.add(b);
+      ware.add(b);
     }
     let seed = 99;
     const v = buildPerson(() => ((seed = (seed * 16807) % 2147483647) / 2147483647), 0x2a5a8a);
@@ -342,7 +430,7 @@ export class Scheibenfeuer {
     const [sx, sz] = BOLZ.P(-6, 6.3); // vor der Theke
     const sell = (id, price, done) => { if (carry.buy(id, price, 'Gerda')) this.vendorSay(done); };
     carry.spot({
-      x: sx, z: sz, r: 2.2, when: () => this.on,
+      x: sx, z: sz, r: 2.2, when: () => this.on && this.offen,
       hint: () => 'E: Grillwurst im Weckle (3,50 €) · R: Heißer Punsch (2,50 €)',
       act: () => sell('grillwurst', 3.5, 'Mit Senf? Lon\'s der schmecke!'),
       alt: () => sell('punsch', 2.5, 'Vorsicht, heiß! Des wärmt vo inne.'),
@@ -352,7 +440,14 @@ export class Scheibenfeuer {
   vendorSay(text) { this.vendor.bubble.say(text); this.vendor.t = 5; }
 
   zelt(dt, player) {
-    const v = this.vendor, near = this.near(player, BOLZ.P(-6, 5), 7);
+    const v = this.vendor, offen = this.t > ZELT_AUF && this.t < ZELT_ZU;
+    if (offen !== this.offen) {
+      this.offen = v.m.visible = this.ware.visible = offen;
+      this.plane.visible = !offen;
+      this.grillGlut.color.setHex(offen ? 0xd8501a : 0x2a2624);
+    }
+    if (!offen) return;
+    const near = this.near(player, BOLZ.P(-6, 5), 7);
     if (near && !v.near) this.vendorSay('E Wurscht im Weckle oder e heiße Punsch? Bi dere Kälti!');
     v.near = near;
     if (v.t > 0 && (v.t -= dt) <= 0) v.bubble.sprite.visible = false;
@@ -395,9 +490,9 @@ export class Scheibenfeuer {
     if (this.mode === 'aim') return 'A/D: zielen · W/S: Winkel · Leertaste halten: Schwung · E: zurück';
     if (this.mode === 'flight') return 'E: zurück zum Bock';
     if (this.mode) return '';
-    if (this.near(player, STAPEL, 1.8)) return this.holding ? 'E: Stecken zurücklegen' : 'E: Haselstecken mit Scheibe nehmen';
+    if (this.near(player, STAPEL, 1.8)) return this.holding ? 'E: Stecken zurücklegen' : this.brennt ? 'E: Haselstecken mit Scheibe nehmen' : 'Scheibenschlagen: 18:10 bis 24:00 Uhr, solange das Feuer brennt';
     if (!this.holding) return '';
-    if (this.nearFire(player) && this.level > 0.3) return this.glow > 0.95 ? 'Die Scheibe glüht – ab zum Scheibenbock!' : 'E: Scheibe in die Glut halten';
+    if (this.nearFire(player) && this.glueht) return this.glow > 0.95 ? 'Die Scheibe glüht – ab zum Scheibenbock!' : 'E: Scheibe in die Glut halten';
     if (this.near(player, BOCK, 2.6)) return this.glow > 0.35 ? 'E: An den Scheibenbock treten' : 'Erst die Scheibe im Feuer zum Glühen bringen';
     return '';
   }
@@ -407,10 +502,11 @@ export class Scheibenfeuer {
     if (this.mode === 'aim') { this.leave(player); return true; }
     if (this.mode === 'flight') { this.endFlight(player); return true; }
     if (this.near(player, STAPEL, 1.8)) {
+      if (!this.holding && !this.brennt) { this.quests.toast(NOCH_NICHT); return true; }
       if (this.holding) this.drop(); else this.take(player);
       return true;
     }
-    if (this.nearFire(player) && this.level > 0.3) {
+    if (this.nearFire(player) && this.glueht) {
       if (this.glow > 0.95) return true;
       this.mode = 'heat';
       this.heatT = 0;
@@ -552,6 +648,7 @@ export class Scheibenfeuer {
   update(dt, input, player) {
     if (!this.season()) return;
     this.player = player;
+    this.uhr();
     this.updateFire(dt);
     // Glut am Stecken kühlt ab, Funken von glühenden Scheiben
     if (this.holding) {
@@ -575,6 +672,22 @@ export class Scheibenfeuer {
     this.sparks.update(dt);
   }
 
+  // Stand des Feuers nach der Uhr
+  uhr() {
+    const T = this.t = abend(), k = (x) => Math.min(1, Math.max(0, x));
+    if (this.frueh != null && (T < this.frueh - 5 || T > KALT)) this.frueh = null; // neuer Tag (oder Uhr verstellt)
+    const an = Math.min(ZUENDEN, this.frueh ?? ZUENDEN), nach = T - an, an1 = nach >= 0 && T < KALT;
+    this.feuer = !an1 ? 0 : T < AUS ? k(nach / 14) : k(1 - (T - AUS) / 40);              // Flammen 0 … 1
+    this.restglut = !an1 ? 0 : T < AUS ? this.feuer : 1 - (T - AUS) / (KALT - AUS);
+    this.kohle = an1 ? k(nach / 40) : 0;                                                  // Holz frisch … verkohlt
+    this.pile.scale.y = !an1 ? 1 : T < AUS ? 1 - (0.25 * nach) / (AUS - an) : Math.max(0.3, 0.75 - (0.45 * (T - AUS)) / 60); // sinkt zusammen
+  }
+  get brennt() { return this.feuer > 0.5; }
+  get glueht() { return this.feuer * this.level > 0.3; } // genug Glut für eine Scheibe
+  get zuendbar() { return !!this.on && this.frueh == null && this.t >= ZUENDEN - VORHER && this.t < ZUENDEN; }
+  // Die Spieler:in hält die Fackel an den Holzstoß, bevor es die anderen tun
+  anzuenden() { if (this.zuendbar) this.frueh = this.t; }
+
   updateDisc(d, dt) {
     const moving = d.state === 'fly' || d.state === 'roll';
     if (moving) for (let i = 0; i < 4 && (d.state === 'fly' || d.state === 'roll'); i++) this.stepDisc(d, dt / 4);
@@ -592,30 +705,39 @@ export class Scheibenfeuer {
   updateFire(dt) {
     const t = (this.ft = (this.ft ?? 0) + dt), p = this.fire.position;
     const wet = wetAt(p.x, p.y + 1.5, p.z, 5);
-    if (wet) { this.level = Math.max(0, this.level - wet * 0.01 * dt); this.outFor = 0; this.steam = 3; }
+    if (wet && this.feuer > 0) { this.level = Math.max(0, this.level - wet * 0.01 * dt); this.outFor = 0; this.steam = 3; }
     else if (this.level < 1 && (this.outFor += dt) > 60) this.level = Math.min(1, this.level + dt * 0.1);
     this.steam = Math.max(0, (this.steam || 0) - dt);
-    const L = this.level;
+    const L = this.level * this.feuer, R = this.restglut * this.level, K = this.kohle;
+    if (K !== this.kohleZuletzt || R !== this.glutZuletzt) {
+      this.kohleZuletzt = K; this.glutZuletzt = R;
+      for (const h of this.holz) { h.m.color.lerpColors(h.frisch, h.kohle, K); h.m.emissive.copy(h.glut).multiplyScalar(R); }
+      this.ash.visible = this.wet.visible = K > 0;
+      this.wet.material.opacity = 0.55 * K;
+      this.glut.visible = R > 0.01;
+    }
     this.flames.forEach((f, i) => {
       const n = Math.sin(t * (6 + i * 1.7) + i) * 0.5 + Math.sin(t * (10.3 + i) + i * 3) * 0.3;
       f.visible = L > 0.02;
       f.scale.set((0.9 + n * 0.12) * (0.5 + 0.5 * L), (0.85 + n * 0.3) * L, (0.9 - n * 0.1) * (0.5 + 0.5 * L));
       f.rotation.set(Math.sin(t * 2 + i) * 0.08, t * (0.5 + i * 0.2), Math.cos(t * 1.7 + i) * 0.08);
     });
-    this.glut.material.color.setRGB(0.55 + 0.25 * L + Math.sin(t * 5) * 0.04, 0.12 + 0.12 * L, 0.03);
+    this.glut.material.color.setRGB(0.1 + R * (0.45 + Math.sin(t * 5) * 0.04) + 0.25 * L, 0.03 + 0.09 * R + 0.12 * L, 0.03);
     const n = this.jahreszeit?.nacht ?? 0; // nachts leuchtet der Schein auf dem Schnee stärker (Tageszeit: zeit.js)
     this.halo.material.opacity = (0.42 + Math.sin(t * 9) * 0.05 + Math.sin(t * 13.3) * 0.04) * L;
-    this.shine.material.opacity = (0.3 + Math.sin(t * 7) * 0.03) * L * (1 + 1.3 * n);
+    this.shine.material.opacity = ((0.3 + Math.sin(t * 7) * 0.03) * L + 0.1 * R) * (1 + 1.3 * n);
+    this.halo.visible = L > 0; this.shine.visible = R > 0.01;
     for (let i = 0; i < 2; i++) if (Math.random() < dt * 60 * L) {
       const a = Math.random() * 6.28, r = Math.random() * 3.5;
       this.sparks.emit(p.x + Math.cos(a) * r, p.y + 2 + Math.random() * 5, p.z + Math.sin(a) * r, 0.4, 3 + Math.random() * 3, 0.2, 1.5, 2.2);
     }
     for (const s of this.smoke) {
       s.age = (s.age + dt / 9) % 1;
+      s.visible = R > 0.01 || this.steam > 0;
       const a = s.age;
       s.position.set(Math.sin(a * 4 + t * 0.2) * 1.5 + a * 8, 7 + a * 22, a * 3); // Ostwind treibt den Rauch Richtung Rhein
       s.scale.setScalar(4 + a * 12);
-      s.material.opacity = (L > 0.02 || this.steam > 0 ? 0.3 : 0.06) * Math.min(1, a * 6) * (1 - a);
+      s.material.opacity = (this.steam > 0 ? 0.3 : Math.max(0.3 * Math.min(1, L * 3), 0.07 * R)) * Math.min(1, a * 6) * (1 - a);
       s.material.color.setHex(this.steam > 0 ? 0xe8ecef : 0x707070);
     }
   }
@@ -726,6 +848,9 @@ export class Scheibenfeuer {
     const stance = local(this.aim, BOCK, 0.45, -1.15);
     const free = !this.mode && !this.near(player, BOCK, 3.5) && !(this.flying);
     n.t -= dt;
+    if (n.bubble.sprite.visible && !this.brennt && n.state === 'warte') n.bubble.sprite.visible = false;
+    if (!this.brennt && n.state !== 'zurueck') { if (n.state === 'warte') return void this.gehen(n, 440, AUS + 45, FEUER); this.npcBack(); }
+    m.visible = true;
     if (n.state === 'warte') {
       this.npcPlace(...idle, Math.atan2(FEUER[0] - idle[0], FEUER[1] - idle[1]));
       n.stick.visible = false;
@@ -774,6 +899,20 @@ export class Scheibenfeuer {
     n.bubble.sprite.visible = false;
   }
 
+  // Figur nach der Uhr: ab `von` auf ihrem Weg herkommen, stehen, ab `bis` denselben Weg zurück; true, wenn sie steht
+  gehen(p, von, bis, blick) {
+    const T = this.t, L = p.weg.len, v = 1.4, s = T < bis ? Math.min(L, (T - von) * v) : L - (T - bis) * v, m = p.m;
+    if (!(m.visible = s > 0)) return false;
+    const [x, z] = p.weg.at(s, this.p1 ??= [0, 0]), geht = s < L;
+    m.position.set(x, this.H(x, z), z);
+    if (geht) {
+      const [x2, z2] = p.weg.at(s + (T < bis ? 0.8 : -0.8), this.p2 ??= [0, 0]);
+      m.rotation.y = Math.atan2(x2 - x, z2 - z);
+      animateWalk(m, s * 4, 0.5);
+    } else { m.rotation.y = Math.atan2(blick[0] - x, blick[1] - z); m.legL.rotation.x = m.legR.rotation.x = 0; }
+    return !geht;
+  }
+
   npcPlace(x, z, facing) {
     const m = this.thrower.m;
     m.position.set(x, this.H(x, z), z);
@@ -782,15 +921,19 @@ export class Scheibenfeuer {
 
   // Zuschauer:innen wippen und sagen ab und zu etwas
   chatter(dt, player) {
+    const warm = this.feuer * 0.5;
     for (const p of this.people) {
       p.phase += dt;
-      p.m.armL.rotation.x = -0.5 + Math.sin(p.phase * 0.7) * 0.15;
-      p.m.armR.rotation.x = -0.5 + Math.sin(p.phase * 0.7 + 1) * 0.15;
       if (p.t > 0 && (p.t -= dt) <= 0) p.bubble.sprite.visible = false;
+      p.da = this.gehen(p, p.von, p.bis, FEUER);
+      if (!p.da) continue;
+      p.m.armL.rotation.x = -warm + Math.sin(p.phase * 0.7) * 0.15; // Hände zum Feuer
+      p.m.armR.rotation.x = -warm + Math.sin(p.phase * 0.7 + 1) * 0.15;
     }
     if (!this.near(player, FEUER, 30) || (this.talkT -= dt) > 0) return;
     this.talkT = 8 + Math.random() * 6;
-    this.say(this.people[Math.floor(Math.random() * this.people.length)], SAGEN[Math.floor(Math.random() * SAGEN.length)]);
+    const da = this.people.filter((p) => p.da), L = this.brennt ? SAGEN : this.t < ZUENDEN && !this.feuer ? SAGEN_TAG : null;
+    if (da.length && L) this.say(da[Math.floor(Math.random() * da.length)], L[Math.floor(Math.random() * L.length)]);
   }
 
   say(p, text) { p.bubble.say(text); p.t = 6; }
