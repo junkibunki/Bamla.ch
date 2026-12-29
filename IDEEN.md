@@ -169,7 +169,11 @@ Eigenes Rebstück mit Rebhäusle: Pacht 150 €, übers Jahr schneiden, binden, 
 
 ## Ideen
 
--
+Weitere Tätigkeiten (noch nicht gebaut, erster Entwurf):
+
+- **Schlosser:in bei Kienzler Metalltechnik:** eine Schicht in der Halle als wiederkehrende Arbeit mit Lohn, über „Lehrling bei Kienzler“ (Aufgabe 14) hinaus. Ein Auftrag ist ein Werkstück (Geländer, Hoftor, Balkongitter): Stahl an der Säge auf Länge schneiden (Maß treffen), schweißen (die Naht ruhig entlangführen), schleifen, dann mit Stapler oder Transporter ausliefern und im Dorf montieren. Das montierte Stück bleibt stehen (bleibende Spur). Lohn nach Genauigkeit; Laufbahn Azubi → Gesell:in → Meister:in.
+- **Arbeiten auf dem Campingplatz „Lug ins Land“:** als Platzwart:in ankommende Wohnmobile auf ihren Stellplatz lotsen, Rasen mähen, eine Schicht am Kiosk (Eis, Schorle), im Freibad die Überdachung auf- und zufahren und Aufsicht machen; abends Lagerfeuer. Vor allem im Sommer, mit Lohn und Trinkgeld; baut auf „Camper:in“ (Aufgabe 20) und „Wohnmobil-Urlaub“ (Aufgabe 37) auf.
+- Beides passt zu den Vereinen (Dienst des Tages) und zum Geldziel (Rebstück, eigene Straußi).
 
 ## Todos
 
