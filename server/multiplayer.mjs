@@ -17,7 +17,7 @@ import { WebSocketServer } from 'ws';
 const PATH = '/mp';
 const TICK = 100; // ms zwischen zwei Rundsendungen
 const MAX_PLAYERS = 64;
-const VEHICLES = ['car', 'ecar', 'tractor', 'bike', 'moto', 'quad', 'golfcart', 'forklift', 'excavator', 'truck', 'van', 'firetruck', 'horse', 'trike', 'sportwagen', 'fendt', 'maehdrescher', 'bagger', 'roller', 'schlitten'];
+const VEHICLES = ['car', 'ecar', 'tractor', 'bike', 'moto', 'quad', 'golfcart', 'forklift', 'excavator', 'truck', 'van', 'firetruck', 'horse', 'trike', 'sportwagen', 'fendt', 'maehdrescher', 'bagger', 'roller', 'schlitten', 'pritsche'];
 const KENNUNG = /^[a-z0-9-]{1,24}$/; // Kleidung (src/person.js) und Hupen (src/hupe.js): jede Id in dieser Form, unbekannte ignorieren die Clients
 const ZIEL = 50;        // Lieferungen aller Spieler bis zum Feuerwerk über dem Rhein
 const TOP = 20;         // Plätze in der Bestenliste
@@ -34,6 +34,7 @@ const DISZIPLINEN = {
   rheinauenlauf: { hoch: false, min: 300, max: 3600, genau: 10 },
   straussi: { hoch: true, min: 0, max: 2000, genau: 100 },
   gugge: { hoch: true, min: 0, max: 100000, genau: 1 },
+  schlosser: { hoch: true, min: 0, max: 100, genau: 10 },
 };
 const REKORD_TOP = 10;    // Plätze je Disziplin, die alle sehen
 const REKORD_NAMEN = 300; // gemerkte Namen je Disziplin (die schlechtesten fliegen zuerst)

@@ -29,6 +29,7 @@ export const DISZIPLINEN = {
   rheinauenlauf: { name: 'Rheinauenlauf', kurz: 'Rheinauenlauf', hoch: false, min: 300, max: 3600, genau: 10, text: zeit(1) },
   straussi: { name: 'Umsatz einer Straußi-Schicht', kurz: 'Straußi', hoch: true, min: 0, max: 2000, genau: 100, text: (w) => `${de(w, 2)} €` },
   gugge: { name: 'Gugge-Auftritt', kurz: 'Gugge', hoch: true, min: 0, max: 100000, genau: 1, text: zahl('Punkt', 'Punkte') },
+  schlosser: { name: 'Schlosserei Kienzler, Güte des besten Werkstücks', kurz: 'Schlosser', hoch: true, min: 0, max: 100, genau: 10, text: (w) => `${de(w, 1)} %` },
 };
 const STORE = 'bamla.rekorde';           // { eigene: { id: wert }, strafen }
 const ALT_SCHEIBE = 'bamla.scheibe';     // frühere Bestweite beim Scheibenschlagen, wird einmal übernommen

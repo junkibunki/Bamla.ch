@@ -13,6 +13,7 @@
 //   Zeitläufe, eigene E-Aktionen) – die zählen nur angenommen.
 // - steps: Teilschritte als Text (z. B. ['Fleisch beim Metzger kaufen', 'Ins Altersheim bringen'])
 // - reward: { ansehen = 10, title, unlock: { id, text }, text }
+// - titel: { 'Titel': 'freischalt-id' }: weitere wählbare Titel, sobald die Id freigeschaltet ist (Laufbahn Schlosser:in)
 // - repeat: { lohn?, text?, punkte?, dienstLohn?, dorfziel? }: nach dem Abschluss als Auftrag wiederholbar (am Aushang
 //   „Nochmal“). Jede weitere Runde zahlt lohn € (text: was es insgesamt gibt, wenn die Aufgabe selbst noch Geld gibt),
 //   bringt punkte Vereinspunkte (Standard 3) und zählt fürs Dorfziel (dorfziel: false = nicht). Als Dienst des Tages
@@ -74,7 +75,7 @@ function loadState() {
     return s;
   } catch { return { quests: {}, nebenbei: {}, auftraege: {}, unlocks: [], ansehen: 0, title: '' }; }
 }
-const titleExists = (t) => ['Ehrenbürger:in', 'Urgestein', 'Heimatkundler', 'echter Bohnesack'].includes(t) || RANGTITEL.includes(t) || defs.some((d) => d.reward?.title === t);
+const titleExists = (t) => ['Ehrenbürger:in', 'Urgestein', 'Heimatkundler', 'echter Bohnesack'].includes(t) || RANGTITEL.includes(t) || defs.some((d) => d.reward?.title === t || d.titel?.[t]);
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -365,6 +366,7 @@ export class Quests {
   // Wählbare Titel: aus erledigten Aufgaben, Vereinsrängen, Ansehen-Stufe und vollem Dorfpass
   titles() {
     const t = defs.filter((d) => this.state.quests[d.id]?.status === 'done' && d.reward?.title).map((d) => d.reward.title);
+    for (const d of defs) for (const [name, id] of Object.entries(d.titel ?? {})) if (this.unlocked(id)) t.push(name);
     if (this.unlocked('dorfpass-voll')) t.push('Ehrenbürger:in');
     if (this.state.ansehen >= URGESTEIN) t.push('Urgestein');
     if (this.postkarten?.complete) t.push('Heimatkundler');

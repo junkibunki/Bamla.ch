@@ -3,7 +3,8 @@
 // geht es über fünf Ränge bis ganz nach oben. Die oberste Schwelle liegt über allem, was das einmalige Abhaken bringt –
 // dorthin kommt nur, wer wiederkehrende Dienste (Aufgaben mit repeat) übernimmt.
 // Dienst des Tages: Je Spieltag (zeit.js, alle 3 echten Stunden, für alle gleich) hat jeder Verein unter seinen
-// wiederholbaren Aufgaben der Jahreszeit einen Dienst mit doppeltem Lohn und doppelten Punkten, reihum.
+// wiederholbaren Aufgaben der Jahreszeit einen Dienst mit doppeltem Lohn und doppelten Punkten, reihum (ist eine
+// Ganzjahresarbeit die einzige, nur jeden zweiten Tag).
 // Wer oben ankommt, bekommt im Dorfpass (Taste J) eine Urkunde.
 // Schnittstelle (window.game.vereine, quests.vereine, ctx.vereine):
 // - punkte(id, n, grund?): Punkte gutschreiben, auch ohne Aufgabe (mit grund als Meldung)
@@ -107,7 +108,10 @@ export class Vereine {
   dienstDesTages(id) {
     if (!VEREINE[id]) return null;
     const k = this.q.defs.filter((d) => d.repeat && vereinVon(d) === id && this.q.inSeason(d));
-    return k.length ? k[(spieltag() + Object.keys(VEREINE).indexOf(id)) % k.length].id : null;
+    if (!k.length) return null;
+    const n = spieltag() + Object.keys(VEREINE).indexOf(id), d = k[n % k.length];
+    // eine Ganzjahresarbeit (jahreszeit: 'immer') allein wäre jeden Tag Dienst: dann nur jeden zweiten Spieltag
+    return k.length === 1 && d.jahreszeit === 'immer' && n % 2 ? null : d.id;
   }
   istDienst(d) { return !!d.repeat && this.dienstDesTages(vereinVon(d)) === d.id; }
   // Punkte und Zusatzlohn für einen Abschluss; lauf: laufende Aufgabe/Runde (dienst: beim Annehmen war es der Dienst
