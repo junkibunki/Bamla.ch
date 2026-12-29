@@ -13,8 +13,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitaPeople } from './kita.js';
 import {
-  A, O, P, toUV, dirUV, FK, FH, MAIN, RIDGE, roofS, roofN, KG, STAIR, CUBE, PORCH, WEST, KIGA_OVERRIDES,
+  A, O, P, toUV, dirUV, FK, FH, MAIN, RIDGE, roofS, roofN, KG, STAIR, CUBE, PORCH, WEST, KIGA_OVERRIDES, HALLE,
 } from './kindergarten-site.js';
+import { buildHalleInnen } from './halle-innen.js';
 
 const C = {
   white: 0xf3f2ee, cream: 0xefe6a8, green: 0xdce8a2, greenDark: 0xa9bd6a, roof: 0x77797c, lean: 0x9a9da0,
@@ -74,6 +75,31 @@ function bake(scene, root) {
 function prismU(parent, u0, u1, prof, color) {
   const s = new THREE.Shape(prof.map(([v, y]) => new THREE.Vector2(-v, y)));
   return mesh(new THREE.ExtrudeGeometry(s, { depth: u1 - u0, bevelEnabled: false }).rotateY(Math.PI / 2).translate(u0, 0, 0), color, 0, 0, 0, parent);
+}
+
+// Wie prismU, aber als Hülle mit einer Türöffnung [u von, u bis, y von, y bis] in der senkrechten Wand hinter
+// Profilpunkt k: der Saal der Halle ist begehbar (halle-innen.js), von innen sieht man die Hülle nicht (Rückseiten)
+function prismDoorU(parent, u0, u1, prof, color, k, [a0, a1, d0, d1]) {
+  const pos = [];
+  const tri = (a, b, c, n) => { // n: Richtung nach außen
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const out = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] >= 0;
+    pos.push(...a, ...(out ? b : c), ...(out ? c : b));
+  };
+  const quad = (a, b, c, d, n) => { tri(a, b, c, n); tri(a, c, d, n); };
+  const cv = prof.reduce((s, p) => s + p[0], 0) / prof.length, cy = prof.reduce((s, p) => s + p[1], 0) / prof.length;
+  prof.forEach(([v, y], i) => {
+    const [v2, y2] = prof[(i + 1) % prof.length], n = [0, (y + y2) / 2 - cy, (v + v2) / 2 - cv];
+    const rect = (ua, ub, ya, yb) => quad([ua, ya, v], [ub, ya, v], [ub, yb, v2], [ua, yb, v2], n);
+    if (i !== k) return rect(u0, u1, y, y2);
+    rect(u0, a0, y, y2); rect(a1, u1, y, y2); rect(a0, a1, d1, y2); rect(a0, a1, y, d0);
+  });
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(prof.map(([v, y]) => new THREE.Vector2(v, y)), []))
+    for (const [u, nx] of [[u0, -1], [u1, 1]]) tri(...[a, b, c].map((i) => [u, prof[i][1], prof[i][0]]), [nx, 0, 0]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return mesh(g, color, 0, 0, 0, parent);
 }
 
 // Gruppe auf einer Fassade (N/S: c = v, a = u; O/W: c = u, a = v), lokale +z zeigt nach außen
@@ -163,7 +189,8 @@ function buildHouse(root, tx, hAt) {
 
   // Hauptbau (Westteil, Ostteil mit 1 m tieferer Nordwand)
   prismU(root, M.u0, M.uJog, [[M.vN, base], [M.vS, base], [M.vS, roofS(M.vS)], [RIDGE.v, RIDGE.y], [M.vN, roofN(M.vN)]], C.white);
-  prismU(root, M.uJog, M.u1, [[M.vNE, base], [M.vS, base], [M.vS, roofS(M.vS)], [RIDGE.v, RIDGE.y], [M.vNE, roofN(M.vNE)]], C.white);
+  const [d0, d1] = HALLE.door, dT = FH + HALLE.doorH; // Saaltür: Öffnung in der Südwand, Durchgang im Eingangsbau
+  prismDoorU(root, M.uJog, M.u1, [[M.vNE, base], [M.vS, base], [M.vS, roofS(M.vS)], [RIDGE.v, RIDGE.y], [M.vNE, roofN(M.vNE)]], C.white, 1, [d0, d1, FH, dT]);
   // Dach: Blech mit Stehfalzen, Überstand an Giebeln und Traufen
   const eS = M.vS + 0.45, eN = M.vN - 0.45, eNE = M.vNE - 0.45;
   prismU(root, -0.35, M.u1 + 0.35, [[RIDGE.v, RIDGE.y], [eS, roofS(eS)], [eS, roofS(eS) + T], [RIDGE.v, RIDGE.y + T]], C.roof);
@@ -261,12 +288,25 @@ function buildHouse(root, tx, hAt) {
 
   // Eingang „HALLE“: grüner Rahmen, verglaste Eingangswand, Podest und Treppe mit Handläufen
   const P0 = PORCH, pu = (P0.u0 + P0.u1) / 2;
-  box(root, P0.u1 - P0.u0, P0.top - base, P0.vDoor - M.vS, C.green, pu, (P0.top + base) / 2, (P0.vDoor + M.vS) / 2);
+  const vm = (P0.vDoor + M.vS) / 2, vd = P0.vDoor - M.vS;
+  for (const [a, b] of [[P0.u0, d0], [d1, P0.u1]]) box(root, b - a, P0.top - base, vd, C.green, (a + b) / 2, (P0.top + base) / 2, vm); // Wandscheiben neben dem Durchgang
+  box(root, d1 - d0, P0.top - dT, vd, C.green, (d0 + d1) / 2, (P0.top + dT) / 2, vm);     // Sturz
+  box(root, d1 - d0, FH - base, vd, C.concrete, (d0 + d1) / 2, (FH + base) / 2, vm);      // Boden
   box(root, P0.u1 - P0.u0, 0.4, P0.v1 - P0.vDoor, C.green, pu, P0.top - 0.2, (P0.v1 + P0.vDoor) / 2);
   box(root, P0.u1 - P0.u0, 0.85, 0.2, C.green, pu, P0.top - 0.42, P0.v1 - 0.1);
   box(root, 0.35, P0.top - FH, P0.v1 - P0.vDoor, C.green, P0.u1 - 0.175, (P0.top + FH) / 2, (P0.v1 + P0.vDoor) / 2);
   lettering(tx, 'S', P0.v1, pu - 0.4, P0.top - 0.45, 1.9, 0.42, 'HALLE');
-  windowAt(root, 'S', P0.vDoor, pu - 0.15, 4.3, FH, FH + 2.6, { panes: 4, transom: [2.2] });
+  const g0 = pu - 2.3, g1 = pu + 2.0; // verglaste Eingangswand: feste Felder, Oberlicht, zwei offene Türflügel
+  windowAt(root, 'S', P0.vDoor, (g0 + d0) / 2, d0 - g0, FH, FH + 2.6, { panes: 1, transom: [2.2] });
+  windowAt(root, 'S', P0.vDoor, (d1 + g1) / 2, g1 - d1, FH, FH + 2.6, { panes: 1, transom: [2.2] });
+  windowAt(root, 'S', P0.vDoor, (d0 + d1) / 2, d1 - d0, dT, FH + 2.6, { panes: 2, sill: false });
+  for (const [u, s] of [[d0, -1], [d1, 1]]) {
+    const leaf = onFace(root, 'S', P0.vDoor + 0.02, u, FH + HALLE.doorH / 2);
+    leaf.rotation.y = -s * 1.4; // nach außen aufgeschlagen
+    box(leaf, 0.86, HALLE.doorH - 0.1, 0.04, C.glass, s * 0.45, 0, 0);
+    for (const x of [0.02, 0.88]) box(leaf, 0.06, HALLE.doorH - 0.04, 0.06, C.frame, s * x, 0, 0);
+    for (const y of [-1, 1]) box(leaf, 0.9, 0.08, 0.06, C.frame, s * 0.45, y * (HALLE.doorH / 2 - 0.05), 0);
+  }
   const gS = Math.min(hAt(pu, P0.v1 + 1.6), FH - 0.17), n = clamp(Math.round((FH - gS) / 0.17), 1, 9), rise = (FH - gS) / n;
   box(root, P0.u1 - P0.u0 - 0.35, FH - gS + 0.3, P0.v1 - P0.vDoor, C.concrete, pu - 0.175, (FH + gS - 0.3) / 2, (P0.v1 + P0.vDoor) / 2);
   for (let i = 1; i < n; i++) {
@@ -551,10 +591,12 @@ export function buildKindergarten(scene, world, player) {
   const c = KIGA_OVERRIDES[0].c;
   const bi = world.buildings.findIndex((r) => Math.hypot(r.reduce((s, p) => s + p[0], 0) / r.length - c[0], r.reduce((s, p) => s + p[1], 0) / r.length - c[1]) < 0.5);
   if (bi >= 0) {
-    world.buildings[bi] = [[0, MAIN.vN], [MAIN.uJog, MAIN.vN], [MAIN.uJog, MAIN.vNE], [MAIN.u1, MAIN.vNE], [MAIN.u1, PORCH.v1], [CUBE.u0, CUBE.v1],
+    // ohne den Saal der Halle und ihren Eingang: die bekommen eigene Wände mit Türöffnung (halle-innen.js)
+    world.buildings[bi] = [[0, MAIN.vN], [MAIN.uJog, MAIN.vN], [MAIN.uJog, MAIN.vS], [CUBE.u1, MAIN.vS], [CUBE.u1, CUBE.v1], [CUBE.u0, CUBE.v1],
       [CUBE.u0, MAIN.vS], [KG.u1, MAIN.vS], [KG.u1, 0], [0, 0]].map(([u, v]) => P(u, v));
     world.addToGrid(world.buildings[bi], bi);
   }
+  buildHalleInnen(scene, world, hAt); // Saal mit Bühne, Wände und Böden für die Kollision
 
   let s = 4155;
   const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);

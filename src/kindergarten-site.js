@@ -22,6 +22,9 @@ export const KG = { u0: 0, u1: 20.16, v1: 0, wallTop: FK + 4.2, leanTop: -15.0 }
 export const STAIR = { u0: 20.16, u1: 23.11, v: -2.9 };
 export const CUBE = { u0: 23.11, u1: 31.82, v1: 2.37, top: -15.85 };
 export const PORCH = { u0: 31.82, u1: 36.9, v1: 2.37, vDoor: -0.83, top: -16.0 };
+// Saal der Halle (halle-innen.js): Ostteil des Hauptbaus; Tür in der verglasten Eingangswand, dahinter ein Durchgang
+// durch den grünen Eingangsbau in den Saal (door: u von/bis, doorH: lichte Höhe)
+export const HALLE = { u0: MAIN.uJog, u1: MAIN.u1, vN: MAIN.vNE, vS: MAIN.vS, door: [33.3, 35.1], doorH: 2.25 };
 
 // Garten: Westhof an der Straße (Stützmauer), Streifen im Norden, Spielgarten im Osten
 export const WEST = { u0: -9.9, u1: 0, v0: -21.3, v1: 4.6, y: -21.4 };
