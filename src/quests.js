@@ -3,7 +3,8 @@
 // Jede Aufgabe ist eine eigene Datei in src/quests/ (wird automatisch gefunden) mit `export default {
 //   id, nr, title, text, goal, board, verein?, punkte?, jahreszeit?, steps?, reward?, nurAngenommen?, setup?(ctx, q) }`:
 // - verein: Dorfverein (Ids in vereine.js), ohne Angabe 'dorf'; punkte: Vereinspunkte beim Abschluss (Standard 10)
-// - jahreszeit: 'fruehling' | 'sommer' | 'herbst' | 'winter' (jahreszeit.js), ohne Angabe Sommer. Aufgaben anderer
+// - jahreszeit: 'fruehling' | 'sommer' | 'herbst' | 'winter' (jahreszeit.js), ohne Angabe Sommer; 'immer' gilt das ganze
+//   Jahr, eine Liste (['fruehling', 'sommer']) in mehreren Jahreszeiten. Aufgaben anderer
 //   Jahreszeiten hängen nicht aus, laufen nicht und stehen im Dorfpass ausgegraut.
 // - board: Id eines Aushangs aus BOARDS unten oder ein eigener { id, name, x, z, heading, style: 'brett' | 'zettel' }
 // - Aufgaben lassen sich auch nebenbei erledigen, ohne sie anzunehmen: update(dt) läuft dann still mit (keine
@@ -215,7 +216,7 @@ export class Quests {
     }
   }
 
-  inSeason(d) { return (d.jahreszeit ?? 'sommer') === (this.season ?? 'sommer'); }
+  inSeason(d) { const j = d.jahreszeit ?? 'sommer'; return j === 'immer' || [].concat(j).includes(this.season ?? 'sommer'); }
 
   // beim Start und nach einem Wechsel im Dorfpass (jahreszeit.js): Aushänge bestücken, Aufgaben der Jahreszeit einrichten
   setSeason(key) {
@@ -539,7 +540,7 @@ export class Quests {
     c.append(el('i', null, s?.status === 'done' ? '✔' : String(d.nr)), el('span', null, s ? d.title : '???'));
     if (wdh || (d.repeat && s?.status === 'done')) c.append(el('small', null, wdh ? `${wdh}× wiederholt` : 'wiederholbar'));
     c.title = s ? `${d.title}: ${d.goal || d.text}${wdh ? ` (${wdh}× wiederholt)` : ''}` : 'Noch nicht gefunden – halte Ausschau nach Aushängen';
-    if (!this.inSeason(d)) c.title += ` · nur im ${JAHRESZEITEN[d.jahreszeit ?? 'sommer'].name}`;
+    if (!this.inSeason(d)) c.title += ` · nur im ${[].concat(d.jahreszeit ?? 'sommer').map((j) => JAHRESZEITEN[j].name).join(' und ')}`;
     if (dienst) c.title += ` · Dienst des Tages ×2: ${this.brettName(d)}`;
     return c;
   }
