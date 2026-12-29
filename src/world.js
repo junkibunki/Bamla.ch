@@ -34,6 +34,7 @@ import { surfaceAt, samplesAlong } from './paving.js';
 import { buildStreetside, toHex } from './streetside.js';
 import { paintGolf } from './golf-ground.js';
 import { findBridges, carveUnderBridges, railHeight, wayHeight, buildBridges, groundHeight, bridgePush } from './bridges.js';
+import { prepareViaduktBB, carveViaduktBB, buildViaduktBB } from './viadukt-bb.js';
 import { prepareAutobahn, buildAutobahn, MOTORWAY_W } from './autobahn.js';
 import { smoothRoads, underpassWays } from './roadsmooth.js';
 import { prepareRhein } from './rhein.js';
@@ -230,9 +231,9 @@ export class World {
     this.rhein = prepareRhein(this); // Restrhein und Grand Canal: Bett ausheben, Wasserflächen, Uferweg (rhein.js)
     // Brücken (Eisenbahnbrücken und alles, was über eine Unterführung führt): Deckshöhe festlegen,
     // Gelände unter der Brücke für die Straße absenken
-    this.bridges = findBridges(data.rails, data.roads, terrain, roadWidth);
+    this.bridges = prepareViaduktBB(findBridges(data.rails, data.roads, terrain, roadWidth), terrain); // Bogenviadukt Bad Bellingen: eigene Spannweiten
     smoothRoads(terrain, data.roads, this.bridges, roadWidth); // Fahrbahnen ohne DGM-Wellen (roadsmooth.js)
-    carveUnderBridges(terrain, this.bridges, data.roads);
+    carveUnderBridges(terrain, this.bridges, data.roads, roadWidth);
     carveSchule(terrain); // Sonnenrainschule: Carport, Pausenhof, Sporthof
     carveKigaRheinweiler(terrain); // Kindergarten Rheinweiler: Gartenterrasse
     carveBaracke(terrain); // Jugendtreff Baracke: Boden unter Haus und Vordach
@@ -241,6 +242,7 @@ export class World {
     carveTherme(terrain); // Balinea Thermen: Becken A und B ausheben, Höhe des Umgangs
     carveKurpark(terrain); // Kurpark: Rutschhügel und Matschbecken am Spielplatz
     carveFusstunnel(terrain); // Fußgängertunnel unter der Bahn: Vorplätze an den Portalen, Damm über der Röhre
+    carveViaduktBB(terrain); // Viadukt Bad Bellingen: Boden unter den Bögen eben
     carveLeodegar(terrain); // St. Leodegar Bad Bellingen: Boden unter Kirche, Vorplatz und Freitreppe
     smoothRoads(terrain, underpassWays(data.roads), this.bridges, roadWidth, true); // Rampenkuppen abrunden
     this.autobahn = prepareAutobahn(this); // A5: Achse, Unterführungen (Gelände + Brücken)
@@ -249,6 +251,7 @@ export class World {
     this.buildRoads();
     this.buildRails();
     this.buildBuildings();
+    buildViaduktBB(scene, this); // Bogenviadukt Bad Bellingen (nach den Gebäuden: Geländer als Hindernis)
     if (this.autobahn) buildAutobahn(this);
     if (data.paving) this.streetside = buildStreetside(this, this.paverRibbons); // Garageneinfahrten, Büsche
     this.buildTrees();
@@ -397,18 +400,27 @@ export class World {
 
   // Erzeugt ein Band (Straße, Schiene, Bach) entlang einer Polylinie.
   // y ist die Höhe über dem Gelände; lange Segmente werden unterteilt, damit das Band dem Hang folgt.
-  ribbon(pts, width, y, color, out, height = (x, z) => this.heightAt(x, z)) {
+  // ends: [davor, danach] – Punkt des anschließenden Wegs an jedem Ende; dann endet das Band dort auf Gehrung statt
+  // stumpf, und die Bänder zweier Wege, die an einem Knoten aneinanderstoßen, schließen ohne Kerbe an.
+  ribbon(pts, width, y, color, out, height = (x, z) => this.heightAt(x, z), ends) {
     pts = densify(pts, 2);
     const col = new THREE.Color(color);
-    const base = out.pos.length / 3;
+    const base = out.pos.length / 3, last = pts.length - 1;
+    // Fortsetzung im selben Abstand wie der Nachbarpunkt im Band, damit beide Bänder dieselbe Winkelhalbierende treffen
+    const lead = (p, q, e) => {
+      if (!e) return null;
+      const l = Math.hypot(e[0] - p[0], e[1] - p[1]), m = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      return l > 1e-6 ? [p[0] + ((e[0] - p[0]) / l) * m, p[1] + ((e[1] - p[1]) / l) * m] : null;
+    };
+    const before = last > 0 && lead(pts[0], pts[1], ends?.[0]), after = last > 0 && lead(pts[last], pts[last - 1], ends?.[1]);
     for (let i = 0; i < pts.length; i++) {
-      const prev = pts[Math.max(0, i - 1)], next = pts[Math.min(pts.length - 1, i + 1)];
+      const prev = i ? pts[i - 1] : before || pts[0], next = i < last ? pts[i + 1] : after || pts[last];
       let dx = next[0] - prev[0], dz = next[1] - prev[1];
       const len = Math.hypot(dx, dz) || 1;
       dx /= len; dz /= len;
       // Normale, an Knicken etwas verbreitert (Gehrung), aber begrenzt.
       let nx = -dz, nz = dx, scale = 1;
-      if (i > 0 && i < pts.length - 1) {
+      if ((i > 0 || before) && (i < last || after)) {
         const ax = pts[i][0] - prev[0], az = pts[i][1] - prev[1];
         const al = Math.hypot(ax, az) || 1;
         const cos = (ax / al) * dx + (az / al) * dz;
@@ -445,6 +457,20 @@ export class World {
     const out = { pos: [], col: [], idx: [] }, feld = { pos: [], col: [], idx: [] }; // feld: unbefestigte Wege
     const paving = this.data.paving;
     this.paverRibbons = { pos: [], col: [], idx: [] }; // Pflastergassen/-einfahrten, Mesh baut streetside.js
+    // OSM teilt Wege, wo sich Eigenschaften ändern (Brücke, Tunnel, Belag): Stoßen genau zwei Wegenden aneinander,
+    // laufen ihre Bänder auf Gehrung ineinander über (sonst klafft am Knick außen eine Kerbe).
+    const drawn = (r) => !(r.type === 'motorway' && this.autobahn) && !r.ownMesh && !r.bored && r.pts.length > 1;
+    const nodes = new Map();
+    for (const r of this.data.roads) if (drawn(r)) for (const end of [0, 1]) {
+      const k = String(r.pts[end ? r.pts.length - 1 : 0]);
+      if (!nodes.has(k)) nodes.set(k, []);
+      nodes.get(k).push({ r, end });
+    }
+    const onward = (r, end) => {
+      const at = nodes.get(String(r.pts[end ? r.pts.length - 1 : 0]));
+      const o = at?.length === 2 && at.find((e) => e.r !== r);
+      return o ? o.r.pts[o.end ? o.r.pts.length - 2 : 1] : null;
+    };
     for (const r of this.data.roads) {
       if (r.type === 'motorway' && this.autobahn) continue; // eigener Querschnitt in autobahn.js
       const s = roadStyle(r), w = roadWidth(r);
@@ -453,8 +479,9 @@ export class World {
       const sf = paving && (pw || MASK_DECIDES.includes(r.service)) ? surfaceAt(paving, samplesAlong(r.pts)) : null;
       if (r.ownMesh || r.bored) continue; // Stufenweg und Röhre baut fusstunnel.js
       const h = this.wayHeight(r);
-      if (sf && (pw || sf.paved)) { this.ribbon(r.pts, w, s.y, toHex(pw?.color || sf.color), this.paverRibbons, h); continue; }
-      this.ribbon(r.pts, w, s.y, s.color, isFeldweg(r) ? feld : out, h);
+      const ends = [onward(r, 0), onward(r, 1)];
+      if (sf && (pw || sf.paved)) { this.ribbon(r.pts, w, s.y, toHex(pw?.color || sf.color), this.paverRibbons, h, ends); continue; }
+      this.ribbon(r.pts, w, s.y, s.color, isFeldweg(r) ? feld : out, h, ends);
     }
     for (const w of this.data.waterways) if (!w.rhein) this.ribbon(w.pts, w.type === 'river' ? 20 : 3, 0.21, 0x4f8fc0, out); // Rhein: rhein.js
 

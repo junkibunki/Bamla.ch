@@ -276,7 +276,7 @@ export function buildAutobahn(world) {
     for (let s = 3; s + 6 < A.len; s += 18) band(...lr(INNER + LANE - 0.075, INNER + LANE + 0.075), 0.23, 0xeeeeea, s, s + 6);
   }
   band(-MED, MED, 0.19, 0x7e7f7c);                               // Mittelstreifen (Beton)
-  world.meshFromRibbons(out);
+  world.meshFromRibbons(out).material.userData.geraeumt = true;  // im Winter geräumt wie die übrigen Straßen (jahreszeit.js)
 
   // Mittelstreifen: Betonschutzwand (westlich) und Stahlschutzplanke (östlich)
   const concrete = new THREE.MeshLambertMaterial({ color: 0xb8b4ab, flatShading: true });

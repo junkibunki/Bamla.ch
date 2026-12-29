@@ -41,12 +41,16 @@ const scaleUV = (geo, su, sv) => {
 export function buildFahrleitung(scene, world, tracks, mastOffset = () => MAST_OFF, adjust = (s) => s) {
   if (tracks.length < 2) return;
   const lattice = [], solid = [], wires = [];
-  const mastAt = (x, z, top, ry, railY) => {
+  // (ix, iz): Richtung zum Gleis
+  const mastAt = (x, z, top, ry, railY, ix, iz) => {
     let g0 = world.heightAt(x, z);
-    if (g0 < railY - 3) g0 = railY - 1.0; // auf einer Brücke: Mast am Überbau, nicht unten auf der Straße
+    const bridge = g0 < railY - 3; // auf einer Brücke: Mast am Überbau, nicht unten auf der Straße
+    if (bridge) g0 = railY - 1.0;
     const base = Math.min(g0, top - 9.5), h = top - base;
     lattice.push(scaleUV(new THREE.BoxGeometry(0.42, h, 0.32), 1, h / 0.7).rotateY(ry).translate(x, base + h / 2, z));
-    solid.push(new THREE.BoxGeometry(0.75, 0.9, 0.65).rotateY(ry).translate(x, g0 + 0.15, z));            // Betonfundament
+    // Betonfundament; auf der Brücke eine Konsole, die seitlich am Überbau hängt (sonst schwebt der Mast daneben)
+    if (bridge) solid.push(new THREE.BoxGeometry(0.75, 0.8, 1.7).rotateY(ry).translate(x + ix * 0.5, railY - 0.6, z + iz * 0.5));
+    else solid.push(new THREE.BoxGeometry(0.75, 0.9, 0.65).rotateY(ry).translate(x, g0 + 0.15, z));
     solid.push(new THREE.BoxGeometry(0.5, 0.12, 0.4).rotateY(ry).translate(x, top + 0.06, z));            // Mastkopf
   };
   const beam = (a, b, y) => {
@@ -73,8 +77,8 @@ export function buildFahrleitung(scene, world, tracks, mastOffset = () => MAST_O
     const o0 = mastOffset(x0, z0, 0), o1 = mastOffset(x1, z1, 1);
     const A = [x0 + nx * o0, z0 + nz * o0], B = [x1 - nx * o1, z1 - nz * o1];
     const ry = Math.atan2(nx, nz);
-    mastAt(A[0], A[1], top, ry, h0 + 0.25);
-    mastAt(B[0], B[1], top, ry, h1 + 0.25);
+    mastAt(A[0], A[1], top, ry, h0 + 0.25, -nx, -nz);
+    mastAt(B[0], B[1], top, ry, h1 + 0.25, nx, nz);
     beam(A, B, top - 0.45);
     // Hänger vom Joch zum Tragseil über jedem Gleis
     for (const [x, h, z] of [[x0, h0, z0], [x1, h1, z1]]) seg([x, top - 0.45, z], [x, h + 0.25 + CARRIER, z]);

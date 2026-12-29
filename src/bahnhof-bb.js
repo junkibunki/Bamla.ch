@@ -551,7 +551,9 @@ export function fixBahnhofBB(data) {
   const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.6;
   for (const r of data.roads) {
     const a = r.pts[0], b = r.pts[r.pts.length - 1];
-    if (OWN_WAYS.some(([p, q]) => (near(a, p) && near(b, q)) || (near(a, q) && near(b, p)))) { r.ownMesh = true; r.tunnel = false; }
+    // Die Röhre der Unterführung bleibt tunnel=yes mit eigenem Bauwerk (covered): bridges.js hält darüber nur die Gleise
+    // gerade, baut aber weder Überbau noch Durchfahrt.
+    if (OWN_WAYS.some(([p, q]) => (near(a, p) && near(b, q)) || (near(a, q) && near(b, p)))) { r.ownMesh = true; if (r.tunnel) r.covered = true; }
   }
 }
 

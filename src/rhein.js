@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { canvasTex, mat } from './bauteile.js';
 import { raiseFurt } from './panzerplatte-site.js';
+import { prepareRheinsteg, buildRheinsteg } from './rheinsteg.js';
 
 const WATERS = {
   // probe: so weit um die OSM-Achse wird der Wasserspiegel gesucht; depth/ramp: Bett in der Mitte, Übergang vom Ufer
@@ -177,6 +178,7 @@ function uferweg(world, st) {
 
 export function prepareRhein(world) {
   const t = world.terrain, data = world.data;
+  prepareRheinsteg(data); // Aussichtssteg bei Bad Bellingen: eigener Holzsteg statt Wegband die Böschung hinunter
   const all = [];
   let river = null;
   for (const w of data.waterways) {
@@ -519,6 +521,7 @@ export function buildRhein(scene, world, { rng }) {
     for (const p of R.river) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < best) { best = d; s = p; } }
     if (s && best < 200 * 200) steg(scene, world, s, moorings);
   }
+  buildRheinsteg(scene, world);
   return {
     moorings, // Liegeplätze der Ruderboote
     update(dt) { time.value += dt; },
