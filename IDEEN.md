@@ -10,7 +10,7 @@
 
 Spieler bekommen Aufgaben, die beim Erfüllen der Bedingung als erledigt gelten.
 
-Umgesetzt in `src/quests.js`: Aufgaben hängen an Aushängen in der Welt (gelbes „!“ darüber und auf der Minimap), E liest, Zahl/Klick nimmt an; J öffnet den Dorfpass mit Stempeln, Ansehen und Titelwahl (Titel erscheint im Multiplayer am Namensschild). Jede Aufgabe ist eine Datei in `src/quests/`.
+Umgesetzt in `src/quests.js`: Aufgaben hängen an Aushängen in der Welt (gelbes „!“ darüber und auf der Minimap), E liest, Zahl/Klick nimmt an; J öffnet den Dorfpass mit Stempeln, Ansehen und Titelwahl (Titel erscheint im Multiplayer am Namensschild). Jede Aufgabe ist eine Datei in `src/quests/`. Eine Aufgabe gilt in ihrer Jahreszeit (`jahreszeit`), mit `'immer'` oder einer Liste auch in mehreren.
 
 | # | Aufgabe | Beschreibung | Erledigt wenn … | Status |
 |---|---------|--------------|-----------------|--------|
@@ -71,6 +71,9 @@ Umgesetzt in `src/quests.js`: Aufgaben hängen an Aushängen in der Welt (gelbes
 | 55 | Straußi | Im Herbst in Männlins Straußi aushelfen (16 bis 23 Uhr): Besen raushängen, einschenken, Zwiebelwaie holen und servieren. | eine Schicht bedient | erledigt |
 | 56 | Eigenes Rebstück | Für 150 € das Rebstück hinter dem Rebgärtle pachten, im Herbst lesen und an Männlins Trotte keltern lassen. | der erste eigene Wein im Keller am Rebhäusle liegt | erledigt |
 | 57 | Eigene Straußi | Die Straußi am Rebhäusle in vier Stufen ausbauen (Besen 50 €, Tische und Bänke 100 €, Lichterkette 120 €, Holzofen 250 €). | alle vier Stufen gebaut | erledigt |
+| 58 | Schlosser:in bei Kienzler | Das ganze Jahr: am Auftragsbrett in der Ladezone unter Tor 1 (7 bis 18 Uhr) ein Werkstück holen, an der Bandsäge aufs Maß schneiden, am Schweißtisch die Naht ziehen, an der Werkbank entgraten, mit dem Pritschenwagen ausliefern und montieren. Lohn nach Güte (3 bis 26 €). | ein Werkstück montiert | erledigt |
+| 59 | Platzwart:in | Im Sommer an der Rezeption vom Campingplatz „Lug ins Land“ (8 bis 20 Uhr) eine Schicht aus drei Arbeiten machen: Wohnmobile einwinken, Zeltwiese mähen, Kiosk, Freibad-Aufsicht, Überdachung kurbeln, Tonnen, Fundsachen, Lagerfeuer. | mehr als die Hälfte der Schicht gut erledigt | erledigt |
+| 60 | Gärtner:in | Das ganze Jahr: eine Schicht in der Gärtnerei Hugenschmidt arbeiten (8 bis 18 Uhr), drei Arbeiten, in jeder Jahreszeit andere (pikieren und beraten, Geranienkästen und Blumenkübel, Laub und Grabgestecke, Adventskranz und Christbäume). | Schicht mit mindestens zwei gelungenen Arbeiten | erledigt |
 
 ## Vereine
 
@@ -122,6 +125,7 @@ Der Server führt je Disziplin eine Dorfliste, zu sehen im Dorfpass (J) und teil
 - Rheinauenlauf (Zeit)
 - Straußi (Umsatz einer Schicht)
 - Gugge-Auftritt (Punkte)
+- Schlosser:in (Güte des besten Werkstücks)
 
 ## Geld mit Ziel
 
@@ -133,6 +137,10 @@ Eigenes Rebstück mit Rebhäusle: Pacht 150 €, übers Jahr schneiden, binden, 
 | Tische und Bänke | 100 € |
 | Lichterkette (abends bis 23 Uhr) | 120 € |
 | Holzofen für Zwiebelwaie | 250 € |
+
+Dauerstellplatz C20 auf dem Campingplatz beim Freibad, nach drei Schichten als Platzwart:in: Wohnwagen mit Namensschild in drei Stufen (90 €, 45 €, 30 €), darin kann man schlafen (zählt für „Kater“).
+
+Arbeit mit Laufbahn: Schlosser:in (Azubi, Gesell:in, Meister:in mit Meisterstück vor der Halle), Gärtner:in (Aushilfe, Gärtner:in, Vorarbeiter:in, Gärtnermeister:in), Platzwart:in. Was man dabei schafft, bleibt im Dorf stehen: montierte Geländer, Anlehnbügel und Handläufe, sechs Blumenkübel, die je Jahreszeit umgepflanzt werden.
 
 ## Belohnungen
 
@@ -150,6 +158,7 @@ Eigenes Rebstück mit Rebhäusle: Pacht 150 €, übers Jahr schneiden, binden, 
 - Aus den Bräuchen dazugekommen – Kleidung: Waggis-Larve, Narrenkappe, Hemdglunki-Nachthemd, Lampion am Stecken, Osterkranz, Laufshirt mit Startnummer, Winzerschürze.
 - Hupen: Fasnachts-Rätsche, Gugge-Tusch, Topfdeckel-Scheppern.
 - Titel: Fackelträger:in, Bohnewaggis, Stimmungskanone, Hemdglunki, Brunnenschmücker:in, Lichtermeister:in, Rheinauenläufer:in, Aushilfswirt:in, Rebbesitzer:in, Straußwirt:in, dazu die Vereinsränge.
+- Aus den Tätigkeiten – Kleidung: Schweißerschürze, Platzwart-Polo, Strohhut mit Gärtnerschürze. Hupen: Flex, Trillerpfeife, Gießkanne. Titel: Schlosser:in, Schlossergesell:in, Schlossermeister:in, Platzwart:in, Gärtner:in.
 
 ### Dorf-Ansehen
 - Ansehen-Punkte pro Aufgabe; ab bestimmten Stufen grüßen Fußgänger, der Bürgermeister überreicht einen Schlüssel oder es gibt ein Dorffest.
@@ -169,11 +178,7 @@ Eigenes Rebstück mit Rebhäusle: Pacht 150 €, übers Jahr schneiden, binden, 
 
 ## Ideen
 
-Weitere Tätigkeiten (noch nicht gebaut, erster Entwurf):
-
-- **Schlosser:in bei Kienzler Metalltechnik:** eine Schicht in der Halle als wiederkehrende Arbeit mit Lohn, über „Lehrling bei Kienzler“ (Aufgabe 14) hinaus. Ein Auftrag ist ein Werkstück (Geländer, Hoftor, Balkongitter): Stahl an der Säge auf Länge schneiden (Maß treffen), schweißen (die Naht ruhig entlangführen), schleifen, dann mit Stapler oder Transporter ausliefern und im Dorf montieren. Das montierte Stück bleibt stehen (bleibende Spur). Lohn nach Genauigkeit; Laufbahn Azubi → Gesell:in → Meister:in.
-- **Arbeiten auf dem Campingplatz „Lug ins Land“:** als Platzwart:in ankommende Wohnmobile auf ihren Stellplatz lotsen, Rasen mähen, eine Schicht am Kiosk (Eis, Schorle), im Freibad die Überdachung auf- und zufahren und Aufsicht machen; abends Lagerfeuer. Vor allem im Sommer, mit Lohn und Trinkgeld; baut auf „Camper:in“ (Aufgabe 20) und „Wohnmobil-Urlaub“ (Aufgabe 37) auf.
-- Beides passt zu den Vereinen (Dienst des Tages) und zum Geldziel (Rebstück, eigene Straußi).
+-
 
 ## Todos
 

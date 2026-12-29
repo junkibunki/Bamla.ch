@@ -245,12 +245,14 @@ Auf Smartphone und Tablet (`src/touch.js`, erscheint bei Touch-Geräten oder der
 - `src/belohnungen.js`, `src/ansehen.js`, `src/postkarten.js`, `src/feuerwerk.js`, `src/hupe.js` – Belohnungen für alle Aufgaben: Kleidung, Hupen, Lack, Ehrentafel, Bestenliste und Dorfziel; Grüßen, Beschimpfen, Dorffest; Postkarten; Feuerwerk und Klänge
 - `src/chat.js` – Chat: Eingabefeld (Enter, Touch: 💬), Sprechblasen über den Köpfen für 15 s
 - `src/zeit.js`, `src/uhrzeit.js` – Spielzeit (ein Tag = 3 echte Stunden, für alle gleich) und Uhrzeiten in alemannischen Worten
-- `src/nachtlicht.js` – Lichter bei Nacht: Laternen, Scheinwerfer, Rücklichter
+- `src/nachtlicht.js`, `src/fensterlicht.js` – Lichter bei Nacht: Laternen, Scheinwerfer, Rücklichter; Fenster, die je nach Art des Hauses (Wohnhaus, Laden, Halle, Kirche) abends an- und ausgehen (`fenster(material, art)`)
 - `src/feste.js` – Festkalender nach Spielzeit
-- `src/braeuche.js`, `src/braeuche/` – Bräuche und Feste, je eine Datei: Ausrufer, Fackelumzug, Fasnachtsumzug, Fasnachtsabend, Hemdglunki, Osterbrunnen, Lichterfest, Rheinauenlauf, Straußi, Rebstück (Dateien mit `_` sind Hilfsmodule der Fasnacht)
+- `src/braeuche.js`, `src/braeuche/` – Bräuche und Feste, je eine Datei: Ausrufer, Fackelumzug, Fasnachtsumzug, Fasnachtsabend, Hemdglunki, Osterbrunnen, Lichterfest, Rheinauenlauf, Straußi, Rebstück, dazu die Tätigkeiten Schlosser:in, Platzwart:in (campingjob) und Gärtner:in (Dateien mit `_` sind Hilfsmodule)
 - `src/vereine.js` – neun Dorfvereine mit Rängen und Dienst des Tages
 - `src/bestenliste.js` – Bestenlisten der Geschicklichkeitsspiele und Ergebnistafeln
 - `src/straussi-bedienung.js` – Schicht in der Straußwirtschaft (Männlins und eigene)
+- `src/maennlin.js` – Männlins Straußi (Kirchstraße 7): Wohnhaus, Schopf und Scheune nach LoD2, Street View und Luftbild
+- `src/gaertner-tisch.js`, `src/gaertner-ware.js` – Arbeitstisch und Ware der Jahreszeit in der Gärtnerei Hugenschmidt
 - `src/halle-innen.js` – begehbarer Saal der Gemeindehalle Bamlach
 - `src/dorfbrunnen.js` – historischer Dorfbrunnen an der Belchenstraße
 - `src/viadukt-bb.js` – Bogenviadukt der Rheintalbahn in Bad Bellingen
