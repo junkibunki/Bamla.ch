@@ -105,7 +105,11 @@ const NAMES = { car: 'Auto', tractor: 'Traktor', bike: 'Fahrrad', trike: 'Dreira
   sportwagen: 'Sportwagen', fendt: 'Fendt', maehdrescher: 'Mähdrescher', bagger: 'Bagger', roller: 'Cityroller', schlitten: 'Schlitten' }; // Fuhrpark: v.name statt der Art
 
 // ---------- Renderer, Szene, Licht ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// powerPreference: Geräte mit zwei Grafikkarten nehmen die schnelle statt der sparsamen
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+// Rechnet der Browser die Grafik ohne Grafikkarte (Hardwarebeschleunigung aus, Treiber gesperrt), ruckelt das Spiel: Hinweis nach dem Start
+const glInfo = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
+const softwareGl = /swiftshader|llvmpipe|software|basic render/i.test(glInfo ? renderer.getContext().getParameter(glInfo.UNMASKED_RENDERER_WEBGL) : '');
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -653,6 +657,7 @@ const NOJUMP = { down: (...c) => input.down(...c), hit: (c) => c !== 'Space' && 
 window.game = { chat, renderer, scene, blitzer, sun, bahnhof, bahnhofBB, baracke, drunk, grillplatz, kneipp, reit, player, camera, vehicles, pedestrians, world, cam, railway, bus, ecar, camping, golf, kienzler, gaertnerei, editor, touch, multiplayer, andacht, quests, schnellreise, musikpavillon, input, kirche, storchen, tennis, schule, feuerwehr, minimap, carry, museum, sport, backofen, fusstunnel, jahreszeit, scheibenfeuer, zeit, hud, rhein, kurpark, leodegar, stationenweg, rewe, panzerplatte, schlittenzug, hemi, statics }; // zum Debuggen in der Konsole
 const braeuche = new Braeuche(window.game); // Bräuche und Feste (src/braeuche/), vor den Aufgaben, damit die sie in setup finden
 quests.start(window.game);
+if (softwareGl) quests.toast('⚠️ Dein Browser rechnet die Grafik ohne Grafikkarte, deshalb ruckelt es. In den Browser-Einstellungen die Hardwarebeschleunigung einschalten', 12);
 const fuhrpark = window.game.fuhrpark = new Fuhrpark({ scene, world, player, vehicles, carry, quests }); // gekaufte Fahrzeuge (Dorfpass, J)
 quests.passSections.push((p, el) => jahreszeit.renderPass(p, el)); // Jahreszeit ohne Neuladen wechseln
 jahreszeit.onChange = (key) => {
